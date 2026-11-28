@@ -17,14 +17,7 @@ export default {
     menu: "Menu",
   },
   app: {
-    navTransitionAria: "Transition de page",
-    welcomeAria: "Bienvenue",
-    welcomeTitle: "Bienvenus",
     scrollTop: "Retour en haut",
-    aboutNavHintTitle: "Tout ce qu'il faut savoir sur moi",
-    aboutNavHintText: "Parcours, formations et ce qui me motive.",
-    skillsNavHintTitle: "Compétences & outils",
-    skillsNavHintText: "Design, développement et technologies — par catégorie.",
   },
   footer: {
     slogan:
@@ -55,8 +48,6 @@ export default {
     contactMe: "Contactez-moi",
     viewGit: "Voir mon Git",
     photoAlt: "Photo profil",
-    contactHintTitle: "Contactez-moi et",
-    contactHintText: "je vous réponds au plus vite.",
     servicesEyebrow: "Mes services",
     servicesTitle: "Ce que je fais",
     service1Title: "Designer UI/UX",

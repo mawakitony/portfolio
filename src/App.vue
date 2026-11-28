@@ -1,161 +1,17 @@
 <template>
   <div class="page">
-    <Transition name="nav-video-fade">
-      <div
-        v-if="showNavVideo"
-        class="nav-video-overlay"
-        role="dialog"
-        aria-modal="true"
-        aria-live="assertive"
-        :aria-label="t('app.navTransitionAria')"
-      >
-        <video
-          :key="navVideoFilename"
-          ref="navVideoRef"
-          class="nav-video"
-          :src="navVideoUrl"
-          playsinline
-          webkit-playsinline
-          preload="auto"
-        />
-      </div>
-    </Transition>
-    <Transition name="nav-video-fade">
-      <div
-        v-if="showWelcomeOverlay"
-        class="nav-video-overlay welcome-lightning-overlay"
-        role="dialog"
-        aria-modal="true"
-        aria-live="polite"
-        :aria-label="t('app.welcomeAria')"
-      >
-        <div class="welcome-flash-layer" aria-hidden="true" />
-        <div class="welcome-bolts" aria-hidden="true">
-          <svg class="bolt bolt--a" viewBox="0 0 80 200" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="welcomeBoltGradA" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#f0f9ff" />
-                <stop offset="50%" stop-color="#38bdf8" />
-                <stop offset="100%" stop-color="#0284c7" />
-              </linearGradient>
-            </defs>
-            <path
-              class="bolt-path"
-              d="M48 0 L28 72 L42 68 L18 128 L52 52 L38 58 L62 200 L44 88 L58 92 L48 0Z"
-              fill="none"
-              stroke="url(#welcomeBoltGradA)"
-              stroke-width="3"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <svg class="bolt bolt--b" viewBox="0 0 80 200" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="welcomeBoltGradB" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#fef9c3" />
-                <stop offset="100%" stop-color="#38bdf8" />
-              </linearGradient>
-            </defs>
-            <path
-              class="bolt-path"
-              d="M32 8 L52 80 L38 76 L58 140 L24 60 L40 64 L18 192 L36 96 L22 100 L32 8Z"
-              fill="none"
-              stroke="url(#welcomeBoltGradB)"
-              stroke-width="2.5"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <svg class="bolt bolt--c" viewBox="0 0 80 200" xmlns="http://www.w3.org/2000/svg">
-            <path
-              class="bolt-path bolt-path--fill"
-              d="M44 4 L26 68 L38 62 L20 118 L46 48 L34 54 L54 188 L40 84 L50 88 L44 4Z"
-              fill="rgba(56,189,248,0.4)"
-              stroke="#bae6fd"
-              stroke-width="1.5"
-            />
-          </svg>
-        </div>
-        <div class="welcome-content">
-          <h2 class="welcome-title">{{ t("app.welcomeTitle") }}</h2>
-        </div>
-      </div>
-    </Transition>
-    <Transition name="contact-hint-fade">
-      <div
-        v-if="showContactNavHint"
-        class="contact-hint-overlay"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="t('nav.contact')"
-      >
-        <div class="contact-hint-card">
-          <div class="contact-hint-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M4 4h16v16H4z" stroke-linejoin="round" />
-              <path d="M22 6l-10 7L2 6" stroke-linecap="round" />
-            </svg>
-          </div>
-          <p class="contact-hint-title">{{ t("home.contactHintTitle") }}</p>
-          <p class="contact-hint-text">{{ t("home.contactHintText") }}</p>
-          <span class="contact-hint-shine" aria-hidden="true" />
-        </div>
-      </div>
-    </Transition>
-    <Transition name="contact-hint-fade">
-      <div
-        v-if="showAboutNavHint"
-        class="contact-hint-overlay"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="t('nav.about')"
-      >
-        <div class="contact-hint-card">
-          <div class="contact-hint-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M6 20v-1a6 6 0 0 1 12 0v1" />
-            </svg>
-          </div>
-          <p class="contact-hint-title">{{ t("app.aboutNavHintTitle") }}</p>
-          <p class="contact-hint-text">{{ t("app.aboutNavHintText") }}</p>
-          <span class="contact-hint-shine" aria-hidden="true" />
-        </div>
-      </div>
-    </Transition>
-    <Transition name="contact-hint-fade">
-      <div
-        v-if="showSkillsNavHint"
-        class="contact-hint-overlay"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="t('nav.skills')"
-      >
-        <div class="contact-hint-card">
-          <div class="contact-hint-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1" />
-              <rect x="14" y="3" width="7" height="7" rx="1" />
-              <rect x="3" y="14" width="7" height="7" rx="1" />
-              <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>
-          </div>
-          <p class="contact-hint-title">{{ t("app.skillsNavHintTitle") }}</p>
-          <p class="contact-hint-text">{{ t("app.skillsNavHintText") }}</p>
-          <span class="contact-hint-shine" aria-hidden="true" />
-        </div>
-      </div>
-    </Transition>
     <header class="header">
       <div class="container header-content">
-        <RouterLink to="/" class="logo" @click.prevent="(e) => onNavPageClick('/', e)">
+        <RouterLink to="/" class="logo" @click="closeMobileMenu">
           <img class="logo-avatar" :src="logoAvatar" :alt="t('nav.logoAlt')" />
           {{ t("nav.portfolio") }}
         </RouterLink>
         <nav class="nav">
-          <RouterLink to="/" @click.prevent="(e) => onNavPageClick('/', e)">{{ t("nav.home") }}</RouterLink>
-          <RouterLink to="/a-propos" @click.prevent="(e) => onNavPageClick('/a-propos', e)">{{ t("nav.about") }}</RouterLink>
-          <RouterLink to="/competences" @click.prevent="(e) => onNavPageClick('/competences', e)">{{ t("nav.skills") }}</RouterLink>
-          <RouterLink to="/mes-projets" @click.prevent="(e) => onNavPageClick('/mes-projets', e)">{{ t("nav.projects") }}</RouterLink>
-          <RouterLink to="/contact" @click.prevent="(e) => onNavPageClick('/contact', e)">{{ t("nav.contact") }}</RouterLink>
+          <RouterLink to="/" @click="closeMobileMenu">{{ t("nav.home") }}</RouterLink>
+          <RouterLink to="/a-propos" @click="closeMobileMenu">{{ t("nav.about") }}</RouterLink>
+          <RouterLink to="/competences" @click="closeMobileMenu">{{ t("nav.skills") }}</RouterLink>
+          <RouterLink to="/mes-projets" @click="closeMobileMenu">{{ t("nav.projects") }}</RouterLink>
+          <RouterLink to="/contact" @click="closeMobileMenu">{{ t("nav.contact") }}</RouterLink>
         </nav>
         <div class="lang-switch" role="group" :aria-label="t('lang.label')">
           <button
@@ -201,11 +57,11 @@
       <div class="mobile-menu" :class="{ open: mobileMenuOpen }">
         <div class="container mobile-menu-inner">
         <nav class="mobile-nav">
-          <RouterLink to="/" @click.prevent="(e) => onNavPageClick('/', e)">{{ t("nav.home") }}</RouterLink>
-          <RouterLink to="/a-propos" @click.prevent="(e) => onNavPageClick('/a-propos', e)">{{ t("nav.about") }}</RouterLink>
-          <RouterLink to="/competences" @click.prevent="(e) => onNavPageClick('/competences', e)">{{ t("nav.skills") }}</RouterLink>
-          <RouterLink to="/mes-projets" @click.prevent="(e) => onNavPageClick('/mes-projets', e)">{{ t("nav.projects") }}</RouterLink>
-          <RouterLink to="/contact" @click.prevent="(e) => onNavPageClick('/contact', e)">{{ t("nav.contact") }}</RouterLink>
+          <RouterLink to="/" @click="closeMobileMenu">{{ t("nav.home") }}</RouterLink>
+          <RouterLink to="/a-propos" @click="closeMobileMenu">{{ t("nav.about") }}</RouterLink>
+          <RouterLink to="/competences" @click="closeMobileMenu">{{ t("nav.skills") }}</RouterLink>
+          <RouterLink to="/mes-projets" @click="closeMobileMenu">{{ t("nav.projects") }}</RouterLink>
+          <RouterLink to="/contact" @click="closeMobileMenu">{{ t("nav.contact") }}</RouterLink>
         </nav>
         <div class="mobile-lang-wrap">
           <div class="lang-switch" role="group" :aria-label="t('lang.label')">
@@ -242,7 +98,9 @@
     </header>
     <main class="container main-content">
       <RouterView v-slot="{ Component, route }">
-        <component :is="Component" :key="route.fullPath" />
+        <Transition name="page-fade">
+          <component :is="Component" :key="route.fullPath" />
+        </Transition>
       </RouterView>
     </main>
     <button
@@ -267,11 +125,11 @@
         </div>
         <div class="footer-links">
           <p class="footer-title">{{ t("footer.quickLinks") }}</p>
-          <RouterLink to="/" @click.prevent="(e) => onNavPageClick('/', e)">{{ t("nav.home") }}</RouterLink>
-          <RouterLink to="/a-propos" @click.prevent="(e) => onNavPageClick('/a-propos', e)">{{ t("nav.about") }}</RouterLink>
-          <RouterLink to="/competences" @click.prevent="(e) => onNavPageClick('/competences', e)">{{ t("nav.skills") }}</RouterLink>
-          <RouterLink to="/mes-projets" @click.prevent="(e) => onNavPageClick('/mes-projets', e)">{{ t("nav.projects") }}</RouterLink>
-          <RouterLink to="/contact" @click.prevent="(e) => onNavPageClick('/contact', e)">{{ t("nav.contact") }}</RouterLink>
+          <RouterLink to="/" @click="closeMobileMenu">{{ t("nav.home") }}</RouterLink>
+          <RouterLink to="/a-propos" @click="closeMobileMenu">{{ t("nav.about") }}</RouterLink>
+          <RouterLink to="/competences" @click="closeMobileMenu">{{ t("nav.skills") }}</RouterLink>
+          <RouterLink to="/mes-projets" @click="closeMobileMenu">{{ t("nav.projects") }}</RouterLink>
+          <RouterLink to="/contact" @click="closeMobileMenu">{{ t("nav.contact") }}</RouterLink>
         </div>
         <div class="footer-socials">
           <p class="footer-title">{{ t("footer.social") }}</p>
@@ -364,7 +222,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick, watch, computed, provide } from "vue";
+import { ref, onMounted, onUnmounted, watch } from "vue";
 import { RouterLink, RouterView, useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import logoAvatar from "./assets/logo-avatar.png";
@@ -381,16 +239,6 @@ function setLocale(lang) {
   }
 }
 
-const NAV_VIDEO_MS = 2000;
-const DEFAULT_NAV_VIDEO = "banniere-competence.mp4";
-
-/** Pas de vidéo avant l’affichage de ces pages (navigation immédiate) */
-const PATHS_WITHOUT_NAV_VIDEO = ["/a-propos", "/competences", "/contact"];
-
-/** Message « Bienvenue » + effets foudre : 3 s après l’arrivée, affichage 2 s */
-const WELCOME_OVERLAY_DELAY_MS = 3000;
-const WELCOME_OVERLAY_DURATION_MS = 2000;
-
 const router = useRouter();
 const route = useRoute();
 const currentYear = new Date().getFullYear();
@@ -398,266 +246,6 @@ const newsletterEmail = ref("");
 const searchQuery = ref("");
 const showScrollBtn = ref(false);
 const mobileMenuOpen = ref(false);
-const showNavVideo = ref(false);
-const navVideoRef = ref(null);
-let navVideoTimer = null;
-let pendingNavPath = null;
-
-const showWelcomeOverlay = ref(false);
-let welcomeDelayTimer = null;
-let welcomeHideTimer = null;
-let welcomeRetryTimer = null;
-
-/** Animation « Contact » (navbar / footer) — même durée que le bouton d’accueil */
-const CONTACT_NAV_HINT_MS = 2200;
-const CONTACT_NAV_HINT_MS_REDUCED = 500;
-const showContactNavHint = ref(false);
-let contactNavHintTimer = null;
-
-const showAboutNavHint = ref(false);
-let aboutNavHintTimer = null;
-
-const showSkillsNavHint = ref(false);
-let skillsNavHintTimer = null;
-
-function prefersReducedMotionContactHint() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function clearContactNavHintTimer() {
-  if (contactNavHintTimer != null) {
-    clearTimeout(contactNavHintTimer);
-    contactNavHintTimer = null;
-  }
-}
-
-function clearAboutNavHintTimer() {
-  if (aboutNavHintTimer != null) {
-    clearTimeout(aboutNavHintTimer);
-    aboutNavHintTimer = null;
-  }
-}
-
-function clearSkillsNavHintTimer() {
-  if (skillsNavHintTimer != null) {
-    clearTimeout(skillsNavHintTimer);
-    skillsNavHintTimer = null;
-  }
-}
-
-function openContactNavTransition() {
-  if (route.path === "/contact") {
-    closeMobileMenu();
-    return;
-  }
-  clearSkillsNavHintTimer();
-  showSkillsNavHint.value = false;
-  clearAboutNavHintTimer();
-  showAboutNavHint.value = false;
-  clearContactNavHintTimer();
-  showContactNavHint.value = true;
-  const delay = prefersReducedMotionContactHint()
-    ? CONTACT_NAV_HINT_MS_REDUCED
-    : CONTACT_NAV_HINT_MS;
-  contactNavHintTimer = window.setTimeout(() => {
-    contactNavHintTimer = null;
-    showContactNavHint.value = false;
-    router.push("/contact");
-    closeMobileMenu();
-  }, delay);
-}
-
-function openAboutNavTransition() {
-  if (route.path === "/a-propos") {
-    closeMobileMenu();
-    return;
-  }
-  clearSkillsNavHintTimer();
-  showSkillsNavHint.value = false;
-  clearContactNavHintTimer();
-  showContactNavHint.value = false;
-  clearAboutNavHintTimer();
-  showAboutNavHint.value = true;
-  const delay = prefersReducedMotionContactHint()
-    ? CONTACT_NAV_HINT_MS_REDUCED
-    : CONTACT_NAV_HINT_MS;
-  aboutNavHintTimer = window.setTimeout(() => {
-    aboutNavHintTimer = null;
-    showAboutNavHint.value = false;
-    router.push("/a-propos");
-    closeMobileMenu();
-  }, delay);
-}
-
-function openSkillsNavTransition() {
-  if (route.path === "/competences") {
-    closeMobileMenu();
-    return;
-  }
-  clearContactNavHintTimer();
-  showContactNavHint.value = false;
-  clearAboutNavHintTimer();
-  showAboutNavHint.value = false;
-  clearSkillsNavHintTimer();
-  showSkillsNavHint.value = true;
-  const delay = prefersReducedMotionContactHint()
-    ? CONTACT_NAV_HINT_MS_REDUCED
-    : CONTACT_NAV_HINT_MS;
-  skillsNavHintTimer = window.setTimeout(() => {
-    skillsNavHintTimer = null;
-    showSkillsNavHint.value = false;
-    router.push("/competences");
-    closeMobileMenu();
-  }, delay);
-}
-
-const navVideoFilename = ref(DEFAULT_NAV_VIDEO);
-const navDurationMs = ref(NAV_VIDEO_MS);
-
-const navVideoUrl = computed(() => {
-  const b = import.meta.env.BASE_URL || "/";
-  const base = b.endsWith("/") ? b : `${b}/`;
-  return `${base}videos/${navVideoFilename.value}`;
-});
-
-function prefersReducedMotionNav() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function clearNavVideoTimer() {
-  if (navVideoTimer != null) {
-    clearTimeout(navVideoTimer);
-    navVideoTimer = null;
-  }
-}
-
-function finishNavVideo() {
-  clearNavVideoTimer();
-  showNavVideo.value = false;
-  navVideoFilename.value = DEFAULT_NAV_VIDEO;
-  navDurationMs.value = NAV_VIDEO_MS;
-  if (pendingNavPath != null) {
-    router.push(pendingNavPath);
-    pendingNavPath = null;
-  }
-  closeMobileMenu();
-}
-
-/**
- * Transition vidéo puis navigation (utilisée par le menu et par « Contactez-moi » sur l’accueil).
- * @param targetPath ex. "/contact"
- * @param options.videoFile fichier dans public/videos/
- * @param options.durationMs durée avant navigation
- */
-async function openNavTransition(targetPath, options = {}) {
-  const videoFile = options.videoFile ?? DEFAULT_NAV_VIDEO;
-  const durationMs = options.durationMs ?? NAV_VIDEO_MS;
-
-  if (route.path === targetPath) {
-    closeMobileMenu();
-    return;
-  }
-  if (PATHS_WITHOUT_NAV_VIDEO.includes(targetPath)) {
-    router.push(targetPath);
-    closeMobileMenu();
-    return;
-  }
-  if (prefersReducedMotionNav()) {
-    router.push(targetPath);
-    closeMobileMenu();
-    return;
-  }
-
-  pendingNavPath = targetPath;
-  navVideoFilename.value = videoFile;
-  navDurationMs.value = durationMs;
-  clearNavVideoTimer();
-  showNavVideo.value = true;
-  await nextTick();
-  const v = navVideoRef.value;
-  if (v) {
-    v.currentTime = 0;
-    try {
-      await v.play();
-    } catch {
-      finishNavVideo();
-      return;
-    }
-  }
-  navVideoTimer = window.setTimeout(finishNavVideo, navDurationMs.value);
-}
-
-provide("openNavTransition", openNavTransition);
-
-async function onNavPageClick(targetPath, e) {
-  e?.preventDefault?.();
-  if (targetPath === "/a-propos") {
-    openAboutNavTransition();
-    return;
-  }
-  if (targetPath === "/competences") {
-    openSkillsNavTransition();
-    return;
-  }
-  if (targetPath === "/contact") {
-    openContactNavTransition();
-    return;
-  }
-  await openNavTransition(targetPath, {
-    videoFile: DEFAULT_NAV_VIDEO,
-    durationMs: NAV_VIDEO_MS,
-  });
-}
-
-function clearWelcomeTimers() {
-  if (welcomeDelayTimer != null) {
-    clearTimeout(welcomeDelayTimer);
-    welcomeDelayTimer = null;
-  }
-  if (welcomeHideTimer != null) {
-    clearTimeout(welcomeHideTimer);
-    welcomeHideTimer = null;
-  }
-  if (welcomeRetryTimer != null) {
-    clearTimeout(welcomeRetryTimer);
-    welcomeRetryTimer = null;
-  }
-}
-
-function runWelcomeOverlay() {
-  if (prefersReducedMotionNav()) return;
-  if (showNavVideo.value) {
-    welcomeRetryTimer = window.setTimeout(() => {
-      welcomeRetryTimer = null;
-      runWelcomeOverlay();
-    }, 400);
-    return;
-  }
-  showWelcomeOverlay.value = true;
-  welcomeHideTimer = window.setTimeout(() => {
-    welcomeHideTimer = null;
-    showWelcomeOverlay.value = false;
-  }, WELCOME_OVERLAY_DURATION_MS);
-}
-
-watch(
-  [showNavVideo, showWelcomeOverlay, showContactNavHint, showAboutNavHint, showSkillsNavHint],
-  ([nav, welcome, contactHint, aboutHint, skillsHint]) => {
-    if (typeof document === "undefined") return;
-    document.body.style.overflow =
-      nav || welcome || contactHint || aboutHint || skillsHint ? "hidden" : "";
-  },
-  { immediate: true }
-);
-
-watch(showNavVideo, (on) => {
-  if (!on && navVideoRef.value) {
-    navVideoRef.value.pause();
-  }
-});
-
 
 const toggleMobileMenu = () => {
   mobileMenuOpen.value = !mobileMenuOpen.value;
@@ -667,9 +255,17 @@ const closeMobileMenu = () => {
   mobileMenuOpen.value = false;
 };
 
+watch(
+  () => route.fullPath,
+  () => {
+    closeMobileMenu();
+  }
+);
+
 const onSearch = () => {
   const q = searchQuery.value?.trim();
   if (!q) return;
+  closeMobileMenu();
   router.push({ path: "/competences", query: { q } });
 };
 
@@ -686,22 +282,10 @@ onMounted(() => {
     document.documentElement.lang = locale.value;
   }
   window.addEventListener("scroll", onScroll);
-  if (!prefersReducedMotionNav()) {
-    welcomeDelayTimer = window.setTimeout(() => {
-      welcomeDelayTimer = null;
-      runWelcomeOverlay();
-    }, WELCOME_OVERLAY_DELAY_MS);
-  }
 });
 
 onUnmounted(() => {
   window.removeEventListener("scroll", onScroll);
-  clearNavVideoTimer();
-  clearWelcomeTimers();
-  clearContactNavHintTimer();
-  clearAboutNavHintTimer();
-  clearSkillsNavHintTimer();
-  if (typeof document !== "undefined") document.body.style.overflow = "";
 });
 
 const onNewsletterSubmit = () => {
@@ -713,301 +297,6 @@ const onNewsletterSubmit = () => {
 </script>
 
 <style scoped>
-.nav-video-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  display: grid;
-  place-items: center;
-  background: #020617;
-  padding: 0;
-}
-
-.nav-video {
-  width: min(100vw, 100%);
-  height: min(100vh, 100%);
-  max-height: 100vh;
-  object-fit: cover;
-}
-
-.welcome-lightning-overlay {
-  z-index: 10001;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 100%;
-  padding: 24px;
-  gap: 0;
-  background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(15, 23, 42, 0.97), #020617);
-  overflow: hidden;
-}
-
-.welcome-flash-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.22), transparent 45%);
-  animation: welcome-sky-flash 2s ease-in-out infinite;
-  mix-blend-mode: screen;
-}
-
-@keyframes welcome-sky-flash {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  4% {
-    opacity: 0.85;
-  }
-  5% {
-    opacity: 0.15;
-  }
-  8% {
-    opacity: 0.55;
-  }
-  10% {
-    opacity: 0;
-  }
-  45% {
-    opacity: 0;
-  }
-  48% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 0;
-  }
-  72% {
-    opacity: 0;
-  }
-  74% {
-    opacity: 0.45;
-  }
-  76% {
-    opacity: 0;
-  }
-}
-
-.welcome-bolts {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.bolt {
-  position: absolute;
-  width: min(22vw, 140px);
-  height: min(55vh, 360px);
-  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.9)) drop-shadow(0 0 28px rgba(14, 165, 233, 0.5));
-}
-
-.bolt--a {
-  left: 8%;
-  top: 18%;
-  transform: rotate(-8deg);
-  animation: bolt-flicker-a 1.8s ease-in-out infinite;
-}
-
-.bolt--b {
-  right: 10%;
-  top: 22%;
-  transform: rotate(12deg);
-  animation: bolt-flicker-b 2.1s ease-in-out infinite;
-}
-
-.bolt--c {
-  left: 42%;
-  top: 0;
-  width: min(18vw, 110px);
-  height: min(48vh, 300px);
-  transform: rotate(4deg);
-  opacity: 0.75;
-  animation: bolt-flicker-c 1.4s ease-in-out infinite;
-}
-
-.bolt-path {
-  stroke-linecap: round;
-}
-
-@keyframes bolt-flicker-a {
-  0%,
-  100% {
-    opacity: 0;
-    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.3));
-  }
-  3% {
-    opacity: 1;
-    filter: drop-shadow(0 0 20px rgba(56, 189, 248, 1));
-  }
-  6% {
-    opacity: 0.35;
-  }
-  9% {
-    opacity: 0.95;
-  }
-  14% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0;
-  }
-  52% {
-    opacity: 0.85;
-  }
-  56% {
-    opacity: 0;
-  }
-}
-
-@keyframes bolt-flicker-b {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  12% {
-    opacity: 0;
-  }
-  14% {
-    opacity: 1;
-  }
-  18% {
-    opacity: 0.2;
-  }
-  21% {
-    opacity: 0.9;
-  }
-  25% {
-    opacity: 0;
-  }
-  60% {
-    opacity: 0;
-  }
-  63% {
-    opacity: 0.75;
-  }
-  66% {
-    opacity: 0;
-  }
-}
-
-@keyframes bolt-flicker-c {
-  0%,
-  100% {
-    opacity: 0;
-    transform: rotate(4deg) scaleY(0.92);
-  }
-  5% {
-    opacity: 0.55;
-    transform: rotate(4deg) scaleY(1);
-  }
-  7% {
-    opacity: 0;
-  }
-  35% {
-    opacity: 0;
-  }
-  37% {
-    opacity: 0.85;
-  }
-  40% {
-    opacity: 0.15;
-  }
-  43% {
-    opacity: 0.65;
-  }
-  46% {
-    opacity: 0;
-  }
-}
-
-.welcome-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 24px 32px;
-}
-
-.welcome-title {
-  margin: 0;
-  font-size: clamp(2.2rem, 8vw, 3.8rem);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: none;
-  background: linear-gradient(120deg, #f8fafc 0%, #e0f2fe 35%, #38bdf8 55%, #7dd3fc 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: welcome-title-shimmer 2s ease-in-out infinite, welcome-title-glow 2s ease-in-out infinite;
-  text-shadow: 0 0 40px rgba(56, 189, 248, 0.35);
-}
-
-@keyframes welcome-title-shimmer {
-  0%,
-  100% {
-    background-position: 0% center;
-  }
-  50% {
-    background-position: 100% center;
-  }
-}
-
-@keyframes welcome-title-glow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.4));
-  }
-  5%,
-  48%,
-  74% {
-    filter: drop-shadow(0 0 22px rgba(250, 250, 250, 0.55)) drop-shadow(0 0 36px rgba(56, 189, 248, 0.9));
-  }
-  10%,
-  52%,
-  78% {
-    filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.5));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .welcome-flash-layer,
-  .bolt--a,
-  .bolt--b,
-  .bolt--c,
-  .welcome-title {
-    animation: none;
-  }
-
-  .welcome-flash-layer {
-    opacity: 0;
-  }
-
-  .bolt--a,
-  .bolt--b,
-  .bolt--c {
-    opacity: 0.5;
-  }
-}
-
-.nav-video-fade-enter-active,
-.nav-video-fade-leave-active {
-  transition: opacity 0.35s ease;
-}
-
-.nav-video-fade-enter-from,
-.nav-video-fade-leave-to {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-video-fade-enter-active,
-  .nav-video-fade-leave-active {
-    transition-duration: 0.01ms;
-  }
-}
-
 .header {
   position: sticky;
   top: 0;
@@ -1541,150 +830,26 @@ const onNewsletterSubmit = () => {
   }
 }
 
-/* Animation « Contact » (clic navbar / footer) — alignée sur Home.vue */
-.contact-hint-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(2, 6, 23, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+.page-fade-enter-active,
+.page-fade-leave-active {
+  transition: opacity 250ms ease;
 }
 
-.contact-hint-card {
-  position: relative;
-  max-width: 380px;
-  width: 100%;
-  padding: 32px 28px 30px;
-  border-radius: 20px;
-  text-align: center;
-  overflow: hidden;
-  background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 0.99));
-  border: 1px solid rgba(59, 130, 246, 0.45);
-  box-shadow:
-    0 0 0 1px rgba(147, 197, 253, 0.12),
-    0 24px 60px rgba(0, 0, 0, 0.55),
-    0 0 80px rgba(59, 130, 246, 0.18);
-  animation: contact-hint-pop 0.55s cubic-bezier(0.34, 1.35, 0.64, 1) both;
-}
-
-.contact-hint-icon {
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 16px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: rgba(59, 130, 246, 0.2);
-  color: #93c5fd;
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  animation: contact-hint-icon-pulse 1.6s ease-in-out infinite;
-}
-
-.contact-hint-icon svg {
-  width: 26px;
-  height: 26px;
-}
-
-.contact-hint-title {
-  margin: 0 0 8px;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  background: linear-gradient(120deg, #f8fafc, #93c5fd);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.contact-hint-text {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.5;
-  color: rgba(226, 232, 240, 0.92);
-  font-weight: 500;
-}
-
-.contact-hint-shine {
+.page-fade-leave-active {
   position: absolute;
-  inset: -50%;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.06) 50%,
-    transparent 60%
-  );
-  animation: contact-hint-shine 2.5s ease-in-out infinite;
-  pointer-events: none;
+  inset: 32px 0 auto;
+  width: 100%;
 }
 
-@keyframes contact-hint-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.88) translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes contact-hint-icon-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.35);
-    transform: scale(1);
-  }
-  50% {
-    box-shadow: 0 0 24px 4px rgba(59, 130, 246, 0.25);
-    transform: scale(1.03);
-  }
-}
-
-@keyframes contact-hint-shine {
-  0% {
-    transform: translateX(-30%) rotate(12deg);
-  }
-  100% {
-    transform: translateX(30%) rotate(12deg);
-  }
-}
-
-.contact-hint-fade-enter-active,
-.contact-hint-fade-leave-active {
-  transition: opacity 0.35s ease;
-}
-
-.contact-hint-fade-enter-active .contact-hint-card,
-.contact-hint-fade-leave-active .contact-hint-card {
-  transition: transform 0.35s ease, opacity 0.35s ease;
-}
-
-.contact-hint-fade-enter-from,
-.contact-hint-fade-leave-to {
+.page-fade-enter-from,
+.page-fade-leave-to {
   opacity: 0;
 }
 
-.contact-hint-fade-enter-from .contact-hint-card,
-.contact-hint-fade-leave-to .contact-hint-card {
-  transform: scale(0.95);
-  opacity: 0.9;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .contact-hint-card {
-    animation: none;
-  }
-
-  .contact-hint-icon {
-    animation: none;
-  }
-
-  .contact-hint-shine {
-    animation: none;
+  .page-fade-enter-active,
+  .page-fade-leave-active {
+    transition-duration: 0.01ms;
   }
 }
 </style>
