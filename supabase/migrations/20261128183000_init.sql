@@ -94,6 +94,18 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- Admins : RLS activée, aucune policy (refus par défaut)
+-- ---------------------------------------------------------------------------
+
+create table public.admins (
+  user_id uuid primary key references auth.users (id) on delete cascade
+);
+
+alter table public.admins enable row level security;
+
+revoke all on table public.admins from public, anon, authenticated;
+
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -117,18 +129,6 @@ grant execute on function public.is_admin() to anon, authenticated;
 
 -- Le propriétaire doit contourner la RLS de admins, sinon la fonction ne voit aucune ligne.
 alter function public.is_admin() owner to postgres;
-
--- ---------------------------------------------------------------------------
--- Admins : RLS activée, aucune policy (refus par défaut)
--- ---------------------------------------------------------------------------
-
-create table public.admins (
-  user_id uuid primary key references auth.users (id) on delete cascade
-);
-
-alter table public.admins enable row level security;
-
-revoke all on table public.admins from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Contenu
