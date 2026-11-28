@@ -6,6 +6,8 @@ import Contact from "../pages/Contact.vue";
 import Login from "../pages/Login.vue";
 import Projects from "../pages/Projects.vue";
 import LegalPage from "../pages/LegalPage.vue";
+import Admin from "../pages/Admin.vue";
+import { useAuthStore } from "../stores/auth";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -32,7 +34,18 @@ const router = createRouter({
       props: { page: "privacy" },
     },
     { path: "/connexion", name: "login", component: Login },
+    { path: "/admin/:section?", name: "admin", component: Admin },
   ],
+});
+
+router.beforeEach(async (to) => {
+  if (!to.path.startsWith("/admin")) return true;
+  const auth = useAuthStore();
+  await auth.ensure();
+  if (!auth.session || !auth.admin) {
+    return { name: "login", query: { next: to.fullPath } };
+  }
+  return true;
 });
 
 export default router;

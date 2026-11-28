@@ -213,5 +213,19 @@ export default {
       title: "Sign in | Mawaki Assiki – Designer UI/UX",
       description: "Restricted access. This page is not meant to be indexed.",
     },
+    admin: {
+      title: "Admin | Mawaki Assiki – Designer UI/UX",
+      description: "Restricted admin area. This page is not meant to be indexed.",
+    },
+  },
+  login: {
+    title: "Sign in",
+    intro: "Reserved for the portfolio administrator.",
+    email: "Email",
+    password: "Password",
+    submit: "Sign in",
+    sending: "Signing in…",
+    error: "Incorrect email or password.",
+    denied: "This account is not an administrator.",
   },
 };

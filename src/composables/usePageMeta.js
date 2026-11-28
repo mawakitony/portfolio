@@ -15,6 +15,7 @@ const META_KEY = {
   mentions: "meta.mentions",
   privacy: "meta.privacy",
   login: "meta.login",
+  admin: "meta.admin",
 };
 
 export function usePageMeta() {
@@ -51,7 +52,7 @@ export function usePageMeta() {
       { name: "twitter:image", content: OG_IMAGE },
       {
         name: "robots",
-        content: computed(() => (route.name === "login" ? "noindex" : "index, follow")),
+        content: computed(() => (route.name === "login" || route.name === "admin" ? "noindex" : "index, follow")),
       },
     ],
     link: [{ rel: "canonical", href: url }],

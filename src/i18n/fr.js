@@ -189,5 +189,19 @@ export default {
       title: "Connexion | Mawaki Assiki – Designer UI/UX",
       description: "Accès réservé. Cette page n'est pas destinée à l'indexation.",
     },
+    admin: {
+      title: "Administration | Mawaki Assiki – Designer UI/UX",
+      description: "Espace d'administration réservé. Cette page n'est pas destinée à l'indexation.",
+    },
+  },
+  login: {
+    title: "Connexion",
+    intro: "Réservé à l'administrateur du portfolio.",
+    email: "E-mail",
+    password: "Mot de passe",
+    submit: "Se connecter",
+    sending: "Connexion…",
+    error: "E-mail ou mot de passe incorrect.",
+    denied: "Ce compte n'est pas administrateur.",
   },
 };

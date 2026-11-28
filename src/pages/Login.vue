@@ -3,18 +3,53 @@
     <div class="login-glow"></div>
     <section class="card login-card">
       <div class="login-accent"></div>
-      <h2 class="login-title">Version statique</h2>
-      <p class="login-desc">
-        Ce portfolio est une version statique sans backend. L'administration n'est pas disponible.
-        Pour la version complète avec tableau de bord, utilisez le projet principal.
-      </p>
-      <RouterLink to="/" class="button login-btn">Retour à l'accueil</RouterLink>
+      <h1 class="login-title">{{ t("login.title") }}</h1>
+      <p class="login-desc">{{ t("login.intro") }}</p>
+      <form class="login-form" @submit.prevent="submit">
+        <label>
+          {{ t("login.email") }}
+          <input v-model="email" type="email" autocomplete="username" required :disabled="sending" />
+        </label>
+        <label>
+          {{ t("login.password") }}
+          <input v-model="password" type="password" autocomplete="current-password" required :disabled="sending" />
+        </label>
+        <p v-if="error" class="login-error" role="alert">{{ error }}</p>
+        <button type="submit" class="button login-btn" :disabled="sending">
+          {{ sending ? t("login.sending") : t("login.submit") }}
+        </button>
+      </form>
     </section>
   </section>
 </template>
 
 <script setup>
-import { RouterLink } from "vue-router";
+import { ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
+import { useAuthStore } from "../stores/auth";
+
+const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
+const auth = useAuthStore();
+const email = ref("");
+const password = ref("");
+const error = ref("");
+const sending = ref(false);
+
+async function submit() {
+  error.value = "";
+  sending.value = true;
+  try {
+    await auth.signIn(email.value.trim(), password.value);
+    router.push(typeof route.query.next === "string" ? route.query.next : { name: "admin" });
+  } catch (caught) {
+    error.value = caught?.message === "not-admin" ? t("login.denied") : t("login.error");
+  } finally {
+    sending.value = false;
+  }
+}
 </script>
 
 <style scoped>
@@ -72,7 +107,35 @@ import { RouterLink } from "vue-router";
   line-height: 1.6;
 }
 
+.login-form {
+  display: grid;
+  gap: 14px;
+}
+
+.login-form label {
+  display: grid;
+  gap: 6px;
+  color: #e2e8f0;
+  font-size: 14px;
+}
+
+.login-form input {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 8px 10px;
+}
+
+.login-error {
+  margin: 0;
+  color: #fecaca;
+}
+
 .login-btn {
+  border: 0;
+  cursor: pointer;
   display: inline-block;
   margin-top: 8px;
   padding: 14px 24px;
