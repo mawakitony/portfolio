@@ -65,6 +65,25 @@ export default {
     ],
   },
   home: {
+    heroEyebrow: "Web designer & developer — Lomé",
+    heroTitle: "Websites that turn your visitors into *users*.",
+    heroSubtitle: "I design and build landing pages and marketing sites for startups and SaaS: fast, clear, and made for sign-up.",
+    casesEyebrow: "Case studies",
+    casesTitle: "Projects carried through to a *result*.",
+    offersEyebrow: "Offers",
+    offersTitle: "Three ways to *work* together.",
+    processEyebrow: "Process",
+    processTitle: "Four steps, one *site* live.",
+    step1Title: "Discovery",
+    step1Text: "Goal, audience and message, before the first layout.",
+    step2Title: "Design",
+    step2Text: "A clear page, a short path, an obvious action.",
+    step3Title: "Development",
+    step3Text: "A fast site, readable on mobile, ready to measure.",
+    step4Title: "Launch",
+    step4Text: "Go-live, then a check of the links and the form.",
+    quotesEyebrow: "Testimonials",
+    quotesTitle: "What *clients* say.",
     eyebrow: "Hello, I'm",
     heroTag: "for web design and digital automation",
     contactMe: "Contact me",
@@ -197,9 +216,9 @@ export default {
   },
   meta: {
     home: {
-      title: "Home | Mawaki Assiki – Designer UI/UX",
+      title: "Mawaki Assiki — Websites that turn your visitors into users",
       description:
-        "I help companies build modern, intuitive, high-performing interfaces that attract users and drive conversions.",
+        "Landing pages and marketing sites for startups and SaaS: fast, clear, and made for sign-up.",
     },
     about: {
       title: "About | Mawaki Assiki – Designer UI/UX",

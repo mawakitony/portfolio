@@ -65,6 +65,25 @@ export default {
     ],
   },
   home: {
+    heroEyebrow: "Designer & développeur web — Lomé",
+    heroTitle: "Des sites qui transforment vos visiteurs en *utilisateurs*.",
+    heroSubtitle: "Je conçois et développe les landing pages et sites marketing des startups et SaaS : rapides, clairs, pensés pour l'inscription.",
+    casesEyebrow: "Études de cas",
+    casesTitle: "Des projets menés jusqu'au *résultat*.",
+    offersEyebrow: "Offres",
+    offersTitle: "Trois façons de *travailler* ensemble.",
+    processEyebrow: "Processus",
+    processTitle: "Quatre étapes, un *site* en ligne.",
+    step1Title: "Découverte",
+    step1Text: "Objectif, audience et message, avant la première maquette.",
+    step2Title: "Design",
+    step2Text: "Une page claire, un parcours court, une action évidente.",
+    step3Title: "Développement",
+    step3Text: "Un site rapide, lisible sur mobile, prêt à être mesuré.",
+    step4Title: "Lancement",
+    step4Text: "Mise en ligne, vérification des liens et du formulaire.",
+    quotesEyebrow: "Témoignages",
+    quotesTitle: "Ce que disent les *clients*.",
     eyebrow: "Bonjour, je suis",
     heroTag: "pour le web design et l'automatisation digitale",
     contactMe: "Contactez-moi",
@@ -172,9 +191,9 @@ export default {
   },
   meta: {
     home: {
-      title: "Accueil | Mawaki Assiki – Designer UI/UX",
+      title: "Mawaki Assiki — Des sites qui transforment vos visiteurs en utilisateurs",
       description:
-        "J'aide les entreprises à créer des interfaces modernes, intuitives et performantes qui attirent et convertissent leurs utilisateurs.",
+        "Landing pages et sites marketing pour startups et SaaS : rapides, clairs, pensés pour l'inscription.",
     },
     about: {
       title: "À propos | Mawaki Assiki – Designer UI/UX",
