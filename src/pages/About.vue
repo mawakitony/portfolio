@@ -432,7 +432,6 @@ onMounted(() => {
 }
 
 .brand-name {
-  font-family: var(--font-brand);
   background: linear-gradient(135deg, #93c5fd, #60a5fa);
   background-size: 200% auto;
   -webkit-background-clip: text;

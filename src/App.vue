@@ -1302,7 +1302,6 @@ const onNewsletterSubmit = () => {
 }
 
 .footer-logo {
-  font-family: var(--font-brand);
   font-size: 24px;
   font-weight: 700;
   margin: 0 0 12px;

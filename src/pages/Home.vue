@@ -306,16 +306,14 @@ watch(showContactHint, (on) => {
 }
 
 .hero-title {
-  font-family: var(--font-brand);
   font-size: clamp(32px, 5vw, 64px);
-  letter-spacing: 8px;
+  letter-spacing: 0.02em;
   text-transform: capitalize;
   margin: 12px 0 2px;
   font-weight: 700;
 }
 
 .hero-brand-name {
-  font-family: "Dream Avenue", serif;
   background: linear-gradient(
     120deg,
     #f8fafc 0%,
@@ -338,12 +336,12 @@ watch(showContactHint, (on) => {
   from {
     opacity: 0;
     transform: translateY(24px);
-    letter-spacing: 2px;
+    letter-spacing: 0;
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    letter-spacing: 8px;
+    letter-spacing: 0.02em;
   }
 }
 
