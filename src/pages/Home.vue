@@ -374,8 +374,8 @@ const heroImage = `${heroBaseNorm}avatar-600.webp`;
 }
 
 .social-pill {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 12px;

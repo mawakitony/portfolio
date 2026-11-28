@@ -1,5 +1,6 @@
 <template>
   <div class="page">
+    <a class="skip-link" href="#contenu">{{ t("a11y.skip") }}</a>
     <header class="header">
       <div class="container header-content">
         <RouterLink to="/" class="logo" @click="closeMobileMenu">
@@ -103,7 +104,7 @@
         </div>
       </div>
     </header>
-    <main class="container main-content">
+    <main id="contenu" class="container main-content">
       <RouterView v-slot="{ Component, route }">
         <Transition name="page-fade">
           <component :is="Component" :key="route.fullPath" />
@@ -206,7 +207,9 @@
             {{ t("footer.newsletterDesc") }}
           </p>
           <form class="newsletter-form" @submit.prevent="onNewsletterSubmit">
+            <label class="visually-hidden" for="newsletter-email">{{ t("footer.emailPlaceholder") }}</label>
             <input
+              id="newsletter-email"
               v-model="newsletterEmail"
               type="email"
               :placeholder="t('footer.emailPlaceholder')"
@@ -308,6 +311,35 @@ const onNewsletterSubmit = () => {
 </script>
 
 <style scoped>
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 200;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .header {
   position: sticky;
   top: 0;
@@ -581,7 +613,7 @@ const onNewsletterSubmit = () => {
 
 .footer {
   margin-top: 60px;
-  padding: 48px 0 0;
+  padding: 48px 0 88px;
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 0.99));
   border-top: 1px solid rgba(148, 163, 184, 0.15);
   position: relative;
@@ -675,8 +707,8 @@ const onNewsletterSubmit = () => {
 }
 
 .footer-social-pill {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 10px;
@@ -727,7 +759,8 @@ const onNewsletterSubmit = () => {
 }
 
 .newsletter-input::placeholder {
-  color: rgba(226, 232, 240, 0.5);
+  color: #e2e8f0;
+  opacity: 1;
 }
 
 .newsletter-input:focus {

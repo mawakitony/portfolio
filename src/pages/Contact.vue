@@ -3,7 +3,7 @@
     <div class="contact-card">
       <div class="contact-info">
         <p class="eyebrow">{{ t("contact.eyebrow") }}</p>
-        <h2 class="title">{{ t("contact.title") }}</h2>
+        <h1 class="title">{{ t("contact.title") }}</h1>
         <p class="muted">
           {{ t("contact.intro") }}
         </p>
@@ -364,8 +364,8 @@ textarea {
 }
 
 .social-pill {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 10px;

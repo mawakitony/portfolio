@@ -1,4 +1,7 @@
 export default {
+  a11y: {
+    skip: "Aller au contenu",
+  },
   lang: {
     label: "Langue du site",
     fr: "FR",

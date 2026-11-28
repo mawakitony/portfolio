@@ -17,7 +17,7 @@
       </div>
       <div class="skills-hero-content">
         <span class="pill">{{ t("skills.pill") }}</span>
-        <h2 class="title">{{ t("skills.title") }}</h2>
+        <h1 class="title">{{ t("skills.title") }}</h1>
         <p class="muted skills-hero-intro">
           {{ t("skills.intro") }}
         </p>

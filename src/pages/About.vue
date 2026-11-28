@@ -843,7 +843,7 @@ onMounted(() => {
   overflow: hidden;
   padding: 16px 36px;
   font-size: 16px;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  background: #2563eb;
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 4px 24px rgba(59, 130, 246, 0.4);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
