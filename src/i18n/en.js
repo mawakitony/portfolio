@@ -49,7 +49,7 @@ export default {
     eyebrow: "Hello, I'm",
     heroTag: "for web design and digital automation",
     contactMe: "Contact me",
-    viewGit: "View my GitHub",
+    viewProjects: "View my projects",
     photoAlt: "Profile photo",
     servicesEyebrow: "My services",
     servicesTitle: "What I do",

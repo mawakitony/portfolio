@@ -19,15 +19,9 @@
           <RouterLink to="/contact" class="button">
             {{ t("home.contactMe") }}
           </RouterLink>
-          <a
-            v-if="profil.github"
-            class="button secondary"
-            :href="profil.github"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{ t("home.viewGit") }}
-          </a>
+          <RouterLink to="/mes-projets" class="button secondary">
+            {{ t("home.viewProjects") }}
+          </RouterLink>
           <a
             v-if="profil.cv"
             class="button secondary"
