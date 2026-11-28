@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /connexion
+
+Sitemap: https://portfolio-statique.vercel.app/sitemap.xml

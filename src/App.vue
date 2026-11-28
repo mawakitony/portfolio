@@ -232,11 +232,13 @@
 import { ref, onMounted, onUnmounted, watch } from "vue";
 import { RouterLink, RouterView, useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { usePageMeta } from "./composables/usePageMeta";
 const assetBase = import.meta.env.BASE_URL || "/";
 const assetBaseNorm = assetBase.endsWith("/") ? assetBase : `${assetBase}/`;
 const logoAvatar = `${assetBaseNorm}avatar-96.webp`;
 
 const { locale, t } = useI18n();
+usePageMeta();
 
 function setLocale(lang) {
   locale.value = lang;

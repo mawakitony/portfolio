@@ -173,4 +173,42 @@ export default {
     privacyTitle: "Privacy policy",
     privacyBody: "TO COMPLETE — the text of this page will be added here.",
   },
+  meta: {
+    home: {
+      title: "Home | Mawaki Assiki – Designer UI/UX",
+      description:
+        "I help companies build modern, intuitive, high-performing interfaces that attract users and drive conversions.",
+    },
+    about: {
+      title: "About | Mawaki Assiki – Designer UI/UX",
+      description:
+        "UI/UX designer passionate about crafting simple, modern, effective digital experiences.",
+    },
+    skills: {
+      title: "Skills | Mawaki Assiki – Designer UI/UX",
+      description:
+        "The software and technologies I use every day to build outstanding digital experiences.",
+    },
+    projects: {
+      title: "Projects | Mawaki Assiki – Designer UI/UX",
+      description:
+        "Each project is a short case study: context, problem, solution, outcome.",
+    },
+    contact: {
+      title: "Contact | Mawaki Assiki – Designer UI/UX",
+      description: "Need a modern website or a UI/UX refresh? Message me—I reply quickly.",
+    },
+    mentions: {
+      title: "Legal notice | Mawaki Assiki – Designer UI/UX",
+      description: "Legal notice for the portfolio of Mawaki Assiki, UI/UX designer.",
+    },
+    privacy: {
+      title: "Privacy policy | Mawaki Assiki – Designer UI/UX",
+      description: "Privacy policy for the portfolio of Mawaki Assiki, UI/UX designer.",
+    },
+    login: {
+      title: "Sign in | Mawaki Assiki – Designer UI/UX",
+      description: "Restricted access. This page is not meant to be indexed.",
+    },
+  },
 };

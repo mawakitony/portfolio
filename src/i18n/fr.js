@@ -148,4 +148,43 @@ export default {
     privacyTitle: "Politique de confidentialité",
     privacyBody: "À COMPLÉTER — le texte de cette page sera ajouté ici.",
   },
+  meta: {
+    home: {
+      title: "Accueil | Mawaki Assiki – Designer UI/UX",
+      description:
+        "J'aide les entreprises à créer des interfaces modernes, intuitives et performantes qui attirent et convertissent leurs utilisateurs.",
+    },
+    about: {
+      title: "À propos | Mawaki Assiki – Designer UI/UX",
+      description:
+        "Designer UI/UX passionné par la création d'expériences digitales simples, modernes et efficaces.",
+    },
+    skills: {
+      title: "Compétences | Mawaki Assiki – Designer UI/UX",
+      description:
+        "Les logiciels et technologies que j'utilise quotidiennement pour créer des expériences numériques exceptionnelles.",
+    },
+    projects: {
+      title: "Mes projets | Mawaki Assiki – Designer UI/UX",
+      description:
+        "Chaque projet est présenté sous forme de mini étude : contexte, problème, solution, résultat.",
+    },
+    contact: {
+      title: "Contact | Mawaki Assiki – Designer UI/UX",
+      description:
+        "Besoin d'un site web moderne ou d'une refonte UI/UX ? Contactez-moi, je vous réponds rapidement.",
+    },
+    mentions: {
+      title: "Mentions légales | Mawaki Assiki – Designer UI/UX",
+      description: "Mentions légales du portfolio de Mawaki Assiki, designer UI/UX.",
+    },
+    privacy: {
+      title: "Politique de confidentialité | Mawaki Assiki – Designer UI/UX",
+      description: "Politique de confidentialité du portfolio de Mawaki Assiki, designer UI/UX.",
+    },
+    login: {
+      title: "Connexion | Mawaki Assiki – Designer UI/UX",
+      description: "Accès réservé. Cette page n'est pas destinée à l'indexation.",
+    },
+  },
 };
