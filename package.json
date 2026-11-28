@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "optimize:images": "node scripts/optimize-images.mjs",
-    "seed": "node scripts/seed-supabase.mjs",
+    "seed": "node --import ./scripts/seed-register.mjs scripts/seed-supabase.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
