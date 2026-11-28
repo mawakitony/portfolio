@@ -145,7 +145,16 @@ export default {
     subject: "Sujet",
     message: "Message",
     send: "Envoyer",
-    success: "Votre client mail s'ouvre. Envoyez le message.",
+    sending: "Envoi en cours…",
+    success: "Message envoyé. Je vous réponds rapidement.",
+    error: "L'envoi a échoué. Réessayez dans un instant.",
+    honeypot: "Ne pas remplir",
     mapTitle: "Carte",
+  },
+  legal: {
+    mentionsTitle: "Mentions légales",
+    mentionsBody: "À COMPLÉTER — le texte de cette page sera ajouté ici.",
+    privacyTitle: "Politique de confidentialité",
+    privacyBody: "À COMPLÉTER — le texte de cette page sera ajouté ici.",
   },
 };

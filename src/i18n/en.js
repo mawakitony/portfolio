@@ -170,7 +170,16 @@ export default {
     subject: "Subject",
     message: "Message",
     send: "Send",
-    success: "Your mail client should open. Send the message.",
+    sending: "Sending…",
+    success: "Message sent. I'll get back to you shortly.",
+    error: "Sending failed. Please try again in a moment.",
+    honeypot: "Leave this field empty",
     mapTitle: "Map",
+  },
+  legal: {
+    mentionsTitle: "Legal notice",
+    mentionsBody: "TO COMPLETE — the text of this page will be added here.",
+    privacyTitle: "Privacy policy",
+    privacyBody: "TO COMPLETE — the text of this page will be added here.",
   },
 };

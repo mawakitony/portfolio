@@ -86,7 +86,7 @@
             </svg>
           </a>
           <a
-            href="https://wa.me/70546096"
+            href="https://wa.me/22870546096"
             class="social-pill"
             target="_blank"
             rel="noopener noreferrer"

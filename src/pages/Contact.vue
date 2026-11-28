@@ -52,7 +52,9 @@
             </span>
             <div>
               <strong>{{ t("contact.email") }}</strong>
-              <p class="muted">assikimawaki@gmail.com</p>
+              <p class="muted">
+                <a :href="`mailto:${profil.email}`">{{ profil.email }}</a>
+              </p>
             </div>
           </div>
           <div class="info-item">
@@ -111,7 +113,7 @@
               </svg>
             </a>
             <a
-              href="https://wa.me/70546096"
+              href="https://wa.me/22870546096"
               class="social-pill"
               target="_blank"
               rel="noopener noreferrer"
@@ -139,26 +141,35 @@
       <div class="contact-form">
         <h3>{{ t("contact.formTitle") }}</h3>
         <form class="form" @submit.prevent="submitForm">
+          <div class="hp" aria-hidden="true">
+            <label>
+              {{ t("contact.honeypot") }}
+              <input v-model="form.botcheck" type="text" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
           <div class="grid">
             <label>
               {{ t("contact.name") }}
-              <input v-model="form.nom" type="text" required />
+              <input v-model="form.nom" type="text" required :disabled="status === 'sending'" />
             </label>
             <label>
               {{ t("contact.emailLabel") }}
-              <input v-model="form.email" type="email" required />
+              <input v-model="form.email" type="email" required :disabled="status === 'sending'" />
             </label>
           </div>
           <label>
             {{ t("contact.subject") }}
-            <input v-model="form.sujet" type="text" required />
+            <input v-model="form.sujet" type="text" required :disabled="status === 'sending'" />
           </label>
           <label>
             {{ t("contact.message") }}
-            <textarea v-model="form.message" rows="5" required></textarea>
+            <textarea v-model="form.message" rows="5" required :disabled="status === 'sending'"></textarea>
           </label>
-          <button class="button" type="submit">{{ t("contact.send") }}</button>
-          <p v-if="successMessage" class="success">{{ successMessage }}</p>
+          <button class="button" type="submit" :disabled="status === 'sending'">
+            {{ status === "sending" ? t("contact.sending") : t("contact.send") }}
+          </button>
+          <p v-if="status === 'success'" class="success" role="status">{{ t("contact.success") }}</p>
+          <p v-else-if="status === 'error'" class="error" role="alert">{{ t("contact.error") }}</p>
         </form>
       </div>
     </div>
@@ -186,17 +197,48 @@ const form = reactive({
   email: "",
   sujet: "",
   message: "",
+  botcheck: "",
 });
 
-const successMessage = ref("");
+const status = ref("idle");
 
-const submitForm = () => {
-  const subject = encodeURIComponent(form.sujet);
-  const body = encodeURIComponent(
-    `Nom: ${form.nom}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
-  );
-  window.location.href = `mailto:${profil.email}?subject=${subject}&body=${body}`;
-  successMessage.value = t("contact.success");
+const submitForm = async () => {
+  if (form.botcheck) return;
+  const accessKey = import.meta.env.VITE_WEB3FORMS_KEY;
+  if (!accessKey) {
+    status.value = "error";
+    return;
+  }
+  status.value = "sending";
+  try {
+    const response = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject: form.sujet,
+        name: form.nom,
+        email: form.email,
+        message: form.message,
+        botcheck: form.botcheck,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      status.value = "error";
+      return;
+    }
+    form.nom = "";
+    form.email = "";
+    form.sujet = "";
+    form.message = "";
+    status.value = "success";
+  } catch {
+    status.value = "error";
+  }
 };
 </script>
 
@@ -278,6 +320,20 @@ const submitForm = () => {
   display: grid;
   gap: 16px;
   margin-top: 12px;
+  position: relative;
+}
+
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form .button:disabled {
+  opacity: 0.7;
+  cursor: progress;
 }
 
 .grid {

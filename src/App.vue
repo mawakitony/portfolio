@@ -312,7 +312,7 @@
               </svg>
             </a>
             <a
-              href="https://wa.me/70546096"
+              href="https://wa.me/22870546096"
               class="footer-social-pill"
               target="_blank"
               rel="noopener noreferrer"
@@ -355,8 +355,8 @@
       <div class="footer-bar">
         <span class="footer-copyright">{{ t("footer.copyright", { year: currentYear }) }}</span>
         <div class="footer-legal">
-          <a href="#" class="footer-legal-link">{{ t("footer.legal") }}</a>
-          <a href="#" class="footer-legal-link">{{ t("footer.privacy") }}</a>
+          <RouterLink to="/mentions-legales" class="footer-legal-link">{{ t("footer.legal") }}</RouterLink>
+          <RouterLink to="/politique-de-confidentialite" class="footer-legal-link">{{ t("footer.privacy") }}</RouterLink>
         </div>
       </div>
     </footer>
