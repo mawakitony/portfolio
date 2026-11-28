@@ -53,6 +53,15 @@ export function localized(row, base, locale) {
   return locale === "en" && en ? en : fr;
 }
 
+export function heroMedia(videos, page, origin) {
+  const row = (videos || []).find((item) => item.placement === "hero" && item.page === page && item.is_published !== false);
+  if (!row) return { src: "", poster: "" };
+  return {
+    src: row.source === "url" ? row.url || "" : assetUrl(row.file_path, origin),
+    poster: assetUrl(row.poster_path, origin),
+  };
+}
+
 export function presentProject(row, locale, origin) {
   if (!row) return null;
   return {

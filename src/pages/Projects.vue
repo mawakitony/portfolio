@@ -155,24 +155,23 @@
 import { computed } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { projets, projetsGraphisme } from "../data/static";
-import { mergeProjectLocale } from "../i18n/mergeProject";
+import { heroMedia, presentProject } from "../lib/content";
+import { usePostersStore, useProjectsStore, useVideosStore } from "../stores";
 
 const route = useRoute();
 const { t, locale } = useI18n();
+const projectsStore = useProjectsStore();
+const postersStore = usePostersStore();
+const videosStore = useVideosStore();
 
-const projetsMerged = computed(() => projets.map((p) => mergeProjectLocale(p, locale.value)));
-const projetsGraphismeMerged = computed(() =>
-  projetsGraphisme.map((p) => mergeProjectLocale(p, locale.value))
+const projetsMerged = computed(() =>
+  projectsStore.items.filter((item) => item.is_published !== false).map((item) => presentProject(item, locale.value, projectsStore.origin))
 );
-const base = import.meta.env.BASE_URL || "/";
+const projetsGraphismeMerged = computed(() =>
+  postersStore.items.filter((item) => item.is_published !== false).map((item) => presentProject(item, locale.value, postersStore.origin))
+);
 
-const resolveImg = (path) => {
-  if (!path) return "";
-  if (path.startsWith("http")) return path;
-  const b = base.endsWith("/") ? base : `${base}/`;
-  return `${b}${path.replace(/^\//, "")}`;
-};
+const resolveImg = (path) => path || "";
 
 const imageSrcset = (project) => {
   if (!project.imageSm || !project.imageWidth) return undefined;
@@ -186,15 +185,9 @@ const fichierImage = (project) => {
 
 const searchQuery = computed(() => (route.query.q || "").trim().toLowerCase());
 
-const heroBannerVideoUrl = computed(() => {
-  const b = base.endsWith("/") ? base : `${base}/`;
-  return `${b}videos/les-projets-720.mp4`;
-});
-
-const heroBannerPosterUrl = computed(() => {
-  const b = base.endsWith("/") ? base : `${base}/`;
-  return `${b}videos/les-projets-poster.webp`;
-});
+const projectsHero = computed(() => heroMedia(videosStore.items, "projects", videosStore.origin));
+const heroBannerVideoUrl = computed(() => projectsHero.value.src);
+const heroBannerPosterUrl = computed(() => projectsHero.value.poster);
 
 const truncateDesc = (text, max = 120) => {
   if (!text) return "";

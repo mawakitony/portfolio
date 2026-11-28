@@ -24,10 +24,13 @@
         <h1 class="about-title animate-in about-title--on-video" style="--delay: 0.05s">
           <i18n-t keypath="about.heroTitle" tag="span">
             <template #name>
-              <span class="brand-name">{{ profil.nom }}</span>
+              <span class="brand-name">{{ profile.row?.full_name }}</span>
             </template>
           </i18n-t>
         </h1>
+        <div v-if="profile.status === 'loading' || profile.status === 'idle'" class="content-skeleton" aria-busy="true">
+          <span></span><span></span><span></span>
+        </div>
         <div class="about-intro-block animate-in about-intro-block--on-video" style="--delay: 0.1s">
           <p
             v-for="(para, i) in bioParagraphs"
@@ -121,33 +124,38 @@
       <p class="section-desc animate-on-scroll" style="--i: 2">
         {{ t("about.testimonialsDesc") }}
       </p>
-      <div class="testimonial-wrapper animate-on-scroll" style="--i: 3">
+      <div
+        v-for="item in publishedTestimonials"
+        :key="item.id || item.slug"
+        class="testimonial-wrapper animate-on-scroll"
+        style="--i: 3"
+      >
         <div class="testimonial-card-new">
           <div class="testimonial-avatar-wrap">
             <img
-              src="https://i.postimg.cc/rmmxsmbQ/Capture-d-ecran-2026-02-28-120529.png"
+              :src="assetUrl(item.avatar_path, testimonials.origin)"
               :alt="t('about.witnessAlt')"
               class="testimonial-avatar"
-              width="88"
-              height="88"
+              :width="item.avatar_width || 88"
+              :height="item.avatar_height || 88"
               loading="lazy"
               decoding="async"
             />
           </div>
-          <h3 class="testimonial-name">Horatio</h3>
-          <p class="testimonial-title">{{ t("about.testimonialRole") }}</p>
-          <p class="testimonial-firm">Interior Design Firm</p>
+          <h3 class="testimonial-name">{{ item.author_name }}</h3>
+          <p class="testimonial-title">{{ localized(item, "role", locale) }}</p>
+          <p class="testimonial-firm">{{ item.company }}</p>
           <blockquote class="testimonial-quote-new">
             <span class="quote-mark quote-open">"</span>
-            <i18n-t keypath="about.testimonialQuote" tag="span">
-              <template #highlight>
-                <strong class="highlight">{{ t("about.testimonialHighlight") }}</strong>
-              </template>
-            </i18n-t>
+            <span>
+              {{ quoteParts(item).before }}
+              <strong v-if="quoteParts(item).highlight" class="highlight">{{ quoteParts(item).highlight }}</strong>
+              {{ quoteParts(item).after }}
+            </span>
             <span class="quote-mark quote-close">"</span>
           </blockquote>
           <div class="testimonial-stars">
-            <span class="star" v-for="i in 5" :key="i" aria-hidden="true">★</span>
+            <span class="star" v-for="star in item.stars || 5" :key="star" aria-hidden="true">★</span>
           </div>
         </div>
       </div>
@@ -166,51 +174,50 @@
 import { computed, onMounted } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { profil, parcours } from "../data/static";
+import { assetUrl, heroMedia, localized } from "../lib/content";
+import { useCertificatesStore, useProfileStore, useTestimonialsStore, useVideosStore } from "../stores";
 
-const { locale, t, tm } = useI18n();
+const { locale, t } = useI18n();
+const profile = useProfileStore();
+const certificates = useCertificatesStore();
+const testimonials = useTestimonialsStore();
+const videos = useVideosStore();
 
-const bioParagraphs = computed(() => tm("profil.bioParagraphs"));
+const bioParagraphs = computed(() =>
+  localized(profile.row, "bio", locale.value).split(/\n\n+/).map((item) => item.trim()).filter(Boolean)
+);
 
-const base = import.meta.env.BASE_URL || "/";
+const aboutHero = computed(() => heroMedia(videos.items, "about", videos.origin));
+const aboutHeroVideoUrl = computed(() => aboutHero.value.src);
+const aboutHeroPosterUrl = computed(() => aboutHero.value.poster);
 
-const aboutHeroVideoUrl = computed(() => {
-  const b = base.endsWith("/") ? base : `${base}/`;
-  return `${b}videos/ttt-720.mp4`;
-});
+const parcoursDisplay = computed(() =>
+  certificates.items
+    .filter((item) => item.is_published !== false)
+    .map((item) => ({
+      date: localized(item, "issued_label", locale.value),
+      title: localized(item, "title", locale.value),
+      place: localized(item, "organization", locale.value),
+      location: localized(item, "location", locale.value),
+      description: localized(item, "description", locale.value),
+      pdfHref: assetUrl(item.pdf_path, certificates.origin),
+      pdfNomFichier: item.pdf_filename,
+    }))
+);
 
-const aboutHeroPosterUrl = computed(() => {
-  const b = base.endsWith("/") ? base : `${base}/`;
-  return `${b}videos/ttt-poster.webp`;
-});
+const publishedTestimonials = computed(() => testimonials.items.filter((item) => item.is_published !== false));
 
-const parcoursDisplay = computed(() => {
-  const normBase = base.endsWith("/") ? base : `${base}/`;
-  if (locale.value === "en") {
-    const enItems = tm("aboutParcours");
-    return enItems.map((p, i) => {
-      const src = parcours[i];
-      return {
-        date: p.date,
-        title: p.title,
-        place: p.place,
-        location: p.location,
-        description: p.description,
-        pdfHref: src?.pdf ? `${normBase}${src.pdf}`.replace(/([^:]\/)\/+/g, "$1") : null,
-        pdfNomFichier: src?.pdfNomFichier,
-      };
-    });
-  }
-  return parcours.map((p) => ({
-    date: p.date,
-    title: p.titre,
-    place: p.lieu,
-    location: p.localisation,
-    description: p.description,
-    pdfHref: p.pdf ? `${normBase}${p.pdf}`.replace(/([^:]\/)\/+/g, "$1") : null,
-    pdfNomFichier: p.pdfNomFichier,
-  }));
-});
+function quoteParts(item) {
+  const quote = localized(item, "quote", locale.value);
+  const highlight = localized(item, "highlight", locale.value);
+  const index = highlight ? quote.indexOf(highlight) : -1;
+  if (index < 0) return { before: quote, highlight: "", after: "" };
+  return {
+    before: quote.slice(0, index),
+    highlight,
+    after: quote.slice(index + highlight.length),
+  };
+}
 
 const stepColors = ["#ef4444", "#f97316", "#eab308", "#22c55e"];
 

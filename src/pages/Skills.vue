@@ -51,15 +51,15 @@
       >
         <button
           v-for="tab in tabs"
-          :key="tab"
+          :key="tab.slug"
           type="button"
           class="tab"
           role="tab"
-          :class="{ active: activeTab === tab }"
-          :aria-selected="activeTab === tab"
-          @click="activeTab = tab"
+          :class="{ active: activeTab === tab.slug }"
+          :aria-selected="activeTab === tab.slug"
+          @click="activeTab = tab.slug"
         >
-          {{ tabLabel(tab) }}
+          {{ tab.label }}
         </button>
       </div>
 
@@ -220,31 +220,30 @@ import {
 } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { competences, projets, projetsGraphisme } from "../data/static";
-import { mergeProjectLocale } from "../i18n/mergeProject";
+import { heroMedia, localized, presentProject } from "../lib/content";
+import { usePostersStore, useProjectsStore, useSkillCategoriesStore, useSkillsStore, useVideosStore } from "../stores";
 
 const route = useRoute();
 const { t, locale } = useI18n();
+const categoriesStore = useSkillCategoriesStore();
+const skillsStore = useSkillsStore();
+const projectsStore = useProjectsStore();
+const postersStore = usePostersStore();
+const videosStore = useVideosStore();
 
-function tabLabel(cat) {
-  if (cat === "Design") return t("skills.tabDesign");
-  if (cat === "Développement") return t("skills.tabDev");
-  return t("skills.tabMotion");
-}
-
-const skillsHeroVideoUrl = computed(() => {
-  const b = import.meta.env.BASE_URL || "/";
-  const base = b.endsWith("/") ? b : `${b}/`;
-  return `${base}videos/au-cli-720.mp4`;
-});
-
-const skillsHeroPosterUrl = computed(() => {
-  const b = import.meta.env.BASE_URL || "/";
-  const base = b.endsWith("/") ? b : `${b}/`;
-  return `${base}videos/au-cli-poster.webp`;
-});
-const tabs = ["Design", "Développement", "Motion & 3D"];
-const activeTab = ref("Design");
+const skillsHero = computed(() => heroMedia(videosStore.items, "skills", videosStore.origin));
+const skillsHeroVideoUrl = computed(() => skillsHero.value.src);
+const skillsHeroPosterUrl = computed(() => skillsHero.value.poster);
+const tabs = computed(() =>
+  categoriesStore.items
+    .filter((item) => item.is_published !== false)
+    .map((item) => ({
+      id: item.id,
+      slug: item.slug,
+      label: localized(item, "name", locale.value),
+    }))
+);
+const activeTab = ref("");
 /** 0 → 1 : remplit cercles et barres (ease-out) */
 const levelAnimProgress = ref(0);
 
@@ -284,6 +283,11 @@ onMounted(() => {
   nextTick(() => runToolsLevelAnimation());
 });
 
+watch(tabs, (list) => {
+  if (!list.length) return;
+  if (!list.some((tab) => tab.slug === activeTab.value)) activeTab.value = list[0].slug;
+}, { immediate: true });
+
 onUnmounted(() => {
   if (levelAnimFrame != null) cancelAnimationFrame(levelAnimFrame);
 });
@@ -304,14 +308,7 @@ const activeTabIndex = computed(() => {
   return i >= 0 ? i : 0;
 });
 
-const base = import.meta.env.BASE_URL || "/";
-
-const resolveImg = (path) => {
-  if (!path) return "";
-  if (path.startsWith("http")) return path;
-  const b = base.endsWith("/") ? base : `${base}/`;
-  return `${b}${path.replace(/^\//, "")}`;
-};
+const resolveImg = (path) => path || "";
 
 const imageSrcset = (project) => {
   if (!project.imageSm || !project.imageWidth) return undefined;
@@ -329,7 +326,17 @@ const truncateDesc = (text, max = 120) => {
 };
 
 const activeTools = computed(() => {
-  return competences.find((t) => t.category === activeTab.value)?.items || [];
+  const tab = tabs.value.find((item) => item.slug === activeTab.value);
+  if (!tab) return [];
+  return skillsStore.items
+    .filter((item) => item.is_published !== false)
+    .filter((item) => (item.category_id && tab.id ? item.category_id === tab.id : item.category_slug === tab.slug))
+    .map((item) => ({
+      name: localized(item, "name", locale.value),
+      level: item.level,
+      icon: item.icon_url,
+      iconBg: item.icon_bg,
+    }));
 });
 
 const searchQuery = computed(() => (route.query.q || "").trim().toLowerCase());
@@ -341,13 +348,10 @@ const filteredActiveTools = computed(() => {
   return list.filter((t) => t.name.toLowerCase().includes(q));
 });
 
-const portfolioListe = computed(() => {
-  const raw = [
-    ...projets.map((p) => ({ ...p, kind: "web" })),
-    ...projetsGraphisme.map((p) => ({ ...p, kind: "graphisme" })),
-  ];
-  return raw.map((p) => mergeProjectLocale(p, locale.value));
-});
+const portfolioListe = computed(() => [
+  ...projectsStore.items.filter((item) => item.is_published !== false).map((item) => ({ ...presentProject(item, locale.value, projectsStore.origin), kind: "web" })),
+  ...postersStore.items.filter((item) => item.is_published !== false).map((item) => ({ ...presentProject(item, locale.value, postersStore.origin), kind: "graphisme" })),
+]);
 
 function projectSearchBlob(p) {
   return [

@@ -3,17 +3,20 @@
     <div class="hero-grid">
       <div class="hero-info">
         <p class="hero-eyebrow animate-in">{{ t("home.eyebrow") }}</p>
+        <div v-if="profile.status === 'loading' || profile.status === 'idle'" class="content-skeleton" aria-busy="true">
+          <span></span><span></span><span></span>
+        </div>
         <h1 class="hero-title hero-brand-name animate-in" style="--delay: 0.05s">
-          {{ profil.nom }}
+          {{ profileName }}
         </h1>
         <p class="hero-role animate-in" style="--delay: 0.1s">
-          {{ t("profil.titre_professionnel") }}
+          {{ jobTitle }}
         </p>
         <p class="hero-tag animate-in" style="--delay: 0.15s">
-          {{ t("home.heroTag") }}
+          {{ heroTag }}
         </p>
         <p class="hero-copy animate-in" style="--delay: 0.2s">
-          {{ t("profil.heroIntro") }}
+          {{ heroIntro }}
         </p>
         <div class="hero-actions animate-in" style="--delay: 0.25s">
           <RouterLink to="/contact" class="button">
@@ -23,9 +26,9 @@
             {{ t("home.viewProjects") }}
           </RouterLink>
           <a
-            v-if="profil.cv"
+            v-if="cvHref"
             class="button secondary"
-            :href="profil.cv"
+            :href="cvHref"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -33,81 +36,7 @@
           </a>
         </div>
         <div class="hero-socials animate-in" style="--delay: 0.3s">
-          <a
-            href="https://x.com/tony_kemzy?t=hdJksj-aYSVvpryViuC87Q"
-            class="social-pill"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="X"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M5 4l7.2 8.5L6 20h3l5-5.4L18.8 20H21l-7.6-9L19.5 4h-3l-4.4 4.8L8 4H5z"
-                fill="currentColor"
-              />
-            </svg>
-          </a>
-          <a
-            href="https://www.linkedin.com/in/mawaki-assiki/"
-            class="social-pill"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"
-                fill="currentColor"
-              />
-            </svg>
-          </a>
-          <a
-            href="https://www.instagram.com/tony.assiki"
-            class="social-pill"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-              />
-              <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6" />
-              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
-            </svg>
-          </a>
-          <a
-            href="https://wa.me/22870546096"
-            class="social-pill"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="WhatsApp"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.865 9.865 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
-                fill="currentColor"
-              />
-            </svg>
-          </a>
-          <a
-            v-if="profil.github"
-            :href="profil.github"
-            class="social-pill"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.3-3.4-1.3-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .8.1-.7.4-1.1.7-1.4-2.2-.2-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.5.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.5 4.9.4.3.8.9.8 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"
-                fill="currentColor"
-              />
-            </svg>
-          </a>
+          <SocialLinks :links="socials" />
         </div>
       </div>
       <div class="hero-visual animate-in" style="--delay: 0.15s">
@@ -117,8 +46,8 @@
           <img
             :src="heroImage"
             :alt="t('home.photoAlt')"
-            width="600"
-            height="600"
+            :width="profile.row?.photo_width || 600"
+            :height="profile.row?.photo_height || 600"
             loading="eager"
             fetchpriority="high"
             decoding="async"
@@ -132,59 +61,30 @@
   <section class="services">
     <p class="hero-eyebrow">{{ t("home.servicesEyebrow") }}</p>
     <h2 class="glow-text">{{ t("home.servicesTitle") }}</h2>
+    <div v-if="servicesStore.status === 'loading' || servicesStore.status === 'idle'" class="content-skeleton" aria-busy="true">
+      <span></span><span></span><span></span>
+    </div>
     <div class="grid three service-grid">
-      <div class="card service-card step-service-1">
-        <div class="service-step-badge">01</div>
+      <div
+        v-for="(service, index) in services"
+        :key="service.slug || service.id"
+        class="card service-card"
+        :class="'step-service-' + ((index % 3) + 1)"
+      >
+        <div class="service-step-badge">{{ String(index + 1).padStart(2, "0") }}</div>
         <div class="service-icon">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M4 6h16v8H4zM8 18h8"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
+          <svg v-if="index % 3 === 0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16v8H4zM8 18h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg v-else-if="index % 3 === 1" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h16M7 17l5-10 5 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v14H4zM4 9h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </div>
-        <h3>{{ t("home.service1Title") }}</h3>
-        <p class="muted">{{ t("home.service1Desc") }}</p>
-        <RouterLink to="/competences" class="link">{{ t("home.seeMore") }}</RouterLink>
-      </div>
-      <div class="card service-card step-service-2">
-        <div class="service-step-badge">02</div>
-        <div class="service-icon">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M4 20h16M7 17l5-10 5 10"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </div>
-        <h3>{{ t("home.service2Title") }}</h3>
-        <p class="muted">{{ t("home.service2Desc") }}</p>
-        <RouterLink to="/competences" class="link">{{ t("home.seeMore") }}</RouterLink>
-      </div>
-      <div class="card service-card step-service-3">
-        <div class="service-step-badge">03</div>
-        <div class="service-icon">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M4 5h16v14H4zM4 9h16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </div>
-        <h3>{{ t("home.service3Title") }}</h3>
-        <p class="muted">{{ t("home.service3Desc") }}</p>
+        <h3>{{ localized(service, "title", locale) }}</h3>
+        <p class="muted">{{ localized(service, "description", locale) }}</p>
         <RouterLink to="/competences" class="link">{{ t("home.seeMore") }}</RouterLink>
       </div>
     </div>
@@ -192,15 +92,30 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { profil } from "../data/static";
+import SocialLinks from "../components/SocialLinks.vue";
+import { assetUrl, localized } from "../lib/content";
+import { useProfileStore, useServicesStore, useSocialLinksStore } from "../stores";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const profile = useProfileStore();
+const servicesStore = useServicesStore();
+const socialStore = useSocialLinksStore();
 
-const heroBase = import.meta.env.BASE_URL || "/";
-const heroBaseNorm = heroBase.endsWith("/") ? heroBase : `${heroBase}/`;
-const heroImage = `${heroBaseNorm}avatar-600.webp`;
+const profileName = computed(() => profile.row?.full_name || "");
+const jobTitle = computed(() => localized(profile.row, "job_title", locale.value));
+const heroTag = computed(() => localized(profile.row, "hero_tag", locale.value));
+const heroIntro = computed(() => localized(profile.row, "hero_intro", locale.value));
+const cvHref = computed(() => assetUrl(profile.row?.cv_path, profile.origin));
+const services = computed(() => servicesStore.items.filter((item) => item.is_published !== false));
+const socials = computed(() =>
+  socialStore.items
+    .filter((item) => item.is_published !== false)
+    .map((item) => ({ ...item, label: localized(item, "label", locale.value) }))
+);
+const heroImage = computed(() => assetUrl(profile.row?.photo_path, profile.origin) || "");
 </script>
 
 <style scoped>
