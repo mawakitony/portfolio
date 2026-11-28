@@ -1,0 +1,133 @@
+<template>
+  <component :is="tag" class="ui-btn" :class="variant" :to="to" :href="href" :type="tag === 'button' ? type : undefined">
+    <span class="ui-btn-fill" aria-hidden="true"></span>
+    <span class="ui-btn-roll">
+      <span class="ui-btn-roll-inner">
+        <span><slot /></span>
+        <span aria-hidden="true"><slot /></span>
+      </span>
+    </span>
+    <svg v-if="arrow" class="ui-btn-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </component>
+</template>
+
+<script setup>
+import { computed } from "vue";
+import { RouterLink } from "vue-router";
+
+const props = defineProps({
+  to: { type: [String, Object], default: undefined },
+  href: { type: String, default: undefined },
+  type: { type: String, default: "button" },
+  variant: { type: String, default: "primary" },
+  arrow: { type: Boolean, default: false },
+});
+
+const tag = computed(() => (props.to ? RouterLink : props.href ? "a" : "button"));
+</script>
+
+<style scoped>
+.ui-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 28px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ui-btn-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform: translateY(101%);
+  transition: transform 0.5s var(--ease), background-color 0.5s var(--ease);
+}
+
+.ui-btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.ui-btn.primary .ui-btn-fill {
+  background: var(--accent-hover);
+}
+
+.ui-btn.ghost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.ui-btn.ghost .ui-btn-fill {
+  background: transparent;
+}
+
+.ui-btn-roll {
+  height: 1.15em;
+  overflow: hidden;
+}
+
+.ui-btn-roll-inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.5s var(--ease);
+}
+
+.ui-btn-arrow {
+  transition: transform 0.5s var(--ease);
+}
+
+@media (hover: hover) {
+  .ui-btn.primary:hover {
+    color: var(--paper);
+  }
+
+  .ui-btn.primary:hover .ui-btn-fill {
+    transform: translateY(0);
+  }
+
+  .ui-btn.ghost:hover {
+    border-color: var(--ink);
+  }
+
+  .ui-btn:hover .ui-btn-roll-inner {
+    transform: translateY(-50%);
+  }
+
+  .ui-btn:hover .ui-btn-arrow {
+    transform: rotate(-45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn-fill,
+  .ui-btn-roll-inner,
+  .ui-btn-arrow {
+    transition: none;
+  }
+
+  .ui-btn.primary .ui-btn-fill,
+  .ui-btn.ghost .ui-btn-fill {
+    transform: translateY(101%);
+  }
+}
+</style>

@@ -1,7 +1,8 @@
 <template>
-  <div class="page">
+  <div class="page" :class="{ 'is-styleguide': isStyleguide, 'is-public': isPublic }">
     <a class="skip-link" href="#contenu">{{ t("a11y.skip") }}</a>
-    <header class="header">
+    <PublicHeader v-if="isPublic" />
+    <header v-if="!isStyleguide && !isPublic" class="header">
       <div class="container header-content">
         <RouterLink to="/" class="logo" @click="closeMobileMenu">
           <img
@@ -104,7 +105,7 @@
         </div>
       </div>
     </header>
-    <main id="contenu" class="container main-content">
+    <main id="contenu" :class="isStyleguide ? 'styleguide-main' : isPublic ? 'public-main' : 'container main-content'">
       <RouterView v-slot="{ Component, route }">
         <Transition name="page-fade">
           <component :is="Component" :key="route.fullPath" />
@@ -112,7 +113,7 @@
       </RouterView>
     </main>
     <button
-      v-show="showScrollBtn"
+      v-show="showScrollBtn && !isStyleguide && !isPublic"
       class="scroll-top-btn"
       :aria-label="t('app.scrollTop')"
       @click="scrollToTop"
@@ -121,7 +122,8 @@
         <path d="M12 4l-8 8h5v8h6v-8h5L12 4z" fill="currentColor" />
       </svg>
     </button>
-    <footer class="footer">
+    <PublicFooter v-if="isPublic" :links="socials" />
+    <footer v-else-if="!isStyleguide" class="footer">
       <div class="container footer-content">
         <div class="footer-brand">
           <h3 class="footer-logo footer-brand-animate">
@@ -181,6 +183,9 @@ import { RouterLink, RouterView, useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { usePageMeta } from "./composables/usePageMeta";
 import SocialLinks from "./components/SocialLinks.vue";
+import PublicHeader from "./components/PublicHeader.vue";
+import PublicFooter from "./components/PublicFooter.vue";
+import { useSmoothScroll } from "./composables/useSmoothScroll";
 import { localized } from "./lib/content";
 import { loadPublicContent, useSocialLinksStore } from "./stores";
 const assetBase = import.meta.env.BASE_URL || "/";
@@ -209,6 +214,9 @@ function setLocale(lang) {
 
 const router = useRouter();
 const route = useRoute();
+const isStyleguide = computed(() => route.name === "styleguide");
+const isPublic = computed(() => !isStyleguide.value && route.name !== "admin" && route.name !== "login");
+useSmoothScroll(isPublic);
 const currentYear = new Date().getFullYear();
 const newsletterEmail = ref("");
 const searchQuery = ref("");

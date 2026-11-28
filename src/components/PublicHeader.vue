@@ -1,0 +1,225 @@
+<template>
+  <header class="site-header" :class="{ 'is-scrolled': scrolled }">
+    <div class="site-header-bar">
+      <RouterLink to="/" class="site-logo" @click="closeMenu">{{ t("site.logo") }}</RouterLink>
+      <nav class="site-nav" :aria-label="t('site.navLabel')" @mouseleave="clearPill">
+        <span class="site-pill" :style="pillStyle"></span>
+        <RouterLink
+          v-for="item in items"
+          :key="item.label"
+          :to="item.to"
+          @mouseenter="placePill"
+          @click="closeMenu"
+        >
+          {{ item.label }}
+        </RouterLink>
+      </nav>
+      <div class="site-tools">
+        <div class="site-lang" role="group" :aria-label="t('lang.label')">
+          <button type="button" :class="{ active: locale === 'fr' }" @click="setLocale('fr')">{{ t("lang.fr") }}</button>
+          <button type="button" :class="{ active: locale === 'en' }" @click="setLocale('en')">{{ t("lang.en") }}</button>
+        </div>
+        <Button to="/contact">{{ t("site.start") }}</Button>
+        <button
+          class="site-menu"
+          type="button"
+          :aria-expanded="open"
+          aria-controls="site-mobile-nav"
+          @click="open = !open"
+        >
+          {{ open ? t("site.close") : t("site.menu") }}
+        </button>
+      </div>
+    </div>
+    <nav v-show="open" id="site-mobile-nav" class="site-mobile" :aria-label="t('site.navLabel')">
+      <RouterLink v-for="item in items" :key="item.label" :to="item.to" @click="closeMenu">{{ item.label }}</RouterLink>
+      <Button to="/contact" @click="closeMenu">{{ t("site.start") }}</Button>
+    </nav>
+  </header>
+</template>
+
+<script setup>
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
+import Button from "./ui/Button.vue";
+
+const { t, locale } = useI18n();
+const route = useRoute();
+const open = ref(false);
+const scrolled = ref(false);
+const pillStyle = ref({ opacity: 0 });
+
+const items = computed(() => [
+  { label: t("site.navProjects"), to: "/mes-projets" },
+  { label: t("site.navOffers"), to: { path: "/", hash: "#offres" } },
+  { label: t("site.navProcess"), to: { path: "/", hash: "#processus" } },
+  { label: t("site.navAbout"), to: "/a-propos" },
+]);
+
+function setLocale(lang) {
+  locale.value = lang;
+  localStorage.setItem("portfolio-locale", lang);
+  document.documentElement.lang = lang;
+}
+
+function closeMenu() {
+  open.value = false;
+}
+
+function placePill(event) {
+  const link = event.currentTarget;
+  pillStyle.value = {
+    opacity: 1,
+    width: `${link.offsetWidth}px`,
+    transform: `translateX(${link.offsetLeft - 6}px)`,
+  };
+}
+
+function clearPill() {
+  pillStyle.value = { ...pillStyle.value, opacity: 0 };
+}
+
+function onScroll() {
+  scrolled.value = window.scrollY > 8;
+}
+
+watch(() => route.fullPath, closeMenu);
+onMounted(() => {
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+});
+onUnmounted(() => window.removeEventListener("scroll", onScroll));
+</script>
+
+<style scoped>
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: transparent;
+  transition: background-color 0.4s var(--ease), backdrop-filter 0.4s var(--ease);
+}
+
+.site-header.is-scrolled {
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.site-header-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  width: min(1180px, calc(100% - 32px));
+  min-height: 76px;
+  margin: 0 auto;
+}
+
+.site-logo {
+  justify-self: start;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.site-nav {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+
+.site-nav a,
+.site-mobile a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+}
+
+.site-pill {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  height: calc(100% - 12px);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  opacity: 0;
+  transition: transform 0.45s var(--ease), width 0.45s var(--ease), opacity 0.3s var(--ease);
+}
+
+.site-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+.site-lang {
+  display: flex;
+  gap: 2px;
+}
+
+.site-lang button,
+.site-menu {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.site-lang button.active {
+  color: var(--ink);
+}
+
+.site-menu {
+  display: none;
+}
+
+.site-mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .site-header-bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .site-nav,
+  .site-tools :deep(.ui-btn) {
+    display: none;
+  }
+
+  .site-menu {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .site-mobile {
+    display: grid;
+    gap: 8px;
+    padding: 8px 16px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-pill {
+    transition: none;
+  }
+}
+</style>

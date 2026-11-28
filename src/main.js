@@ -6,6 +6,8 @@ import router from "./router";
 import { i18n } from "./i18n";
 import "@fontsource-variable/inter";
 import "./styles.css";
+import "./styles/tokens.css";
+import "./styles/public.css";
 
 /** Favicon : chemin aligné sur import.meta.env.BASE_URL (évite une icône cassée avec base "./" ou sous-dossier) */
 const faviconVersion = "6";

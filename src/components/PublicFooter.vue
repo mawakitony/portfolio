@@ -1,0 +1,171 @@
+<template>
+  <footer class="site-footer">
+    <div class="site-footer-top">
+      <RouterLink to="/contact" class="site-footer-cta" :aria-label="t('site.start')">
+        <span>{{ t("site.start") }}</span>
+      </RouterLink>
+      <nav :aria-label="t('footer.quickLinks')">
+        <RouterLink to="/mes-projets">{{ t("site.navProjects") }}</RouterLink>
+        <RouterLink to="/#offres">{{ t("site.navOffers") }}</RouterLink>
+        <RouterLink to="/#processus">{{ t("site.navProcess") }}</RouterLink>
+        <RouterLink to="/a-propos">{{ t("site.navAbout") }}</RouterLink>
+        <RouterLink to="/contact">{{ t("nav.contact") }}</RouterLink>
+      </nav>
+      <div>
+        <p>{{ t("footer.social") }}</p>
+        <SocialLinks :links="links" pill-class="site-social" />
+      </div>
+    </div>
+    <p class="site-wordmark">Mawaki</p>
+    <div class="site-footer-bar">
+      <span>{{ t("footer.copyright", { year }) }}</span>
+      <div>
+        <RouterLink to="/mentions-legales">{{ t("footer.legal") }}</RouterLink>
+        <RouterLink to="/politique-de-confidentialite">{{ t("footer.privacy") }}</RouterLink>
+      </div>
+    </div>
+  </footer>
+</template>
+
+<script setup>
+import { RouterLink } from "vue-router";
+import { useI18n } from "vue-i18n";
+import SocialLinks from "./SocialLinks.vue";
+
+defineProps({
+  links: { type: Array, default: () => [] },
+});
+
+const { t } = useI18n();
+const year = new Date().getFullYear();
+</script>
+
+<style scoped>
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  margin-top: 80px;
+  padding: 48px 0 24px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.site-footer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>");
+}
+
+.site-footer-top,
+.site-wordmark,
+.site-footer-bar {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.site-footer-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 32px;
+  align-items: start;
+}
+
+.site-footer-cta {
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  padding: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.site-footer nav,
+.site-footer-bar div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--paper);
+}
+
+.site-footer p {
+  margin: 0 0 8px;
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.site-wordmark {
+  margin-top: 28px;
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 18vw, 12rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+}
+
+.site-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+  font-size: 0.95rem;
+}
+
+:deep(.site-social) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--paper) 20%, transparent);
+  border-radius: 50%;
+  color: var(--paper);
+}
+
+:deep(.site-social svg) {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 800px) {
+  .site-footer-top,
+  .site-footer-bar {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}
+
+@media (hover: hover) {
+  .site-footer-cta:hover {
+    background: var(--accent-hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .site-footer::after {
+    display: none;
+  }
+}
+</style>
