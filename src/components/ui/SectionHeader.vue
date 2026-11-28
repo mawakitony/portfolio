@@ -40,7 +40,7 @@ const parts = computed(() => {
         const after = raw[index + 2];
         const tail = after && !after.em && /^[\s.,;:!?]+$/.test(after.text) ? after.text.trim() : "";
         if (match[1]) out.push({ em: false, text: match[1] });
-        out.push({ keep: true, lead: `${match[3]} `, em: next.text, tail });
+        out.push({ keep: true, lead: `${match[2]}${match[3]} `, em: next.text, tail });
         index += tail ? 2 : 1;
         continue;
       }

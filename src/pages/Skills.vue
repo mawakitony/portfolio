@@ -44,7 +44,7 @@
           <strong>{{ tool.level }}</strong>
         </li>
       </ul>
-      <p v-else class="public-copy">{{ t("skills.noToolsMatch", { q: searchQuery }) }}</p>
+      <p v-else-if="searchQuery" class="public-copy">{{ t("skills.noToolsMatch", { q: searchQuery }) }}</p>
     </section>
 
     <section v-if="recent.length">

@@ -1,8 +1,8 @@
 <template>
-  <div class="page" :class="{ 'is-styleguide': isStyleguide, 'is-public': isPublic }">
+  <div class="page" :class="{ 'is-public': isPublic }">
     <a class="skip-link" href="#contenu">{{ t("a11y.skip") }}</a>
     <PublicHeader v-if="isPublic" />
-    <header v-if="!isStyleguide && !isPublic" class="header">
+    <header v-if="!isPublic" class="header">
       <div class="container header-content">
         <RouterLink to="/" class="logo" @click="closeMobileMenu">
           <img
@@ -105,7 +105,7 @@
         </div>
       </div>
     </header>
-    <main id="contenu" :class="isStyleguide ? 'styleguide-main' : isPublic ? 'public-main' : 'container main-content'">
+    <main id="contenu" :class="isPublic ? 'public-main' : 'container main-content'">
       <RouterView v-slot="{ Component, route }">
         <Transition name="page-fade">
           <component :is="Component" :key="route.fullPath" />
@@ -113,7 +113,7 @@
       </RouterView>
     </main>
     <button
-      v-show="showScrollBtn && !isStyleguide && !isPublic"
+      v-show="showScrollBtn && !isPublic"
       class="scroll-top-btn"
       :aria-label="t('app.scrollTop')"
       @click="scrollToTop"
@@ -123,7 +123,7 @@
       </svg>
     </button>
     <PublicFooter v-if="isPublic" :links="socials" />
-    <footer v-else-if="!isStyleguide" class="footer">
+    <footer v-else class="footer">
       <div class="container footer-content">
         <div class="footer-brand">
           <h3 class="footer-logo footer-brand-animate">
@@ -214,8 +214,7 @@ function setLocale(lang) {
 
 const router = useRouter();
 const route = useRoute();
-const isStyleguide = computed(() => route.name === "styleguide");
-const isPublic = computed(() => !isStyleguide.value && route.name !== "admin" && route.name !== "login");
+const isPublic = computed(() => route.name !== "admin" && route.name !== "login");
 useSmoothScroll(isPublic);
 const currentYear = new Date().getFullYear();
 const newsletterEmail = ref("");

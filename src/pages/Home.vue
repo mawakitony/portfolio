@@ -165,6 +165,11 @@ function frameUrl(project) {
   min-height: calc(100svh - 120px);
 }
 
+.hero :deep(.ui-section-title) {
+  max-width: 100%;
+  font-size: clamp(2.75rem, 6vw, 3.75rem);
+}
+
 .hero .public-lead {
   margin-top: 20px;
 }

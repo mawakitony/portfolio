@@ -117,7 +117,10 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
 }
 
 .site-logo {
+  display: inline-flex;
+  align-items: center;
   justify-self: start;
+  min-height: 44px;
   color: var(--ink);
   font-family: var(--font-display);
   font-size: 1.05rem;

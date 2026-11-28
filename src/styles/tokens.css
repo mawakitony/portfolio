@@ -19,16 +19,3 @@
   --font-serif: "Fraunces", "Times New Roman", serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 }
-
-.page.is-styleguide {
-  background: var(--paper);
-  background-image: none;
-  color: var(--ink);
-}
-
-.styleguide-main {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
