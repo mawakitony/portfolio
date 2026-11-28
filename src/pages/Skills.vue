@@ -5,11 +5,13 @@
         <video
           class="skills-hero-video"
           :src="skillsHeroVideoUrl"
+          :poster="skillsHeroPosterUrl"
           autoplay
           muted
           loop
           playsinline
           webkit-playsinline
+          preload="metadata"
         />
         <div class="skills-hero-scrim" />
       </div>
@@ -80,7 +82,7 @@
           <div class="tool-card-glow" aria-hidden="true" />
           <div class="tool-header">
             <div class="tool-icon" :class="{ 'tool-icon-light': tool.iconBg }">
-              <img :src="tool.icon" :alt="tool.name" loading="lazy" />
+              <img :src="tool.icon" :alt="tool.name" width="28" height="28" loading="lazy" decoding="async" />
             </div>
             <div class="tool-circle-progress">
               <svg viewBox="0 0 36 36">
@@ -140,9 +142,14 @@
             <img
               v-if="project.image"
               :src="resolveImg(project.image)"
+              :srcset="imageSrcset(project)"
+              sizes="(max-width: 700px) 92vw, 380px"
+              :width="project.imageWidth"
+              :height="project.imageHeight"
               :alt="project.titre"
               class="project-image"
               loading="lazy"
+              decoding="async"
             />
             <div v-else class="project-image-placeholder">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -228,7 +235,13 @@ function tabLabel(cat) {
 const skillsHeroVideoUrl = computed(() => {
   const b = import.meta.env.BASE_URL || "/";
   const base = b.endsWith("/") ? b : `${b}/`;
-  return `${base}videos/au-cli.mp4`;
+  return `${base}videos/au-cli-720.mp4`;
+});
+
+const skillsHeroPosterUrl = computed(() => {
+  const b = import.meta.env.BASE_URL || "/";
+  const base = b.endsWith("/") ? b : `${b}/`;
+  return `${base}videos/au-cli-poster.webp`;
 });
 const tabs = ["Design", "Développement", "Motion & 3D"];
 const activeTab = ref("Design");
@@ -298,6 +311,11 @@ const resolveImg = (path) => {
   if (path.startsWith("http")) return path;
   const b = base.endsWith("/") ? base : `${base}/`;
   return `${b}${path.replace(/^\//, "")}`;
+};
+
+const imageSrcset = (project) => {
+  if (!project.imageSm || !project.imageWidth) return undefined;
+  return `${resolveImg(project.imageSm)} ${project.imageSmWidth || 400}w, ${resolveImg(project.image)} ${project.imageWidth}w`;
 };
 
 const fichierImage = (project) => {

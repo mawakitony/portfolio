@@ -120,7 +120,15 @@
         <div class="ring"></div>
         <div class="ring ring-glow"></div>
         <div class="photo-frame">
-          <img :src="heroImage" :alt="t('home.photoAlt')" />
+          <img
+            :src="heroImage"
+            :alt="t('home.photoAlt')"
+            width="600"
+            height="600"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
         </div>
       </div>
     </div>
@@ -195,9 +203,10 @@ import { useI18n } from "vue-i18n";
 import { profil } from "../data/static";
 
 const { t } = useI18n();
-import heroProfileImage from "../assets/hero-profile.png";
 
-const heroImage = heroProfileImage;
+const heroBase = import.meta.env.BASE_URL || "/";
+const heroBaseNorm = heroBase.endsWith("/") ? heroBase : `${heroBase}/`;
+const heroImage = `${heroBaseNorm}avatar-600.webp`;
 </script>
 
 <style scoped>

@@ -5,11 +5,13 @@
         <video
           class="projects-hero-video"
           :src="heroBannerVideoUrl"
+          :poster="heroBannerPosterUrl"
           autoplay
           muted
           loop
           playsinline
           webkit-playsinline
+          preload="metadata"
         />
         <div class="projects-hero-scrim" />
       </div>
@@ -62,9 +64,14 @@
               <img
                 v-if="project.image"
                 :src="resolveImg(project.image)"
+                :srcset="imageSrcset(project)"
+                sizes="(max-width: 700px) 92vw, 380px"
+                :width="project.imageWidth"
+                :height="project.imageHeight"
                 :alt="project.titre"
                 class="project-image"
                 loading="lazy"
+                decoding="async"
               />
               <div v-else class="project-image-placeholder">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -167,6 +174,11 @@ const resolveImg = (path) => {
   return `${b}${path.replace(/^\//, "")}`;
 };
 
+const imageSrcset = (project) => {
+  if (!project.imageSm || !project.imageWidth) return undefined;
+  return `${resolveImg(project.imageSm)} ${project.imageSmWidth || 400}w, ${resolveImg(project.image)} ${project.imageWidth}w`;
+};
+
 const fichierImage = (project) => {
   const fromPath = project.image?.split("/").pop();
   return fromPath || "image.png";
@@ -176,7 +188,12 @@ const searchQuery = computed(() => (route.query.q || "").trim().toLowerCase());
 
 const heroBannerVideoUrl = computed(() => {
   const b = base.endsWith("/") ? base : `${base}/`;
-  return `${b}videos/les-projets.mp4`;
+  return `${b}videos/les-projets-720.mp4`;
+});
+
+const heroBannerPosterUrl = computed(() => {
+  const b = base.endsWith("/") ? base : `${base}/`;
+  return `${b}videos/les-projets-poster.webp`;
 });
 
 const truncateDesc = (text, max = 120) => {

@@ -6,11 +6,13 @@
         <video
           class="about-hero-video"
           :src="aboutHeroVideoUrl"
+          :poster="aboutHeroPosterUrl"
           autoplay
           muted
           loop
           playsinline
           webkit-playsinline
+          preload="metadata"
         />
         <div class="about-hero-scrim" />
       </div>
@@ -126,6 +128,10 @@
               src="https://i.postimg.cc/rmmxsmbQ/Capture-d-ecran-2026-02-28-120529.png"
               :alt="t('about.witnessAlt')"
               class="testimonial-avatar"
+              width="88"
+              height="88"
+              loading="lazy"
+              decoding="async"
             />
           </div>
           <h3 class="testimonial-name">Horatio</h3>
@@ -170,7 +176,12 @@ const base = import.meta.env.BASE_URL || "/";
 
 const aboutHeroVideoUrl = computed(() => {
   const b = base.endsWith("/") ? base : `${base}/`;
-  return `${b}videos/ttt.mp4`;
+  return `${b}videos/ttt-720.mp4`;
+});
+
+const aboutHeroPosterUrl = computed(() => {
+  const b = base.endsWith("/") ? base : `${base}/`;
+  return `${b}videos/ttt-poster.webp`;
 });
 
 const parcoursDisplay = computed(() => {

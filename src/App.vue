@@ -3,7 +3,14 @@
     <header class="header">
       <div class="container header-content">
         <RouterLink to="/" class="logo" @click="closeMobileMenu">
-          <img class="logo-avatar" :src="logoAvatar" :alt="t('nav.logoAlt')" />
+          <img
+            class="logo-avatar"
+            :src="logoAvatar"
+            :alt="t('nav.logoAlt')"
+            width="96"
+            height="96"
+            decoding="async"
+          />
           {{ t("nav.portfolio") }}
         </RouterLink>
         <nav class="nav">
@@ -225,7 +232,9 @@
 import { ref, onMounted, onUnmounted, watch } from "vue";
 import { RouterLink, RouterView, useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import logoAvatar from "./assets/logo-avatar.png";
+const assetBase = import.meta.env.BASE_URL || "/";
+const assetBaseNorm = assetBase.endsWith("/") ? assetBase : `${assetBase}/`;
+const logoAvatar = `${assetBaseNorm}avatar-96.webp`;
 
 const { locale, t } = useI18n();
 
