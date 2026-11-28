@@ -146,6 +146,7 @@ export default {
   ],
   skills: {
     pill: "Skills",
+    pageTitle: "The tools behind the *sites*.",
     title: "Tools & technologies",
     intro:
       "The software and technologies I use every day to build outstanding digital experiences.",
@@ -168,6 +169,9 @@ export default {
   },
   projectsPage: {
     pill: "Portfolio",
+    pageTitle: "Case studies, not a *gallery*.",
+    all: "All",
+    filters: "Filter projects",
     title: "My projects",
     intro:
       "Each project is a short case study: context, problem, solution, outcome—clear, readable copy.",
@@ -189,9 +193,10 @@ export default {
   },
   contact: {
     eyebrow: "Contact",
+    pageTitle: "Tell me what the site should *do*.",
     title: "Get in touch",
     intro:
-      "Need a modern website or a UI/UX refresh? Message me—I reply quickly.",
+      "A landing page, a marketing site, a redesign or a SaaS app. Tell me the goal, I reply from Lomé.",
     address: "Address",
     email: "Email",
     phone: "Phone",
@@ -221,31 +226,32 @@ export default {
         "Landing pages and marketing sites for startups and SaaS: fast, clear, and made for sign-up.",
     },
     about: {
-      title: "About | Mawaki Assiki – Designer UI/UX",
+      title: "About | Mawaki Assiki — Sites for startups and SaaS",
       description:
-        "UI/UX designer passionate about crafting simple, modern, effective digital experiences.",
+        "Web designer and developer in Lomé. I design landing pages and marketing sites for startups and SaaS.",
     },
     skills: {
-      title: "Skills | Mawaki Assiki – Designer UI/UX",
+      title: "Skills | Mawaki Assiki — Sites for startups and SaaS",
       description:
-        "The software and technologies I use every day to build outstanding digital experiences.",
+        "The design and development tools used for landing pages and marketing sites.",
     },
     projects: {
-      title: "Projects | Mawaki Assiki – Designer UI/UX",
+      title: "Case studies | Mawaki Assiki — Sites for startups and SaaS",
       description:
-        "Each project is a short case study: context, problem, solution, outcome.",
+        "Web projects and posters: context, problem and result, with no invented claims.",
     },
     contact: {
-      title: "Contact | Mawaki Assiki – Designer UI/UX",
-      description: "Need a modern website or a UI/UX refresh? Message me—I reply quickly.",
+      title: "Contact | Mawaki Assiki — Start a project",
+      description:
+        "Tell me about a landing page, a marketing site, a redesign or a SaaS app.",
     },
     mentions: {
-      title: "Legal notice | Mawaki Assiki – Designer UI/UX",
-      description: "Legal notice for the portfolio of Mawaki Assiki, UI/UX designer.",
+      title: "Legal notice | Mawaki Assiki",
+      description: "Legal notice for Mawaki Assiki's site.",
     },
     privacy: {
-      title: "Privacy policy | Mawaki Assiki – Designer UI/UX",
-      description: "Privacy policy for the portfolio of Mawaki Assiki, UI/UX designer.",
+      title: "Privacy policy | Mawaki Assiki",
+      description: "Privacy policy for Mawaki Assiki's site.",
     },
     login: {
       title: "Sign in | Mawaki Assiki – Designer UI/UX",

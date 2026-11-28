@@ -120,6 +120,7 @@ export default {
   },
   skills: {
     pill: "Compétences",
+    pageTitle: "Les outils derrière les *sites*.",
     title: "Outils & Technologies",
     intro:
       "Les logiciels et technologies que j'utilise quotidiennement pour créer des expériences numériques exceptionnelles.",
@@ -143,6 +144,9 @@ export default {
   },
   projectsPage: {
     pill: "Portfolio",
+    pageTitle: "Des études de cas, pas une *galerie*.",
+    all: "Tout",
+    filters: "Filtrer les projets",
     title: "Mes projets",
     intro:
       "Chaque projet est présenté sous forme de mini étude : contexte, problème, solution, résultat — avec des textes courts et lisibles.",
@@ -164,9 +168,10 @@ export default {
   },
   contact: {
     eyebrow: "Contact",
+    pageTitle: "Dites-moi ce que le site doit *faire*.",
     title: "Entrons en contact",
     intro:
-      "Besoin d'un site web moderne ou d'une refonte UI/UX ? Contactez-moi, je vous réponds rapidement.",
+      "Landing page, site marketing, refonte ou application SaaS. Dites-moi l'objectif, je réponds depuis Lomé.",
     address: "Adresse",
     email: "Email",
     phone: "Téléphone",
@@ -196,32 +201,32 @@ export default {
         "Landing pages et sites marketing pour startups et SaaS : rapides, clairs, pensés pour l'inscription.",
     },
     about: {
-      title: "À propos | Mawaki Assiki – Designer UI/UX",
+      title: "À propos | Mawaki Assiki — Sites pour startups et SaaS",
       description:
-        "Designer UI/UX passionné par la création d'expériences digitales simples, modernes et efficaces.",
+        "Designer et développeur web à Lomé. Je conçois les landing pages et sites marketing des startups et SaaS.",
     },
     skills: {
-      title: "Compétences | Mawaki Assiki – Designer UI/UX",
+      title: "Compétences | Mawaki Assiki — Sites pour startups et SaaS",
       description:
-        "Les logiciels et technologies que j'utilise quotidiennement pour créer des expériences numériques exceptionnelles.",
+        "Les outils de design et de développement utilisés pour des landing pages et des sites marketing.",
     },
     projects: {
-      title: "Mes projets | Mawaki Assiki – Designer UI/UX",
+      title: "Études de cas | Mawaki Assiki — Sites pour startups et SaaS",
       description:
-        "Chaque projet est présenté sous forme de mini étude : contexte, problème, solution, résultat.",
+        "Projets web et affiches : contexte, problème et résultat, sans promesse inventée.",
     },
     contact: {
-      title: "Contact | Mawaki Assiki – Designer UI/UX",
+      title: "Contact | Mawaki Assiki — Démarrer un projet",
       description:
-        "Besoin d'un site web moderne ou d'une refonte UI/UX ? Contactez-moi, je vous réponds rapidement.",
+        "Parlez-moi d'une landing page, d'un site marketing, d'une refonte ou d'une application SaaS.",
     },
     mentions: {
-      title: "Mentions légales | Mawaki Assiki – Designer UI/UX",
-      description: "Mentions légales du portfolio de Mawaki Assiki, designer UI/UX.",
+      title: "Mentions légales | Mawaki Assiki",
+      description: "Mentions légales du site de Mawaki Assiki.",
     },
     privacy: {
-      title: "Politique de confidentialité | Mawaki Assiki – Designer UI/UX",
-      description: "Politique de confidentialité du portfolio de Mawaki Assiki, designer UI/UX.",
+      title: "Politique de confidentialité | Mawaki Assiki",
+      description: "Politique de confidentialité du site de Mawaki Assiki.",
     },
     login: {
       title: "Connexion | Mawaki Assiki – Designer UI/UX",

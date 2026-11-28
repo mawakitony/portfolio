@@ -33,14 +33,19 @@ const bodyKey = computed(() =>
 
 .title {
   margin: 0 0 16px;
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 700;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
 }
 
 .legal-todo {
   margin: 0;
   max-width: 68ch;
-  color: rgba(226, 232, 240, 0.7);
-  line-height: 1.7;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+  line-height: 1.5;
 }
 </style>

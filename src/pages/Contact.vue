@@ -1,141 +1,79 @@
 <template>
-  <section class="contact-shell">
-    <div class="contact-card">
-      <div class="contact-info">
-        <p class="eyebrow">{{ t("contact.eyebrow") }}</p>
-        <h1 class="title">{{ t("contact.title") }}</h1>
-        <p class="muted">
-          {{ t("contact.intro") }}
-        </p>
-        <div class="info-list">
-          <div class="info-item">
-            <span class="icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11z"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                />
-                <circle cx="12" cy="10" r="3" fill="currentColor" />
-              </svg>
-            </span>
-            <div>
-              <strong>{{ t("contact.address") }}</strong>
-              <p class="muted">
-                <a
-                  :href="mapsHref"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {{ address }}
-                </a>
-              </p>
-            </div>
-          </div>
-          <div class="info-item">
-            <span class="icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M4 6h16v12H4z"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                />
-                <path
-                  d="M4 7l8 6 8-6"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                />
-              </svg>
-            </span>
-            <div>
-              <strong>{{ t("contact.email") }}</strong>
-              <p class="muted">
-                <a :href="`mailto:${profile.row?.email || ''}`">{{ profile.row?.email }}</a>
-              </p>
-            </div>
-          </div>
-          <div class="info-item">
-            <span class="icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M4 5l3-1 4 8-2 1c1 2 3 4 5 5l1-2 8 4-1 3c-5 1-12-6-18-12z"
-                  fill="currentColor"
-                />
-              </svg>
-            </span>
-            <div>
-              <strong>{{ t("contact.phone") }}</strong>
-              <p class="muted">
-                <a :href="profile.row?.phone_href || undefined">{{ profile.row?.phone }}</a>
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="socials">
-          <span class="muted">{{ t("contact.socials") }}</span>
-          <div class="social-row">
-            <SocialLinks :links="socials" />
-          </div>
-        </div>
+  <div class="public-page">
+    <section class="contact-grid">
+      <div>
+        <SectionHeader as="h1" :eyebrow="t('contact.eyebrow')" :title="t('contact.pageTitle')" />
+        <p class="public-lead">{{ t("contact.intro") }}</p>
+        <ul class="details">
+          <li v-if="address">
+            <span>{{ t("contact.address") }}</span>
+            <a :href="mapsHref" target="_blank" rel="noopener noreferrer">{{ address }}</a>
+          </li>
+          <li v-if="profile.row?.email">
+            <span>{{ t("contact.email") }}</span>
+            <a :href="`mailto:${profile.row.email}`">{{ profile.row.email }}</a>
+          </li>
+          <li v-if="profile.row?.phone">
+            <span>{{ t("contact.phone") }}</span>
+            <a :href="profile.row.phone_href || `tel:${profile.row.phone}`">{{ profile.row.phone }}</a>
+          </li>
+        </ul>
+        <p>{{ t("contact.socials") }}</p>
+        <SocialLinks :links="socials" pill-class="contact-social" />
       </div>
 
-      <div class="contact-form">
-        <h3>{{ t("contact.formTitle") }}</h3>
-        <form class="form" @submit.prevent="submitForm">
-          <div class="hp" aria-hidden="true">
-            <label>
-              {{ t("contact.honeypot") }}
-              <input v-model="form.botcheck" type="text" tabindex="-1" autocomplete="off" />
-            </label>
-          </div>
-          <div class="grid">
-            <label>
-              {{ t("contact.name") }}
-              <input v-model="form.nom" type="text" required :disabled="status === 'sending'" />
-            </label>
-            <label>
-              {{ t("contact.emailLabel") }}
-              <input v-model="form.email" type="email" required :disabled="status === 'sending'" />
-            </label>
-          </div>
-          <label>
-            {{ t("contact.subject") }}
-            <input v-model="form.sujet" type="text" required :disabled="status === 'sending'" />
-          </label>
-          <label>
-            {{ t("contact.message") }}
-            <textarea v-model="form.message" rows="5" required :disabled="status === 'sending'"></textarea>
-          </label>
-          <button class="button" type="submit" :disabled="status === 'sending'">
-            {{ status === "sending" ? t("contact.sending") : t("contact.send") }}
-          </button>
-          <p v-if="status === 'success'" class="success" role="status">{{ t("contact.success") }}</p>
-          <p v-else-if="status === 'error'" class="error" role="alert">{{ t("contact.error") }}</p>
-        </form>
-      </div>
-    </div>
+      <form class="public-form" @submit.prevent="submitForm">
+        <h2>{{ t("contact.formTitle") }}</h2>
+        <label class="hp">
+          {{ t("contact.honeypot") }}
+          <input v-model="form.botcheck" type="text" tabindex="-1" autocomplete="off" />
+        </label>
+        <label>
+          {{ t("contact.name") }}
+          <input v-model="form.nom" type="text" name="name" required autocomplete="name" :disabled="status === 'sending'" />
+        </label>
+        <label>
+          {{ t("contact.emailLabel") }}
+          <input v-model="form.email" type="email" name="email" required autocomplete="email" :disabled="status === 'sending'" />
+        </label>
+        <label>
+          {{ t("contact.subject") }}
+          <input v-model="form.sujet" type="text" name="subject" required :disabled="status === 'sending'" />
+        </label>
+        <label>
+          {{ t("contact.message") }}
+          <textarea v-model="form.message" name="message" rows="5" required :disabled="status === 'sending'"></textarea>
+        </label>
+        <Button type="submit" :disabled="status === 'sending'">
+          {{ status === "sending" ? t("contact.sending") : t("contact.send") }}
+        </Button>
+        <p v-if="status === 'success'" class="public-note success" role="status">{{ t("contact.success") }}</p>
+        <p v-else-if="status === 'error'" class="public-note error" role="alert">{{ t("contact.error") }}</p>
+      </form>
+    </section>
 
-    <div class="map-card">
-      <iframe
-        :title="t('contact.mapTitle')"
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        :src="mapEmbed"
-      ></iframe>
-    </div>
-  </section>
+    <iframe
+      v-if="address"
+      class="map"
+      :title="t('contact.mapTitle')"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      :src="mapEmbed"
+    ></iframe>
+  </div>
 </template>
 
 <script setup>
-import { computed, reactive, ref } from "vue";
+import { computed, reactive, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import SocialLinks from "../components/SocialLinks.vue";
+import Button from "../components/ui/Button.vue";
+import SectionHeader from "../components/ui/SectionHeader.vue";
 import { localized } from "../lib/content";
 import { useProfileStore, useSettingsStore, useSocialLinksStore } from "../stores";
 
+const route = useRoute();
 const { t, locale } = useI18n();
 const profile = useProfileStore();
 const settings = useSettingsStore();
@@ -148,16 +86,23 @@ const socials = computed(() =>
     .filter((item) => item.is_published !== false)
     .map((item) => ({ ...item, label: localized(item, "label", locale.value) }))
 );
-
-const form = reactive({
-  nom: "",
-  email: "",
-  sujet: "",
-  message: "",
-  botcheck: "",
-});
-
+const form = reactive({ nom: "", email: "", sujet: "", message: "", botcheck: "" });
 const status = ref("idle");
+const typeLabels = computed(() => ({
+  landing: t("site.choiceLanding"),
+  marketing: t("site.choiceMarketing"),
+  redesign: t("site.choiceRedesign"),
+  saas: t("site.choiceApp"),
+}));
+
+watch(
+  () => [route.query.type, locale.value],
+  () => {
+    const label = typeLabels.value[String(route.query.type || "")];
+    if (label) form.sujet = label;
+  },
+  { immediate: true }
+);
 
 const submitForm = async () => {
   if (form.botcheck) return;
@@ -170,10 +115,7 @@ const submitForm = async () => {
   try {
     const response = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         access_key: accessKey,
         subject: form.sujet,
@@ -200,178 +142,76 @@ const submitForm = async () => {
 </script>
 
 <style scoped>
-.contact-shell {
+.contact-grid {
   display: grid;
-  gap: 24px;
+  gap: 36px;
 }
 
-.contact-card {
+.details {
   display: grid;
-  gap: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  background: rgba(15, 23, 42, 0.65);
-  border-radius: 16px;
-  padding: 28px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 24px 50px rgba(2, 6, 23, 0.55);
+  gap: 14px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
 }
 
-.contact-info .title {
-  margin: 8px 0 12px;
-}
-
-.eyebrow {
-  color: #93c5fd;
-  text-transform: uppercase;
-  font-weight: 600;
-  letter-spacing: 2px;
+.details span,
+.contact-grid > div > p {
+  display: block;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
   font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-.info-list {
-  display: grid;
-  gap: 14px;
-  margin: 20px 0;
+.details a {
+  color: var(--ink);
+  font-size: var(--text-body);
 }
 
-.info-item {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+.public-form {
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
-.info-item a {
-  color: rgba(226, 232, 240, 0.7);
-  transition: color 0.2s ease;
+.public-form h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: -0.03em;
 }
 
-.info-item a:hover {
-  color: #93c5fd;
-}
-
-.icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: rgba(59, 130, 246, 0.2);
-  color: #bfdbfe;
-  border: 1px solid rgba(59, 130, 246, 0.3);
-}
-
-.icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.contact-form {
-  background: rgba(2, 6, 23, 0.45);
-  border-radius: 14px;
-  padding: 20px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-}
-
-.form {
-  display: grid;
-  gap: 16px;
-  margin-top: 12px;
-  position: relative;
-}
-
-.hp {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
-.form .button:disabled {
-  opacity: 0.7;
-  cursor: progress;
-}
-
-.grid {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-}
-
-input,
-textarea {
+.map {
   width: 100%;
-  margin-top: 6px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  background: rgba(15, 23, 42, 0.8);
-  color: inherit;
+  height: 360px;
+  border: 0;
+  border-radius: var(--radius-card);
 }
 
-.socials {
-  margin-top: 14px;
-}
-
-.social-row {
-  display: flex;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.social-pill {
+:deep(.contact-social) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: rgba(30, 41, 59, 0.9);
-  color: #fff;
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.15);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  margin-right: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
 }
 
-.social-pill:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
-  border-color: rgba(59, 130, 246, 0.5);
-}
-
-.social-pill svg {
+:deep(.contact-social svg) {
   width: 18px;
   height: 18px;
 }
 
-.map-card {
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  box-shadow: 0 20px 40px rgba(2, 6, 23, 0.45);
-}
-
-.map-card iframe {
-  width: 100%;
-  height: 320px;
-  border: 0;
-}
-
-.success {
-  color: #34d399;
-}
-
-.error {
-  color: #f87171;
-}
-
-@media (max-width: 600px) {
-  .contact-card {
-    padding: 20px;
-  }
-
-  .contact-form {
-    padding: 16px;
+@media (min-width: 900px) {
+  .contact-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
   }
 }
 </style>
