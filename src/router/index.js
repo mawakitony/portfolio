@@ -8,7 +8,8 @@ function scrollToHash(hash) {
   if (!target) return false;
   const lenis = getLenis();
   if (lenis) {
-    lenis.scrollTo(target, { offset: -96, duration: 1.1 });
+    lenis.resize?.();
+    lenis.scrollTo(target, { offset: -96, duration: 1.1, force: true });
     return true;
   }
   const top = target.getBoundingClientRect().top + window.scrollY - 96;
