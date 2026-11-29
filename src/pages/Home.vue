@@ -5,7 +5,7 @@
         <SectionHeader as="h1" motion="hero" :eyebrow="t('home.heroEyebrow')" :title="t('home.heroTitle')" />
         <p class="public-lead">{{ t("home.heroSubtitle") }}</p>
         <div class="public-actions">
-          <Button to="/contact" arrow>{{ t("site.start") }}</Button>
+          <Button to="/contact" arrow @click="trackStart('hero')">{{ t("site.start") }}</Button>
           <Button to="/mes-projets" variant="ghost" arrow>{{ t("site.cases") }}</Button>
         </div>
       </div>
@@ -110,6 +110,7 @@
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { trackStart } from "../lib/analytics";
 import { useReveal } from "../composables/useReveal";
 import Button from "../components/ui/Button.vue";
 import CaseCard from "../components/ui/CaseCard.vue";

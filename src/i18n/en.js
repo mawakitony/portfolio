@@ -217,7 +217,8 @@ export default {
     mentionsTitle: "Legal notice",
     mentionsBody: "TO COMPLETE — the text of this page will be added here.",
     privacyTitle: "Privacy policy",
-    privacyBody: "TO COMPLETE — the text of this page will be added here.",
+    privacyBody:
+      "Site traffic is measured with Vercel Web Analytics, without cookies. The data is aggregated and anonymous.",
   },
   meta: {
     home: {

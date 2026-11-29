@@ -7,6 +7,7 @@
     target="_blank"
     rel="noopener noreferrer"
     :aria-label="link.label || link.platform"
+    @click="onSelect(link)"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path v-if="link.platform === 'x'" d="M5 4l7.2 8.5L6 20h3l5-5.4L18.8 20H21l-7.6-9L19.5 4h-3l-4.4 4.8L8 4H5z" fill="currentColor" />
@@ -23,8 +24,14 @@
 </template>
 
 <script setup>
+import { trackEvent } from "../lib/analytics";
+
 defineProps({
   links: { type: Array, default: () => [] },
   pillClass: { type: String, default: "social-pill" },
 });
+
+function onSelect(link) {
+  if (link.platform === "whatsapp") trackEvent("WhatsApp");
+}
 </script>

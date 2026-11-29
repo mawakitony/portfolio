@@ -3,6 +3,7 @@ import { createPinia } from "pinia";
 import { createHead } from "@unhead/vue/client";
 import App from "./App.vue";
 import router from "./router";
+import { inject } from "@vercel/analytics";
 import { i18n } from "./i18n";
 import "@fontsource-variable/inter";
 import "@fontsource/geist/latin-400.css";
@@ -28,6 +29,33 @@ document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach
 });
 document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((el) => {
   el.setAttribute("href", appleHref);
+});
+
+function isPrivatePath(url) {
+  try {
+    const path = new URL(url, window.location.origin).pathname;
+    return path === "/connexion" || path.startsWith("/connexion/") || path === "/admin" || path.startsWith("/admin/");
+  } catch {
+    return false;
+  }
+}
+
+let analyticsStarted = false;
+function startAnalytics() {
+  if (analyticsStarted || !import.meta.env.PROD) return;
+  analyticsStarted = true;
+  inject({
+    mode: "production",
+    framework: "vue",
+    beforeSend(event) {
+      if (isPrivatePath(event.url)) return null;
+      return event;
+    },
+  });
+}
+
+router.afterEach((to) => {
+  if (!isPrivatePath(to.fullPath)) startAnalytics();
 });
 
 const app = createApp(App);
