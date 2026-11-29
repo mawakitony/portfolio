@@ -37,10 +37,12 @@
         </button>
       </div>
     </div>
-    <nav v-show="open" id="site-mobile-nav" class="site-mobile" :aria-label="t('site.navLabel')">
+    <Transition name="site-menu">
+    <nav v-if="open" id="site-mobile-nav" class="site-mobile" :aria-label="t('site.navLabel')">
       <NavAnchor v-for="item in items" :key="item.label" :to="item.to" @navigate="closeMenu">{{ item.label }}</NavAnchor>
       <Button to="/contact" arrow @click="closeMenu">{{ t("site.start") }}</Button>
     </nav>
+    </Transition>
   </header>
 </template>
 
@@ -95,12 +97,20 @@ function onScroll() {
   scrolled.value = window.scrollY > 8;
 }
 
+function onKey(event) {
+  if (event.key === "Escape") closeMenu();
+}
+
 watch(() => route.fullPath, closeMenu);
 onMounted(() => {
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("keydown", onKey);
 });
-onUnmounted(() => window.removeEventListener("scroll", onScroll));
+onUnmounted(() => {
+  window.removeEventListener("scroll", onScroll);
+  window.removeEventListener("keydown", onKey);
+});
 </script>
 
 <style scoped>
@@ -226,6 +236,17 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
 
 .site-mobile {
   display: none;
+}
+
+.site-menu-enter-active,
+.site-menu-leave-active {
+  transition: opacity 250ms var(--ease), transform 250ms var(--ease);
+}
+
+.site-menu-enter-from,
+.site-menu-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
 }
 
 @media (max-width: 900px) {
