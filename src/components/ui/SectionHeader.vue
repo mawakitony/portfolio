@@ -1,25 +1,37 @@
 <template>
-  <header class="ui-section-header">
+  <header ref="root" class="ui-section-header" :class="{ 'is-hero': motion === 'hero' }">
     <Eyebrow v-if="eyebrow">{{ eyebrow }}</Eyebrow>
-    <component :is="as" class="ui-section-title">
-      <template v-for="(part, index) in parts" :key="index">
-        <span v-if="part.keep" class="keep">{{ part.lead }}<em>{{ part.em }}</em>{{ part.tail }}</span>
-        <em v-else-if="part.em">{{ part.text }}</em>
-        <span v-else>{{ part.text }}</span>
-      </template>
+    <component :is="as" class="ui-section-title" :aria-label="plain">
+      <span aria-hidden="true">
+        <template v-for="(group, groupIndex) in groups" :key="groupIndex">
+          <span :class="{ keep: group.keep }">
+            <template v-for="(word, wordIndex) in group.words" :key="wordIndex">
+              <span class="w"><span class="w-i"><em v-if="word.em">{{ word.text }}</em><template v-else>{{ word.text }}</template>{{ word.tail }}</span></span>{{ wordIndex < group.words.length - 1 ? " " : "" }}
+            </template>
+          </span>{{ groupIndex < groups.length - 1 ? " " : "" }}
+        </template>
+      </span>
     </component>
   </header>
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import Eyebrow from "./Eyebrow.vue";
+import { onMotionReady } from "../../composables/useSmoothScroll";
 
 const props = defineProps({
   eyebrow: { type: String, default: "" },
   title: { type: String, required: true },
   as: { type: String, default: "h2" },
+  motion: { type: String, default: "scroll" },
 });
+
+const root = ref(null);
+let stopReady = () => {};
+let context;
+
+const plain = computed(() => props.title.replaceAll("*", ""));
 
 const parts = computed(() => {
   const raw = props.title
@@ -40,7 +52,7 @@ const parts = computed(() => {
         const after = raw[index + 2];
         const tail = after && !after.em && /^[\s.,;:!?]+$/.test(after.text) ? after.text.trim() : "";
         if (match[1]) out.push({ em: false, text: match[1] });
-        out.push({ keep: true, lead: `${match[2]}${match[3]} `, em: next.text, tail });
+        out.push({ keep: true, lead: `${match[2]}${match[3]}`, em: next.text, tail });
         index += tail ? 2 : 1;
         continue;
       }
@@ -48,6 +60,59 @@ const parts = computed(() => {
     out.push(part);
   }
   return out;
+});
+
+const groups = computed(() =>
+  parts.value
+    .map((part) => {
+      if (part.keep) {
+        return {
+          keep: true,
+          words: [
+            { text: part.lead.trim() },
+            { text: part.em, em: true, tail: part.tail || "" },
+          ].filter((word) => word.text),
+        };
+      }
+      if (part.em) return { keep: false, words: [{ text: part.text, em: true, tail: "" }] };
+      const words = part.text
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((text) => ({ text, tail: "" }));
+      return words.length ? { keep: false, words } : null;
+    })
+    .filter(Boolean)
+);
+
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+onMounted(() => {
+  if (props.motion === "hero") return;
+  stopReady = onMotionReady(({ gsap }) => {
+    if (!root.value || reducedMotion()) return;
+    const words = root.value.querySelectorAll(".w-i");
+    if (!words.length) return;
+    context = gsap.context(() => {
+      gsap.fromTo(
+        words,
+        { yPercent: 110 },
+        {
+          yPercent: 0,
+          duration: 0.9,
+          stagger: 0.06,
+          ease: "expo.out",
+          scrollTrigger: { trigger: root.value, start: "top 85%", once: true },
+        }
+      );
+    }, root.value);
+  });
+});
+
+onBeforeUnmount(() => {
+  stopReady();
+  context?.revert();
 });
 </script>
 
@@ -71,6 +136,17 @@ const parts = computed(() => {
 
 .keep {
   white-space: nowrap;
+}
+
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+
+.w-i {
+  display: block;
 }
 
 .ui-section-title em {

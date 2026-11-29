@@ -1,25 +1,26 @@
 <template>
   <div class="public-page home">
-    <section class="hero">
+    <section ref="heroRef" class="hero">
       <div>
-        <SectionHeader as="h1" :eyebrow="t('home.heroEyebrow')" :title="t('home.heroTitle')" />
+        <SectionHeader as="h1" motion="hero" :eyebrow="t('home.heroEyebrow')" :title="t('home.heroTitle')" />
         <p class="public-lead">{{ t("home.heroSubtitle") }}</p>
         <div class="public-actions">
           <Button to="/contact" arrow>{{ t("site.start") }}</Button>
           <Button to="/mes-projets" variant="ghost" arrow>{{ t("site.cases") }}</Button>
         </div>
       </div>
-      <MediaFrame
-        v-if="hero"
-        :src="hero.image"
-        :srcset="srcset(hero)"
-        sizes="(max-width: 960px) 92vw, 480px"
-        :width="hero.imageWidth"
-        :height="hero.imageHeight"
-        :alt="hero.titre"
-        :url="frameUrl(hero)"
-        eager
-      />
+      <div v-if="hero" class="hero-visual">
+        <MediaFrame
+          :src="hero.image"
+          :srcset="srcset(hero)"
+          sizes="(max-width: 960px) 92vw, 480px"
+          :width="hero.imageWidth"
+          :height="hero.imageHeight"
+          :alt="hero.titre"
+          :url="frameUrl(hero)"
+          eager
+        />
+      </div>
       <div v-else-if="loading" class="hero-skeleton" role="status"></div>
     </section>
 
@@ -95,9 +96,10 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { getMotion, onMotionReady } from "../composables/useSmoothScroll";
 import Button from "../components/ui/Button.vue";
 import CaseCard from "../components/ui/CaseCard.vue";
 import Marquee from "../components/ui/Marquee.vue";
@@ -107,6 +109,10 @@ import { localized, presentProject } from "../lib/content";
 import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
 
 const { t, locale } = useI18n();
+const heroRef = ref(null);
+let stopHero = () => {};
+let heroTween;
+let heroPlayed = false;
 const projectsStore = useProjectsStore();
 const servicesStore = useServicesStore();
 const skillsStore = useSkillsStore();
@@ -146,6 +152,48 @@ function srcset(project) {
   if (!project.imageSm || !project.imageWidth) return undefined;
   return `${project.imageSm} ${project.imageSmWidth || 400}w, ${project.image} ${project.imageWidth}w`;
 }
+
+function playVisual(gsap) {
+  const visual = heroRef.value?.querySelector(".hero-visual");
+  if (!visual || visual.dataset.motion === "1") return;
+  visual.dataset.motion = "1";
+  gsap.fromTo(visual, { y: 40, scale: 0.96 }, { y: 0, scale: 1, duration: 1, ease: "expo.out" });
+}
+
+function playHero({ gsap }) {
+  const root = heroRef.value;
+  if (!root || heroPlayed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  heroPlayed = true;
+  const eyebrow = root.querySelector(".ui-eyebrow");
+  const words = root.querySelectorAll(".w-i");
+  const lead = root.querySelector(".public-lead");
+  const actions = root.querySelector(".public-actions");
+  heroTween = gsap.timeline({ defaults: { ease: "expo.out" } });
+  if (eyebrow) heroTween.fromTo(eyebrow, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0);
+  if (words.length) {
+    heroTween.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.06 }, 0);
+  }
+  const rest = [lead, actions].filter(Boolean);
+  if (rest.length) {
+    heroTween.fromTo(rest, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 0.5);
+  }
+  playVisual(gsap);
+  if (heroTween.duration() > 1.2) heroTween.timeScale(heroTween.duration() / 1.2);
+}
+
+onMounted(() => {
+  stopHero = onMotionReady(playHero);
+});
+
+watch(hero, () => {
+  const current = getMotion();
+  if (current.ready) playVisual(current.gsap);
+});
+
+onBeforeUnmount(() => {
+  stopHero();
+  heroTween?.kill();
+});
 
 function frameUrl(project) {
   if (!project.lien_demo) return project.titre;
