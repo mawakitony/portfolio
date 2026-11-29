@@ -4,15 +4,15 @@
       <RouterLink to="/" class="site-logo" @click="closeMenu">{{ t("site.logo") }}</RouterLink>
       <nav class="site-nav" :aria-label="t('site.navLabel')" @mouseleave="clearPill">
         <span class="site-pill" :style="pillStyle"></span>
-        <RouterLink
+        <NavAnchor
           v-for="item in items"
           :key="item.label"
           :to="item.to"
           @mouseenter="placePill"
-          @click="closeMenu"
+          @navigate="closeMenu"
         >
           {{ item.label }}
-        </RouterLink>
+        </NavAnchor>
       </nav>
       <div class="site-tools">
         <div class="site-lang" role="group" :aria-label="t('lang.label')">
@@ -32,7 +32,7 @@
       </div>
     </div>
     <nav v-show="open" id="site-mobile-nav" class="site-mobile" :aria-label="t('site.navLabel')">
-      <RouterLink v-for="item in items" :key="item.label" :to="item.to" @click="closeMenu">{{ item.label }}</RouterLink>
+      <NavAnchor v-for="item in items" :key="item.label" :to="item.to" @navigate="closeMenu">{{ item.label }}</NavAnchor>
       <Button to="/contact" @click="closeMenu">{{ t("site.start") }}</Button>
     </nav>
   </header>
@@ -43,6 +43,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import Button from "./ui/Button.vue";
+import NavAnchor from "./NavAnchor.vue";
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -139,7 +140,9 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
 }
 
 .site-nav a,
-.site-mobile a {
+.site-nav :deep(a),
+.site-mobile a,
+.site-mobile :deep(a) {
   position: relative;
   z-index: 1;
   display: inline-flex;

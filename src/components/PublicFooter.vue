@@ -5,11 +5,11 @@
         <span>{{ t("site.start") }}</span>
       </RouterLink>
       <nav :aria-label="t('footer.quickLinks')">
-        <RouterLink to="/mes-projets">{{ t("site.navProjects") }}</RouterLink>
-        <RouterLink to="/#offres">{{ t("site.navOffers") }}</RouterLink>
-        <RouterLink to="/#processus">{{ t("site.navProcess") }}</RouterLink>
-        <RouterLink to="/a-propos">{{ t("site.navAbout") }}</RouterLink>
-        <RouterLink to="/contact">{{ t("nav.contact") }}</RouterLink>
+        <NavAnchor to="/mes-projets">{{ t("site.navProjects") }}</NavAnchor>
+        <NavAnchor to="/#offres">{{ t("site.navOffers") }}</NavAnchor>
+        <NavAnchor to="/#processus">{{ t("site.navProcess") }}</NavAnchor>
+        <NavAnchor to="/a-propos">{{ t("site.navAbout") }}</NavAnchor>
+        <NavAnchor to="/contact">{{ t("nav.contact") }}</NavAnchor>
       </nav>
       <div>
         <p>{{ t("footer.social") }}</p>
@@ -30,6 +30,7 @@
 <script setup>
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
+import NavAnchor from "./NavAnchor.vue";
 import SocialLinks from "./SocialLinks.vue";
 
 defineProps({
