@@ -108,7 +108,7 @@
     <main id="contenu" :class="isPublic ? 'public-main' : 'container main-content'">
       <RouterView v-slot="{ Component, route }">
         <Transition name="page-fade">
-          <component :is="Component" :key="route.fullPath" />
+          <component :is="Component" :key="route.path" />
         </Transition>
       </RouterView>
     </main>

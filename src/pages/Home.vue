@@ -228,6 +228,11 @@ function frameUrl(project) {
   line-height: 1.5;
 }
 
+#offres,
+#processus {
+  scroll-margin-top: 96px;
+}
+
 .ask {
   display: grid;
   gap: 24px;

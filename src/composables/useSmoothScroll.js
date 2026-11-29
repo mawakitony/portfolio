@@ -1,5 +1,11 @@
 import { onUnmounted, watch } from "vue";
 
+let activeLenis = null;
+
+export function getLenis() {
+  return activeLenis;
+}
+
 export function useSmoothScroll(enabled) {
   let lenis;
   let gsap;
@@ -19,6 +25,7 @@ export function useSmoothScroll(enabled) {
     gsap = gsapModule.default;
     gsap.registerPlugin(ScrollTrigger);
     lenis = new Lenis();
+    activeLenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     ticker = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(ticker);
@@ -51,6 +58,7 @@ export function useSmoothScroll(enabled) {
     cancelSchedule();
     if (gsap && ticker) gsap.ticker.remove(ticker);
     lenis?.destroy();
+    if (activeLenis === lenis) activeLenis = null;
     lenis = undefined;
     ticker = undefined;
   }

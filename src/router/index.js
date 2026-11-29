@@ -1,11 +1,30 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { getLenis } from "../composables/useSmoothScroll";
 
 const LegalPage = () => import("../pages/LegalPage.vue");
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  scrollBehavior(_to, _from, savedPosition) {
+  scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition;
+    if (to.hash) {
+      return new Promise((resolve) => {
+        window.setTimeout(() => {
+          const target = document.querySelector(to.hash);
+          const lenis = getLenis();
+          if (target && lenis) {
+            lenis.scrollTo(target, { offset: -96, duration: 1.1 });
+            resolve(false);
+            return;
+          }
+          if (target) {
+            resolve({ el: target, top: 96, behavior: "smooth" });
+            return;
+          }
+          resolve({ top: 0, left: 0 });
+        }, 260);
+      });
+    }
     return { top: 0, left: 0 };
   },
   routes: [
