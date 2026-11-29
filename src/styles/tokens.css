@@ -1,3 +1,36 @@
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  font-weight: 100 900;
+  font-style: normal;
+  size-adjust: 110.7%;
+  ascent-override: 91.4%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  font-weight: 100 900;
+  font-style: normal;
+  size-adjust: 106.9%;
+  ascent-override: 81.9%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Georgia");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 103.7%;
+  ascent-override: 95.4%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
 :root {
   --paper: #f6f3ee;
   --surface: #efebe4;
@@ -14,8 +47,8 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --radius-card: 24px;
   --radius-pill: 999px;
-  --font-display: "Geist", "Inter Variable", "Segoe UI", sans-serif;
-  --font-body: "Inter Variable", "Geist", "Segoe UI", sans-serif;
-  --font-serif: "Fraunces", "Times New Roman", serif;
+  --font-display: "Geist", "Geist Fallback", "Inter Variable", "Segoe UI", sans-serif;
+  --font-body: "Inter Variable", "Inter Fallback", "Geist", "Geist Fallback", "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", "Fraunces Fallback", "Times New Roman", serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 }

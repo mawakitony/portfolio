@@ -186,6 +186,7 @@ import SocialLinks from "./components/SocialLinks.vue";
 import PublicHeader from "./components/PublicHeader.vue";
 import PublicFooter from "./components/PublicFooter.vue";
 import { useSmoothScroll } from "./composables/useSmoothScroll";
+import { fallbackBundle } from "./data/fallback";
 import { localized } from "./lib/content";
 import { loadPublicContent, useSocialLinksStore } from "./stores";
 const assetBase = import.meta.env.BASE_URL || "/";
@@ -195,11 +196,13 @@ const logoAvatar = `${assetBaseNorm}avatar-96.webp`;
 const { locale, t } = useI18n();
 usePageMeta();
 const socialStore = useSocialLinksStore();
-const socials = computed(() =>
-  socialStore.items
+const socials = computed(() => {
+  const pending = ["idle", "loading"].includes(socialStore.status);
+  const source = socialStore.items.length ? socialStore.items : pending ? fallbackBundle.socialLinks : [];
+  return source
     .filter((item) => item.is_published !== false)
-    .map((item) => ({ ...item, label: localized(item, "label", locale.value) }))
-);
+    .map((item) => ({ ...item, label: localized(item, "label", locale.value) }));
+});
 loadPublicContent();
 
 function setLocale(lang) {

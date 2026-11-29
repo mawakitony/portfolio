@@ -6,7 +6,7 @@
         <template v-for="(group, groupIndex) in groups" :key="groupIndex">
           <span :class="{ keep: group.keep }">
             <template v-for="(word, wordIndex) in group.words" :key="wordIndex">
-              <span class="w"><span class="w-i"><em v-if="word.em">{{ word.text }}</em><template v-else>{{ word.text }}</template>{{ word.tail }}</span></span>{{ wordIndex < group.words.length - 1 ? " " : "" }}
+              <span class="w"><span class="w-i" :style="{ '--i': word.index }"><em v-if="word.em">{{ word.text }}</em><template v-else>{{ word.text }}</template>{{ word.tail }}</span></span>{{ wordIndex < group.words.length - 1 ? " " : "" }}
             </template>
           </span>{{ groupIndex < groups.length - 1 ? " " : "" }}
         </template>
@@ -62,8 +62,9 @@ const parts = computed(() => {
   return out;
 });
 
-const groups = computed(() =>
-  parts.value
+const groups = computed(() => {
+  let index = 0;
+  return parts.value
     .map((part) => {
       if (part.keep) {
         return {
@@ -82,7 +83,11 @@ const groups = computed(() =>
       return words.length ? { keep: false, words } : null;
     })
     .filter(Boolean)
-);
+    .map((group) => ({
+      ...group,
+      words: group.words.map((word) => ({ ...word, index: index++ })),
+    }));
+});
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -151,7 +156,7 @@ onBeforeUnmount(() => {
 }
 
 .w-i {
-  display: block;
+  display: inline-block;
 }
 
 .ui-section-title em {

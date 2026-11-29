@@ -52,6 +52,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-soft);
+  animation: hero-fade 0.4s var(--ease) both;
 }
 
 .hero .ui-section-title {
@@ -78,7 +79,43 @@
 }
 
 .hero .w-i {
-  display: block;
+  display: inline-block;
+  animation: hero-word 0.9s var(--ease) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.hero .public-lead,
+.hero .public-actions {
+  animation: hero-up 0.6s var(--ease) 0.45s both;
+}
+
+.hero .hero-visual {
+  animation: hero-visual 1s var(--ease) 0.1s both;
+}
+
+@keyframes hero-word {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes hero-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-visual {
+  from {
+    transform: translateY(40px) scale(0.96);
+  }
 }
 
 .hero .ui-section-title em {
@@ -181,6 +218,11 @@
   .site-pill,
   .site-header {
     transition-duration: 0.01ms !important;
+  }
+
+  .hero,
+  .hero * {
+    animation: none !important;
   }
 
   .ui-btn-roll-inner,

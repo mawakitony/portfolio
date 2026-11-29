@@ -1,5 +1,5 @@
 :root {
-  font-family: "Inter Variable", "Inter", "Segoe UI", Tahoma, sans-serif;
+  font-family: var(--font-body);
 }
 
 * {

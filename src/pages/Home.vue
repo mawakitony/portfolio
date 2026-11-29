@@ -1,6 +1,6 @@
 <template>
   <div ref="pageRef" class="public-page home">
-    <section ref="heroRef" class="hero">
+    <section class="hero">
       <div>
         <SectionHeader as="h1" motion="hero" :eyebrow="t('home.heroEyebrow')" :title="t('home.heroTitle')" />
         <p class="public-lead">{{ t("home.heroSubtitle") }}</p>
@@ -29,7 +29,15 @@
     <section data-reveal>
       <SectionHeader :eyebrow="t('home.casesEyebrow')" :title="t('home.casesTitle')" />
       <div v-if="loading" class="case-grid">
-        <article v-for="index in 3" :key="index" class="case-skeleton" role="status"></article>
+        <article v-for="item in placeholderCases" :key="item.slug" class="case-skeleton" role="status">
+          <div class="case-skeleton-media"></div>
+          <div class="case-skeleton-body">
+            <span>{{ item.contexte }}</span>
+            <strong>{{ item.titre }}</strong>
+            <p>{{ item.probleme }} → {{ item.resultat }}</p>
+            <em>{{ t("site.readCase") }} →</em>
+          </div>
+        </article>
       </div>
       <div v-else-if="cases.length" class="case-grid" data-reveal-stagger>
         <CaseCard
@@ -54,7 +62,10 @@
     <section v-if="loadingOffers || offers.length" id="offres">
       <SectionHeader :eyebrow="t('home.offersEyebrow')" :title="t('home.offersTitle')" />
       <div v-if="loadingOffers" class="offer-grid">
-        <article v-for="index in 3" :key="index" class="case-skeleton" role="status"></article>
+        <article v-for="offer in placeholderOffers" :key="offer.slug" class="offer is-placeholder" role="status">
+          <h3>{{ localized(offer, "title", locale) }}</h3>
+          <p>{{ localized(offer, "description", locale) }}</p>
+        </article>
       </div>
       <div v-else class="offer-grid" data-reveal-stagger>
         <article v-for="offer in offers" :key="offer.slug" class="offer">
@@ -96,11 +107,10 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useReveal } from "../composables/useReveal";
-import { getMotion, onMotionReady } from "../composables/useSmoothScroll";
 import Button from "../components/ui/Button.vue";
 import CaseCard from "../components/ui/CaseCard.vue";
 import Marquee from "../components/ui/Marquee.vue";
@@ -112,13 +122,7 @@ import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStor
 
 const { t, locale } = useI18n();
 const pageRef = ref(null);
-const heroRef = ref(null);
 useReveal(pageRef);
-let stopHero = () => {};
-let heroTween;
-let heroPlayed = false;
-let heroEntrance = false;
-let heroSeenAt = 0;
 const projectsStore = useProjectsStore();
 const servicesStore = useServicesStore();
 const skillsStore = useSkillsStore();
@@ -132,17 +136,28 @@ const projects = computed(() =>
     .map((item) => presentProject(item, locale.value, projectsStore.origin))
 );
 const cases = computed(() => projects.value.slice(0, 3));
+const placeholderCases = computed(() =>
+  fallbackBundle.projects
+    .filter((item) => item.is_published !== false && item.image_path)
+    .slice(0, 3)
+    .map((item) => presentProject(item, locale.value, "remote"))
+);
+const placeholderOffers = computed(() =>
+  fallbackBundle.services.filter((item) => item.is_published !== false).slice(0, 3)
+);
 const knownHero = computed(() => {
   const row = fallbackBundle.projects.find((item) => item.is_published !== false && item.image_path);
   return presentProject(row, locale.value, "remote");
 });
 const hero = computed(() => projects.value.find((item) => item.image) || (loading.value ? knownHero.value : null));
-const skillNames = computed(() =>
-  skillsStore.items
+const skillNames = computed(() => {
+  const pending = ["idle", "loading"].includes(skillsStore.status);
+  const source = skillsStore.items.length ? skillsStore.items : pending ? fallbackBundle.skills : [];
+  return source
     .filter((item) => item.is_published !== false)
     .map((item) => localized(item, "name", locale.value))
-    .filter(Boolean)
-);
+    .filter(Boolean);
+});
 const offers = computed(() => servicesStore.items.filter((item) => item.is_published !== false));
 const quotes = computed(() => testimonialsStore.items.filter((item) => item.is_published !== false));
 const steps = computed(() => [
@@ -162,63 +177,6 @@ function srcset(project) {
   if (!project.imageSm || !project.imageWidth) return undefined;
   return `${project.imageSm} ${project.imageSmWidth || 400}w, ${project.image} ${project.imageWidth}w`;
 }
-
-function noteHeroSeen() {
-  const root = heroRef.value;
-  if (!root || heroSeenAt) return;
-  const rect = root.getBoundingClientRect();
-  if (rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight) heroSeenAt = performance.now();
-}
-
-function playVisual(gsap) {
-  if (!heroEntrance || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const visual = heroRef.value?.querySelector(".hero-visual");
-  if (!visual || visual.dataset.motion === "1") return;
-  visual.dataset.motion = "1";
-  gsap.fromTo(visual, { y: 40, scale: 0.96 }, { y: 0, scale: 1, duration: 1, ease: "expo.out" });
-}
-
-function playHero({ gsap }) {
-  const root = heroRef.value;
-  if (!root || heroPlayed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  noteHeroSeen();
-  if (heroSeenAt && performance.now() - heroSeenAt > 300) {
-    heroPlayed = true;
-    return;
-  }
-  heroPlayed = true;
-  heroEntrance = true;
-  const eyebrow = root.querySelector(".ui-eyebrow");
-  const words = root.querySelectorAll(".w-i");
-  const lead = root.querySelector(".public-lead");
-  const actions = root.querySelector(".public-actions");
-  heroTween = gsap.timeline({ defaults: { ease: "expo.out" } });
-  if (eyebrow) heroTween.fromTo(eyebrow, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0);
-  if (words.length) {
-    heroTween.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.06 }, 0);
-  }
-  const rest = [lead, actions].filter(Boolean);
-  if (rest.length) {
-    heroTween.fromTo(rest, { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 0.5);
-  }
-  playVisual(gsap);
-  if (heroTween.duration() > 1.2) heroTween.timeScale(heroTween.duration() / 1.2);
-}
-
-onMounted(() => {
-  noteHeroSeen();
-  stopHero = onMotionReady(playHero);
-});
-
-watch(hero, () => {
-  const current = getMotion();
-  if (current.ready) playVisual(current.gsap);
-});
-
-onBeforeUnmount(() => {
-  stopHero();
-  heroTween?.kill();
-});
 
 function frameUrl(project) {
   if (!project.lien_demo) return project.titre;
@@ -251,15 +209,123 @@ function frameUrl(project) {
   margin-top: 28px;
 }
 
+.hero :deep(.ui-eyebrow) {
+  animation: hero-fade 0.4s var(--ease) both;
+}
+
+.hero :deep(.w-i) {
+  display: inline-block;
+  animation: hero-word 0.9s var(--ease) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+.hero .public-lead,
+.hero .public-actions {
+  animation: hero-up 0.6s var(--ease) 0.45s both;
+}
+
+.hero .hero-visual {
+  animation: hero-visual 1s var(--ease) 0.1s both;
+}
+
+@keyframes hero-word {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes hero-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-visual {
+  from {
+    transform: translateY(40px) scale(0.96);
+  }
+}
+
 .hero-skeleton {
   border-radius: 36px;
   background: var(--ink);
 }
 
 .case-skeleton {
-  min-height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.case-skeleton-media {
+  aspect-ratio: 16 / 10;
   background: var(--surface-2);
+}
+
+.case-skeleton-body {
+  display: grid;
+  gap: 12px;
+  padding: 24px 28px 28px;
+}
+
+.case-skeleton-body span {
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.case-skeleton-body em {
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.case-skeleton-body strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.case-skeleton-body p {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.case-skeleton-body span,
+.case-skeleton-body strong,
+.case-skeleton-body p,
+.case-skeleton-body em {
+  color: transparent;
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+
+.offer.is-placeholder h3,
+.offer.is-placeholder p {
+  color: transparent;
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .hero :deep(*) {
+    animation: none !important;
+  }
 }
 
 .case-grid,
