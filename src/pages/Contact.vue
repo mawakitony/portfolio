@@ -11,7 +11,7 @@
           </li>
           <li v-if="profile.row?.email">
             <span>{{ t("contact.email") }}</span>
-            <a :href="`mailto:${profile.row.email}`" @click="trackEvent('Email')">{{ profile.row.email }}</a>
+            <a :href="`mailto:${profile.row.email}`">{{ profile.row.email }}</a>
           </li>
           <li v-if="profile.row?.phone">
             <span>{{ t("contact.phone") }}</span>
@@ -71,7 +71,6 @@ import { useI18n } from "vue-i18n";
 import SocialLinks from "../components/SocialLinks.vue";
 import Button from "../components/ui/Button.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
-import { trackEvent } from "../lib/analytics";
 import { localized } from "../lib/content";
 import { useProfileStore, useSettingsStore, useSocialLinksStore } from "../stores";
 
@@ -134,9 +133,6 @@ const submitForm = async () => {
       status.value = "error";
       return;
     }
-    const knownTypes = ["landing", "marketing", "redesign", "saas"];
-    const selected = String(route.query.type || "");
-    trackEvent("Contact form", { project: knownTypes.includes(selected) ? selected : "autre" });
     form.nom = "";
     form.email = "";
     form.sujet = "";

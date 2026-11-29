@@ -27,7 +27,7 @@
           <button type="button" :class="{ active: locale === 'fr' }" @click="setLocale('fr')">{{ t("lang.fr") }}</button>
           <button type="button" :class="{ active: locale === 'en' }" @click="setLocale('en')">{{ t("lang.en") }}</button>
         </div>
-        <Button to="/contact" arrow @click="trackStart('header')">{{ t("site.start") }}</Button>
+        <Button to="/contact" arrow>{{ t("site.start") }}</Button>
         <button
           class="site-menu"
           type="button"
@@ -42,7 +42,7 @@
     <Transition name="site-menu">
     <nav v-if="open" id="site-mobile-nav" class="site-mobile" :aria-label="t('site.navLabel')">
       <NavAnchor v-for="item in items" :key="item.label" :to="item.to" @navigate="closeMenu">{{ item.label }}</NavAnchor>
-      <Button to="/contact" arrow @click="startFromMenu">{{ t("site.start") }}</Button>
+      <Button to="/contact" arrow @click="closeMenu">{{ t("site.start") }}</Button>
     </nav>
     </Transition>
   </header>
@@ -52,7 +52,6 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { trackStart } from "../lib/analytics";
 import Button from "./ui/Button.vue";
 import NavAnchor from "./NavAnchor.vue";
 
@@ -77,11 +76,6 @@ function setLocale(lang) {
 
 function closeMenu() {
   open.value = false;
-}
-
-function startFromMenu() {
-  trackStart("header");
-  closeMenu();
 }
 
 function placePill(event) {

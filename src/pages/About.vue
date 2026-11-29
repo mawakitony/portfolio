@@ -5,7 +5,7 @@
         <SectionHeader as="h1" :eyebrow="t('about.badge')" :title="title" />
         <p v-for="(paragraph, index) in bioParagraphs" :key="index" class="public-copy">{{ paragraph }}</p>
         <div class="public-actions">
-          <Button to="/contact" arrow @click="trackStart('about')">{{ t("site.start") }}</Button>
+          <Button to="/contact" arrow>{{ t("site.start") }}</Button>
         </div>
       </div>
       <img
@@ -59,7 +59,6 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { trackStart } from "../lib/analytics";
 import { useReveal } from "../composables/useReveal";
 import { useI18n } from "vue-i18n";
 import Button from "../components/ui/Button.vue";

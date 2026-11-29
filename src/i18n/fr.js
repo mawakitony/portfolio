@@ -193,7 +193,7 @@ export default {
     mentionsBody: "À COMPLÉTER — le texte de cette page sera ajouté ici.",
     privacyTitle: "Politique de confidentialité",
     privacyBody:
-      "La fréquentation du site est mesurée par Vercel Web Analytics, sans cookies. Les données sont agrégées et anonymes.",
+      "La fréquentation du site est mesurée par Vercel Web Analytics : uniquement le nombre de visites et de pages vues, sans cookies. Les données sont agrégées et anonymes.",
   },
   meta: {
     home: {

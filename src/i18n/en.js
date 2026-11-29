@@ -218,7 +218,7 @@ export default {
     mentionsBody: "TO COMPLETE — the text of this page will be added here.",
     privacyTitle: "Privacy policy",
     privacyBody:
-      "Site traffic is measured with Vercel Web Analytics, without cookies. The data is aggregated and anonymous.",
+      "Site traffic is measured with Vercel Web Analytics: only the number of visits and pages viewed, without cookies. The data is aggregated and anonymous.",
   },
   meta: {
     home: {

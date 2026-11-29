@@ -1,7 +1,7 @@
 <template>
   <footer class="site-footer">
     <div class="site-footer-top">
-      <RouterLink to="/contact" class="site-footer-cta" :aria-label="t('site.start')" @click="trackStart('footer')">
+      <RouterLink to="/contact" class="site-footer-cta" :aria-label="t('site.start')">
         <span>{{ t("site.start") }}</span>
       </RouterLink>
       <nav :aria-label="t('footer.quickLinks')">
@@ -30,7 +30,6 @@
 <script setup>
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { trackStart } from "../lib/analytics";
 import NavAnchor from "./NavAnchor.vue";
 import SocialLinks from "./SocialLinks.vue";
 
