@@ -43,8 +43,11 @@ a {
 
 .page {
   min-height: 100vh;
-  min-height: 100svh;
   padding-bottom: 0;
+}
+
+.page.is-public {
+  min-height: 100svh;
 }
 
 .page.is-legacy {
