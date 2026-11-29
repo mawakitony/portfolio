@@ -51,7 +51,7 @@
       <p v-else class="public-copy">{{ t("projectsPage.empty") }}</p>
     </section>
 
-    <section v-if="loadingOffers || offers.length" id="offres" data-reveal>
+    <section v-if="loadingOffers || offers.length" id="offres">
       <SectionHeader :eyebrow="t('home.offersEyebrow')" :title="t('home.offersTitle')" />
       <div v-if="loadingOffers" class="offer-grid">
         <article v-for="index in 3" :key="index" class="case-skeleton" role="status"></article>
@@ -64,7 +64,7 @@
       </div>
     </section>
 
-    <section id="processus" data-reveal>
+    <section id="processus">
       <SectionHeader :eyebrow="t('home.processEyebrow')" :title="t('home.processTitle')" />
       <ol class="steps" data-reveal-stagger>
         <li v-for="step in steps" :key="step.title">

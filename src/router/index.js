@@ -3,17 +3,17 @@ import { getLenis } from "../composables/useSmoothScroll";
 
 const LegalPage = () => import("../pages/LegalPage.vue");
 
-function scrollToHash(hash) {
+function scrollToHash(hash, immediate = false) {
   const target = document.querySelector(hash);
   if (!target) return false;
   const lenis = getLenis();
   if (lenis) {
     lenis.resize?.();
-    lenis.scrollTo(target, { offset: -96, duration: 1.1, force: true });
+    lenis.scrollTo(target, { offset: -96, duration: immediate ? 0 : 1.1, immediate, force: true });
     return true;
   }
   const top = target.getBoundingClientRect().top + window.scrollY - 96;
-  window.scrollTo({ top, behavior: "smooth" });
+  window.scrollTo({ top, behavior: immediate ? "auto" : "smooth" });
   return true;
 }
 
@@ -39,7 +39,7 @@ const router = createRouter({
             const follow = () => {
               const current = document.querySelector(to.hash);
               if (!current || performance.now() > watchUntil) return;
-              if (Math.abs(current.getBoundingClientRect().top - 96) > 48) scrollToHash(to.hash);
+              if (Math.abs(current.getBoundingClientRect().top - 96) > 12) scrollToHash(to.hash, true);
               window.setTimeout(follow, 200);
             };
             window.setTimeout(follow, 200);
