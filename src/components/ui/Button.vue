@@ -91,7 +91,7 @@ function onClick(event) {
 }
 
 .ui-btn.primary .ui-btn-fill {
-  background: var(--accent-hover);
+  background: var(--ink);
 }
 
 .ui-btn.ghost {
