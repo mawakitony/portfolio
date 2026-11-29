@@ -317,7 +317,24 @@
 .adm-field.check input {
   width: 20px;
   height: 20px;
+  min-height: 20px;
   margin: 0;
+}
+
+.adm-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.adm-fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .adm-field textarea {

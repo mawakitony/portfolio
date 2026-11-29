@@ -16,6 +16,7 @@ const META_KEY = {
   privacy: "meta.privacy",
   login: "meta.login",
   admin: "meta.admin",
+  reset: "meta.reset",
 };
 
 export function usePageMeta() {
@@ -29,12 +30,13 @@ export function usePageMeta() {
     const path = route.path === "/" ? "/" : route.path;
     return `${SITE}${path}`;
   });
+  const privateRoute = computed(() => route.name === "login" || route.name === "admin" || route.name === "reset");
   const ogLocale = computed(() => (locale.value === "en" ? "en_US" : "fr_FR"));
 
   useHead({
     title,
     htmlAttrs: {
-      lang: computed(() => locale.value),
+      lang: computed(() => (privateRoute.value ? "fr" : locale.value)),
     },
     meta: [
       { name: "description", content: description },
@@ -52,7 +54,7 @@ export function usePageMeta() {
       { name: "twitter:image", content: OG_IMAGE },
       {
         name: "robots",
-        content: computed(() => (route.name === "login" || route.name === "admin" ? "noindex" : "index, follow")),
+        content: computed(() => (privateRoute.value ? "noindex" : "index, follow")),
       },
     ],
     link: [{ rel: "canonical", href: url }],

@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     modulePreload: {
       resolveDependencies(_filename, deps) {
-        return deps.filter((dep) => !/admin|login|auth|mediaUpload|browser-image/i.test(dep));
+        return deps.filter((dep) => !/admin|login|auth|mediaUpload|browser-image|reset|reinitialiser/i.test(dep));
       },
     },
   },

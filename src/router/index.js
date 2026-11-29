@@ -72,6 +72,7 @@ const router = createRouter({
       props: { page: "privacy" },
     },
     { path: "/connexion", name: "login", component: () => import("../pages/Login.vue") },
+    { path: "/reinitialiser-mot-de-passe", name: "reset", component: () => import("../pages/ResetPassword.vue") },
     { path: "/admin/:section?", name: "admin", component: () => import("../pages/Admin.vue") },
   ],
 });

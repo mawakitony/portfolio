@@ -4,7 +4,7 @@
     <p class="adm-hint">Glisser-déposer un fichier, ou le choisir. Limite : {{ maxLabel }}.</p>
     <input ref="input" type="file" :accept="accept" :disabled="busy" @change="onChange" />
     <img v-if="shown && image" :src="shown" alt="" class="adm-preview" />
-    <p v-else-if="fileLabel" class="adm-hint">{{ fileLabel }}</p>
+    <p v-else-if="shownLabel" class="adm-hint">{{ shownLabel }}</p>
     <div v-if="progress > 0" class="adm-progress" role="progressbar" :aria-valuenow="Math.round(progress)" aria-valuemin="0" aria-valuemax="100">
       <span :style="{ width: `${Math.min(100, progress)}%` }"></span>
     </div>
@@ -34,8 +34,10 @@ const emit = defineEmits(["select", "reject"]);
 const over = ref(false);
 const input = ref(null);
 const localUrl = ref("");
+const localName = ref("");
 const busy = computed(() => props.progress > 0 && props.progress < 100);
 const shown = computed(() => props.preview || localUrl.value);
+const shownLabel = computed(() => localName.value || props.fileLabel);
 
 function take(file) {
   if (!file || busy.value) return;
@@ -45,6 +47,7 @@ function take(file) {
     return;
   }
   if (localUrl.value) URL.revokeObjectURL(localUrl.value);
+  localName.value = file.name;
   localUrl.value = props.image && file.type.startsWith("image/") ? URL.createObjectURL(file) : "";
   emit("select", file);
   if (input.value) input.value.value = "";

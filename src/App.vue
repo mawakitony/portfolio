@@ -1,8 +1,8 @@
 <template>
-  <div class="page" :class="isPublic ? 'is-public' : 'is-legacy'">
+  <div class="page" :class="isPublic ? 'is-public' : 'is-admin'">
     <a class="skip-link" href="#contenu">{{ t("a11y.skip") }}</a>
     <PublicHeader v-if="isPublic" />
-    <header v-if="!isPublic" class="header">
+    <header v-if="false" class="header">
       <div class="container header-content">
         <RouterLink to="/" class="logo" @click="closeMobileMenu">
           <img
@@ -105,15 +105,15 @@
         </div>
       </div>
     </header>
-    <main id="contenu" :class="[isPublic ? 'public-main' : 'container main-content', { 'is-reserve': isPublic && route.name === 'home' }]">
+    <main id="contenu" :class="isPublic ? ['public-main', { 'is-reserve': route.name === 'home' }] : 'admin-main'">
       <RouterView v-slot="{ Component, route }">
-        <Transition name="page-fade" mode="out-in">
+        <Transition :name="isPublic ? 'page-fade' : 'admin-fade'" mode="out-in">
           <component :is="Component" :key="route.path" />
         </Transition>
       </RouterView>
     </main>
     <button
-      v-show="showScrollBtn && !isPublic"
+      v-show="false && showScrollBtn && !isPublic"
       class="scroll-top-btn"
       :aria-label="t('app.scrollTop')"
       @click="scrollToTop"
@@ -123,7 +123,7 @@
       </svg>
     </button>
     <PublicFooter v-if="isPublic" :links="socials" />
-    <footer v-else class="footer">
+    <footer v-else-if="false" class="footer">
       <div class="container footer-content">
         <div class="footer-brand">
           <h3 class="footer-logo footer-brand-animate">
@@ -217,7 +217,7 @@ function setLocale(lang) {
 
 const router = useRouter();
 const route = useRoute();
-const isPublic = computed(() => route.name !== "admin" && route.name !== "login");
+const isPublic = computed(() => route.name !== "admin" && route.name !== "login" && route.name !== "reset");
 useSmoothScroll(isPublic);
 const currentYear = new Date().getFullYear();
 const newsletterEmail = ref("");
@@ -856,6 +856,32 @@ const onNewsletterSubmit = () => {
   .page-fade-enter-active,
   .page-fade-leave-active {
     transition-duration: 0.01ms;
+  }
+}
+
+.page.is-admin {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.admin-main {
+  width: 100%;
+}
+
+.admin-fade-enter-active,
+.admin-fade-leave-active {
+  transition: opacity 200ms var(--ease);
+}
+
+.admin-fade-enter-from,
+.admin-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-fade-enter-active,
+  .admin-fade-leave-active {
+    transition: none;
   }
 }
 </style>
