@@ -1,19 +1,16 @@
 <template>
-  <div class="ui-marquee">
+  <div class="ui-marquee" tabindex="0">
     <div class="ui-marquee-track">
-      <span v-for="(item, index) in loop" :key="`${item}-${index}`">{{ item }}</span>
+      <span v-for="(item, index) in items" :key="`a-${item}-${index}`">{{ item }}</span>
+      <span v-for="(item, index) in items" :key="`b-${item}-${index}`" aria-hidden="true">{{ item }}</span>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from "vue";
-
-const props = defineProps({
+defineProps({
   items: { type: Array, required: true },
 });
-
-const loop = computed(() => [...props.items, ...props.items]);
 </script>
 
 <style scoped>
@@ -22,6 +19,11 @@ const loop = computed(() => [...props.items, ...props.items]);
   border-block: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
+}
+
+.ui-marquee:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .ui-marquee-track {
@@ -46,6 +48,11 @@ const loop = computed(() => [...props.items, ...props.items]);
   to {
     transform: translateX(-50%);
   }
+}
+
+.ui-marquee:hover .ui-marquee-track,
+.ui-marquee:focus-within .ui-marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
