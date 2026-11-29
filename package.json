@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.1.4",
+    "rollup-plugin-visualizer": "^7.3.0",
     "sharp": "^0.35.5",
     "vite": "^5.4.7"
   }

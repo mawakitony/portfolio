@@ -1,16 +1,22 @@
 import { onUnmounted, watch } from "vue";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
 
 export function useSmoothScroll(enabled) {
   let lenis;
   let gsap;
   let ticker;
+  let idleId;
+  let loadHandler;
 
   async function start() {
     if (lenis || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap = (await import("gsap")).default;
-    const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+    const [{ default: Lenis }, gsapModule, { ScrollTrigger }] = await Promise.all([
+      import("lenis"),
+      import("gsap"),
+      import("gsap/ScrollTrigger"),
+    ]);
+    await import("lenis/dist/lenis.css");
+    if (!enabled.value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap = gsapModule.default;
     gsap.registerPlugin(ScrollTrigger);
     lenis = new Lenis();
     lenis.on("scroll", ScrollTrigger.update);
@@ -19,13 +25,36 @@ export function useSmoothScroll(enabled) {
     gsap.ticker.lagSmoothing(0);
   }
 
+  function cancelSchedule() {
+    if (idleId != null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+    idleId = undefined;
+    if (loadHandler) window.removeEventListener("load", loadHandler);
+    loadHandler = undefined;
+  }
+
+  function schedule() {
+    cancelSchedule();
+    const run = () => start();
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(run, { timeout: 2000 });
+      return;
+    }
+    if (document.readyState === "complete") {
+      run();
+      return;
+    }
+    loadHandler = run;
+    window.addEventListener("load", loadHandler, { once: true });
+  }
+
   function stop() {
+    cancelSchedule();
     if (gsap && ticker) gsap.ticker.remove(ticker);
     lenis?.destroy();
     lenis = undefined;
     ticker = undefined;
   }
 
-  watch(enabled, (on) => (on ? start() : stop()), { immediate: true });
+  watch(enabled, (on) => (on ? schedule() : stop()), { immediate: true });
   onUnmounted(stop);
 }

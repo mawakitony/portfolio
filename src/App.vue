@@ -1,5 +1,5 @@
 <template>
-  <div class="page" :class="{ 'is-public': isPublic }">
+  <div class="page" :class="isPublic ? 'is-public' : 'is-legacy'">
     <a class="skip-link" href="#contenu">{{ t("a11y.skip") }}</a>
     <PublicHeader v-if="isPublic" />
     <header v-if="!isPublic" class="header">

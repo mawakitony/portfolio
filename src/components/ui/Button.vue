@@ -1,5 +1,5 @@
 <template>
-  <component :is="tag" class="ui-btn" :class="variant" :to="to" :href="href" :type="tag === 'button' ? type : undefined">
+  <a v-if="hrefAttr" class="ui-btn" :class="variant" :href="hrefAttr" @click="onClick">
     <span class="ui-btn-fill" aria-hidden="true"></span>
     <span class="ui-btn-roll">
       <span class="ui-btn-roll-inner">
@@ -10,12 +10,24 @@
     <svg v-if="arrow" class="ui-btn-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
       <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-  </component>
+  </a>
+  <button v-else class="ui-btn" :class="variant" :type="type">
+    <span class="ui-btn-fill" aria-hidden="true"></span>
+    <span class="ui-btn-roll">
+      <span class="ui-btn-roll-inner">
+        <span><slot /></span>
+        <span aria-hidden="true"><slot /></span>
+      </span>
+    </span>
+    <svg v-if="arrow" class="ui-btn-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
 </template>
 
 <script setup>
 import { computed } from "vue";
-import { RouterLink } from "vue-router";
+import { useRouter } from "vue-router";
 
 const props = defineProps({
   to: { type: [String, Object], default: undefined },
@@ -25,7 +37,18 @@ const props = defineProps({
   arrow: { type: Boolean, default: false },
 });
 
-const tag = computed(() => (props.to ? RouterLink : props.href ? "a" : "button"));
+const router = useRouter();
+const hrefAttr = computed(() => {
+  if (props.to) return router.resolve(props.to).href;
+  return props.href || "";
+});
+
+function onClick(event) {
+  if (!props.to || event.defaultPrevented) return;
+  if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+  event.preventDefault();
+  router.push(props.to);
+}
 </script>
 
 <style scoped>

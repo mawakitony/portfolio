@@ -20,6 +20,7 @@ const loop = computed(() => [...props.items, ...props.items]);
 .ui-marquee {
   overflow: hidden;
   border-block: 1px solid var(--line);
+  background: var(--paper);
   color: var(--ink);
 }
 
