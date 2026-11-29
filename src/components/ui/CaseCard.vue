@@ -83,6 +83,12 @@ defineProps({
   padding: 24px 28px 28px;
 }
 
+@media (max-width: 767px) {
+  .case-body {
+    padding: 20px;
+  }
+}
+
 .case-body h3 {
   margin: 0;
   font-family: var(--font-display);

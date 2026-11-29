@@ -11,12 +11,19 @@
         <NavAnchor to="/a-propos">{{ t("site.navAbout") }}</NavAnchor>
         <NavAnchor to="/contact">{{ t("nav.contact") }}</NavAnchor>
       </nav>
-      <div>
+      <div class="site-social-block">
         <p>{{ t("footer.social") }}</p>
-        <SocialLinks :links="links" pill-class="site-social" />
+        <div class="site-socials">
+          <SocialLinks :links="links" pill-class="site-social" />
+          <button type="button" class="site-top" :aria-label="t('app.scrollTop')" @click="toTop">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
-    <p class="site-wordmark">Mawaki</p>
+    <p class="site-wordmark">Mawaki Assiki</p>
     <div class="site-footer-bar">
       <span>{{ t("footer.copyright", { year }) }}</span>
       <div>
@@ -32,6 +39,7 @@ import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import NavAnchor from "./NavAnchor.vue";
 import SocialLinks from "./SocialLinks.vue";
+import { getLenis } from "../composables/useSmoothScroll";
 
 defineProps({
   links: { type: Array, default: () => [] },
@@ -39,6 +47,16 @@ defineProps({
 
 const { t } = useI18n();
 const year = new Date().getFullYear();
+
+function toTop() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lenis = getLenis();
+  if (lenis) {
+    lenis.scrollTo(0, { duration: reduce ? 0 : 0.8, immediate: reduce });
+    return;
+  }
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
 </script>
 
 <style scoped>
@@ -137,10 +155,32 @@ const year = new Date().getFullYear();
 .site-wordmark {
   margin-top: 28px;
   font-family: var(--font-display);
-  font-size: clamp(4.5rem, 18vw, 12rem);
+  font-size: clamp(2.4rem, 8vw, 7rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.8;
+  letter-spacing: -0.045em;
+  line-height: 0.85;
+  white-space: nowrap;
+}
+
+.site-top {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--paper) 20%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.site-top svg {
+  width: 22px;
+  height: 22px;
+}
+
+.site-top:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
 }
 
 .site-footer-bar {
@@ -176,6 +216,30 @@ const year = new Date().getFullYear();
   .site-wordmark,
   .site-footer-bar {
     width: min(1180px, calc(100% - 40px));
+  }
+
+  .site-socials {
+    display: grid;
+    grid-template-columns: repeat(5, 56px);
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .site-top,
+  :deep(.site-social) {
+    display: inline-flex;
+    width: 56px;
+    height: 56px;
+    margin: 0;
+  }
+
+  .site-wordmark {
+    font-size: clamp(1.65rem, 7vw, 2.75rem);
+  }
+
+  .site-footer-bar {
+    font-family: var(--font-mono);
+    font-size: 12px;
   }
 }
 

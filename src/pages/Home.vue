@@ -444,13 +444,20 @@ function frameUrl(project) {
 
 .choices {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+@media (max-width: 359px) {
+  .choices {
+    grid-template-columns: 1fr;
+  }
 }
 
 .choices a {
   display: flex;
   align-items: center;
-  min-height: 64px;
+  min-height: 48px;
   padding: 0 22px;
   border-radius: 18px;
   background: var(--accent-deep);
@@ -470,14 +477,23 @@ function frameUrl(project) {
   font-weight: 600;
 }
 
+@media (max-width: 767px) {
+  .case-grid,
+  .offer-grid,
+  .quote-grid,
+  .steps {
+    gap: 20px;
+  }
+
+  .ask {
+    padding: 24px 16px;
+  }
+}
+
 @media (min-width: 760px) {
   .case-grid,
   .offer-grid,
   .steps {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .choices {
     grid-template-columns: 1fr 1fr;
   }
 }
