@@ -1,6 +1,6 @@
-import { supabase } from "./supabase";
-
 const TIMEOUT_MS = 5000;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 function withTimeout(promise, ms = TIMEOUT_MS) {
   return new Promise((resolve, reject) => {
@@ -24,12 +24,25 @@ export function isPausedError(error) {
 }
 
 export async function fetchPublished(table, single = false) {
-  if (!supabase) throw new Error("config");
-  let query = supabase.from(table).select("*").eq("is_published", true).order("position", { ascending: true });
-  const pending = single ? query.maybeSingle() : query;
-  const { data, error } = await withTimeout(pending);
-  if (error) throw error;
-  return data;
+  if (!supabaseUrl || !supabaseKey) throw new Error("config");
+  const params = new URLSearchParams({
+    select: "*",
+    is_published: "eq.true",
+    order: "position.asc",
+  });
+  const response = await withTimeout(
+    fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/${encodeURIComponent(table)}?${params}`, {
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+        Accept: single ? "application/vnd.pgrst.object+json" : "application/json",
+      },
+    })
+  );
+  const body = await response.json().catch(() => null);
+  if (single && response.status === 406 && body?.code === "PGRST116") return null;
+  if (!response.ok) throw new Error(body?.message || `http ${response.status}`);
+  return body;
 }
 
 export function assetUrl(path, origin) {
