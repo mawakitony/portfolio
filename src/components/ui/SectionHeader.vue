@@ -88,12 +88,17 @@ function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function onScreen(el) {
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+}
+
 onMounted(() => {
   if (props.motion === "hero") return;
   stopReady = onMotionReady(({ gsap }) => {
     if (!root.value || reducedMotion()) return;
     const words = root.value.querySelectorAll(".w-i");
-    if (!words.length) return;
+    if (!words.length || onScreen(root.value)) return;
     context = gsap.context(() => {
       gsap.fromTo(
         words,

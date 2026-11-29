@@ -105,7 +105,7 @@
         </div>
       </div>
     </header>
-    <main id="contenu" :class="isPublic ? 'public-main' : 'container main-content'">
+    <main id="contenu" :class="[isPublic ? 'public-main' : 'container main-content', { 'is-reserve': isPublic && route.name === 'home' }]">
       <RouterView v-slot="{ Component, route }">
         <Transition name="page-fade" mode="out-in">
           <component :is="Component" :key="route.path" />

@@ -12,6 +12,11 @@ export function useReveal(rootRef) {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
+  function onScreen(el) {
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+  }
+
   function bind(gsap, ScrollTrigger) {
     const root = unref(rootRef);
     if (!root || reducedMotion()) return;
@@ -22,6 +27,7 @@ export function useReveal(rootRef) {
       gsap.context(() => {
         reveals.forEach((el) => {
           seen.add(el);
+          if (onScreen(el)) return;
           gsap.fromTo(
             el,
             { y: 32, autoAlpha: 0 },
@@ -36,8 +42,10 @@ export function useReveal(rootRef) {
         });
         staggers.forEach((el) => {
           seen.add(el);
+          const children = [...el.children].filter((child) => !onScreen(child));
+          if (!children.length) return;
           gsap.fromTo(
-            [...el.children],
+            children,
             { y: 32, autoAlpha: 0 },
             {
               y: 0,

@@ -116,6 +116,8 @@ useReveal(pageRef);
 let stopHero = () => {};
 let heroTween;
 let heroPlayed = false;
+let heroEntrance = false;
+let heroSeenAt = 0;
 const projectsStore = useProjectsStore();
 const servicesStore = useServicesStore();
 const skillsStore = useSkillsStore();
@@ -156,7 +158,15 @@ function srcset(project) {
   return `${project.imageSm} ${project.imageSmWidth || 400}w, ${project.image} ${project.imageWidth}w`;
 }
 
+function noteHeroSeen() {
+  const root = heroRef.value;
+  if (!root || heroSeenAt) return;
+  const rect = root.getBoundingClientRect();
+  if (rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight) heroSeenAt = performance.now();
+}
+
 function playVisual(gsap) {
+  if (!heroEntrance || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const visual = heroRef.value?.querySelector(".hero-visual");
   if (!visual || visual.dataset.motion === "1") return;
   visual.dataset.motion = "1";
@@ -166,7 +176,13 @@ function playVisual(gsap) {
 function playHero({ gsap }) {
   const root = heroRef.value;
   if (!root || heroPlayed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  noteHeroSeen();
+  if (heroSeenAt && performance.now() - heroSeenAt > 300) {
+    heroPlayed = true;
+    return;
+  }
   heroPlayed = true;
+  heroEntrance = true;
   const eyebrow = root.querySelector(".ui-eyebrow");
   const words = root.querySelectorAll(".w-i");
   const lead = root.querySelector(".public-lead");
@@ -185,6 +201,7 @@ function playHero({ gsap }) {
 }
 
 onMounted(() => {
+  noteHeroSeen();
   stopHero = onMotionReady(playHero);
 });
 
@@ -229,7 +246,11 @@ function frameUrl(project) {
   margin-top: 28px;
 }
 
-.hero-skeleton,
+.hero-skeleton {
+  border-radius: 36px;
+  background: var(--ink);
+}
+
 .case-skeleton {
   min-height: 280px;
   border-radius: var(--radius-card);

@@ -135,7 +135,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 16px;
   width: min(1180px, calc(100% - 32px));
-  min-height: 76px;
+  height: 76px;
   margin: 0 auto;
 }
 
@@ -149,6 +149,7 @@ onUnmounted(() => {
   font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: -0.03em;
+  white-space: nowrap;
 }
 
 .site-nav {

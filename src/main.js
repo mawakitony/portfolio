@@ -35,4 +35,4 @@ app.use(createPinia());
 app.use(router);
 app.use(i18n);
 app.use(createHead());
-app.mount("#app");
+router.isReady().then(() => app.mount("#app"));
