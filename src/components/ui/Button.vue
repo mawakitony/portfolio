@@ -105,8 +105,15 @@ function onClick(event) {
 }
 
 .ui-btn-roll {
-  height: 1.15em;
+  height: 1.2em;
+  line-height: 1.2em;
   overflow: hidden;
+}
+
+.ui-btn-roll-inner > span {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
 }
 
 .ui-btn-roll-inner {
