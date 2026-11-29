@@ -5,8 +5,8 @@
   font-family: var(--font-body);
 }
 
-.adm-root :focus-visible,
-.adm-auth :focus-visible {
+.adm-root :is(a, button, input, textarea, select):focus,
+.adm-auth :is(a, button, input, textarea, select):focus {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
