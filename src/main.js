@@ -3,7 +3,6 @@ import { createPinia } from "pinia";
 import { createHead } from "@unhead/vue/client";
 import App from "./App.vue";
 import router from "./router";
-import { inject } from "@vercel/analytics";
 import { i18n } from "./i18n";
 import "@fontsource-variable/inter";
 import "@fontsource/geist/latin-400.css";
@@ -44,14 +43,24 @@ let analyticsStarted = false;
 function startAnalytics() {
   if (analyticsStarted || !import.meta.env.PROD) return;
   analyticsStarted = true;
-  inject({
-    mode: "production",
-    framework: "vue",
-    beforeSend(event) {
-      if (isPrivatePath(event.url)) return null;
-      return event;
-    },
-  });
+  const run = () => {
+    import("@vercel/analytics").then(({ inject }) => {
+      inject({
+        mode: "production",
+        framework: "vue",
+        beforeSend(event) {
+          if (isPrivatePath(event.url)) return null;
+          return event;
+        },
+      });
+    });
+  };
+  const schedule = () => {
+    if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 });
+    else setTimeout(run, 1);
+  };
+  if (document.readyState === "complete") schedule();
+  else window.addEventListener("load", schedule, { once: true });
 }
 
 router.afterEach((to) => {

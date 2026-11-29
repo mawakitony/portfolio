@@ -1,8 +1,6 @@
-import { track } from "@vercel/analytics";
-
 export function trackEvent(name, properties) {
   if (!import.meta.env.PROD) return;
-  track(name, properties);
+  import("@vercel/analytics").then(({ track }) => track(name, properties));
 }
 
 export function trackStart(location) {
