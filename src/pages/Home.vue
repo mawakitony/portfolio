@@ -106,6 +106,7 @@ import CaseCard from "../components/ui/CaseCard.vue";
 import Marquee from "../components/ui/Marquee.vue";
 import MediaFrame from "../components/ui/MediaFrame.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
+import { fallbackBundle } from "../data/fallback";
 import { localized, presentProject } from "../lib/content";
 import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
 
@@ -131,7 +132,11 @@ const projects = computed(() =>
     .map((item) => presentProject(item, locale.value, projectsStore.origin))
 );
 const cases = computed(() => projects.value.slice(0, 3));
-const hero = computed(() => projects.value.find((item) => item.image) || null);
+const knownHero = computed(() => {
+  const row = fallbackBundle.projects.find((item) => item.is_published !== false && item.image_path);
+  return presentProject(row, locale.value, "remote");
+});
+const hero = computed(() => projects.value.find((item) => item.image) || (loading.value ? knownHero.value : null));
 const skillNames = computed(() =>
   skillsStore.items
     .filter((item) => item.is_published !== false)
