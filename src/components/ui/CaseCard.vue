@@ -18,7 +18,7 @@
       <Eyebrow v-if="eyebrow">{{ eyebrow }}</Eyebrow>
       <h3>{{ title }}</h3>
       <p v-if="problem && result">{{ problem }} → {{ result }}</p>
-      <RouterLink v-if="to" :to="to">{{ linkLabel }}</RouterLink>
+      <RouterLink v-if="to" :to="to">{{ linkLabel }}<span class="case-arrow" aria-hidden="true">→</span></RouterLink>
     </div>
   </article>
 </template>
@@ -50,6 +50,7 @@ defineProps({
   border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--ink);
+  transition: transform 0.4s var(--ease);
 }
 
 .case-media {
@@ -64,6 +65,7 @@ defineProps({
   height: 100%;
   object-fit: cover;
   object-position: top;
+  transition: transform 0.4s var(--ease);
 }
 
 .case-loading {
@@ -98,14 +100,38 @@ defineProps({
 }
 
 .case-body a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   width: max-content;
   color: var(--accent);
   font-weight: 600;
 }
 
+.case-arrow {
+  display: inline-block;
+  transition: transform 0.4s var(--ease);
+}
+
 @media (hover: hover) {
-  .case-body a:hover {
+  .case-card:hover,
+  .case-card:focus-within {
+    transform: translateY(-4px);
+  }
+
+  .case-card:hover img,
+  .case-card:focus-within img {
+    transform: scale(1.03);
+  }
+
+  .case-body a:hover,
+  .case-body a:focus-visible {
     color: var(--accent-hover);
+  }
+
+  .case-card:hover .case-arrow,
+  .case-card:focus-within .case-arrow {
+    transform: translateX(4px);
   }
 }
 

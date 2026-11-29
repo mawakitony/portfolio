@@ -89,6 +89,7 @@ const year = new Date().getFullYear();
   font-weight: 600;
   letter-spacing: -0.03em;
   text-align: center;
+  transition: transform 0.4s var(--ease), background-color 0.4s var(--ease);
 }
 
 .site-footer nav,
@@ -103,6 +104,25 @@ const year = new Date().getFullYear();
   align-items: center;
   min-height: 44px;
   color: var(--paper);
+}
+
+.site-footer nav a,
+.site-footer-bar a {
+  position: relative;
+}
+
+.site-footer nav a::after,
+.site-footer-bar a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease);
 }
 
 .site-footer p {
@@ -143,6 +163,7 @@ const year = new Date().getFullYear();
   border: 1px solid color-mix(in srgb, var(--paper) 20%, transparent);
   border-radius: 50%;
   color: var(--paper);
+  transition: transform 0.4s var(--ease), border-color 0.4s var(--ease);
 }
 
 :deep(.site-social svg) {
@@ -159,8 +180,23 @@ const year = new Date().getFullYear();
 }
 
 @media (hover: hover) {
-  .site-footer-cta:hover {
+  .site-footer-cta:hover,
+  .site-footer-cta:focus-visible {
     background: var(--accent-hover);
+    transform: scale(1.04);
+  }
+
+  .site-footer nav a:hover::after,
+  .site-footer nav a:focus-visible::after,
+  .site-footer-bar a:hover::after,
+  .site-footer-bar a:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  :deep(.site-social:hover),
+  :deep(.site-social:focus-visible) {
+    border-color: var(--paper);
+    transform: translateY(-2px);
   }
 }
 

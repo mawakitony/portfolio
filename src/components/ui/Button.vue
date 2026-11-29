@@ -73,6 +73,7 @@ function onClick(event) {
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
+  transition: border-color 0.4s var(--ease), color 0.4s var(--ease);
 }
 
 .ui-btn-fill {
@@ -81,7 +82,7 @@ function onClick(event) {
   z-index: -1;
   background: var(--accent);
   transform: translateY(101%);
-  transition: transform 0.5s var(--ease), background-color 0.5s var(--ease);
+  transition: transform 0.4s var(--ease), background-color 0.4s var(--ease);
 }
 
 .ui-btn.primary {
@@ -119,31 +120,36 @@ function onClick(event) {
 .ui-btn-roll-inner {
   display: flex;
   flex-direction: column;
-  transition: transform 0.5s var(--ease);
+  transition: transform 0.4s var(--ease);
 }
 
 .ui-btn-arrow {
-  transition: transform 0.5s var(--ease);
+  transition: transform 0.4s var(--ease);
 }
 
 @media (hover: hover) {
-  .ui-btn.primary:hover {
+  .ui-btn.primary:hover,
+  .ui-btn.primary:focus-visible {
     color: var(--paper);
   }
 
-  .ui-btn.primary:hover .ui-btn-fill {
+  .ui-btn.primary:hover .ui-btn-fill,
+  .ui-btn.primary:focus-visible .ui-btn-fill {
     transform: translateY(0);
   }
 
-  .ui-btn.ghost:hover {
+  .ui-btn.ghost:hover,
+  .ui-btn.ghost:focus-visible {
     border-color: var(--ink);
   }
 
-  .ui-btn:hover .ui-btn-roll-inner {
+  .ui-btn:hover .ui-btn-roll-inner,
+  .ui-btn:focus-visible .ui-btn-roll-inner {
     transform: translateY(-50%);
   }
 
-  .ui-btn:hover .ui-btn-arrow {
+  .ui-btn:hover .ui-btn-arrow,
+  .ui-btn:focus-visible .ui-btn-arrow {
     transform: rotate(-45deg);
   }
 }

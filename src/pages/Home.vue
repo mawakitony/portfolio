@@ -270,6 +270,10 @@ function frameUrl(project) {
   letter-spacing: -0.03em;
 }
 
+.offer {
+  transition: border-color 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+
 .offer p,
 .steps span,
 .quote-grid p {
@@ -317,6 +321,13 @@ function frameUrl(project) {
   background: var(--accent-deep);
   color: var(--paper);
   font-weight: 600;
+  transition: background-color 0.4s var(--ease);
+}
+
+.choices a::after {
+  content: "→";
+  margin-left: auto;
+  transition: transform 0.4s var(--ease);
 }
 
 .quote-grid footer {
@@ -347,8 +358,19 @@ function frameUrl(project) {
 }
 
 @media (hover: hover) {
-  .choices a:hover {
+  .offer:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
+
+  .choices a:hover,
+  .choices a:focus-visible {
     background: #063d2d;
+  }
+
+  .choices a:hover::after,
+  .choices a:focus-visible::after {
+    transform: translateX(4px);
   }
 }
 </style>

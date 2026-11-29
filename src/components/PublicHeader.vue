@@ -2,16 +2,22 @@
   <header class="site-header" :class="{ 'is-scrolled': scrolled }">
     <div class="site-header-bar">
       <RouterLink to="/" class="site-logo" @click="closeMenu">{{ t("site.logo") }}</RouterLink>
-      <nav class="site-nav" :aria-label="t('site.navLabel')" @mouseleave="clearPill">
+      <nav class="site-nav" :aria-label="t('site.navLabel')" @mouseleave="clearPill" @focusout="onNavFocusOut">
         <span class="site-pill" :style="pillStyle"></span>
         <NavAnchor
           v-for="item in items"
           :key="item.label"
           :to="item.to"
           @mouseenter="placePill"
+          @focus="placePill"
           @navigate="closeMenu"
         >
-          {{ item.label }}
+          <span class="nav-roll">
+            <span class="nav-roll-inner">
+              <span>{{ item.label }}</span>
+              <span aria-hidden="true">{{ item.label }}</span>
+            </span>
+          </span>
         </NavAnchor>
       </nav>
       <div class="site-tools">
@@ -79,6 +85,10 @@ function placePill(event) {
 
 function clearPill() {
   pillStyle.value = { ...pillStyle.value, opacity: 0 };
+}
+
+function onNavFocusOut(event) {
+  if (!event.currentTarget.contains(event.relatedTarget)) clearPill();
 }
 
 function onScroll() {
@@ -161,7 +171,25 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
   border-radius: var(--radius-pill);
   background: var(--surface);
   opacity: 0;
-  transition: transform 0.45s var(--ease), width 0.45s var(--ease), opacity 0.3s var(--ease);
+  transition: transform 0.4s var(--ease), width 0.4s var(--ease), opacity 0.4s var(--ease);
+}
+
+.nav-roll {
+  height: 1.2em;
+  line-height: 1.2em;
+  overflow: hidden;
+}
+
+.nav-roll-inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s var(--ease);
+}
+
+.nav-roll-inner > span {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
 }
 
 .site-tools {
@@ -219,6 +247,13 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
     display: grid;
     gap: 8px;
     padding: 8px 16px 20px;
+  }
+}
+
+@media (hover: hover) {
+  .site-nav a:hover .nav-roll-inner,
+  .site-nav a:focus-visible .nav-roll-inner {
+    transform: translateY(-50%);
   }
 }
 
