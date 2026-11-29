@@ -107,7 +107,7 @@
     </header>
     <main id="contenu" :class="isPublic ? 'public-main' : 'container main-content'">
       <RouterView v-slot="{ Component, route }">
-        <Transition name="page-fade">
+        <Transition name="page-fade" mode="out-in">
           <component :is="Component" :key="route.path" />
         </Transition>
       </RouterView>
@@ -835,20 +835,18 @@ const onNewsletterSubmit = () => {
   }
 }
 
-.page-fade-enter-active,
-.page-fade-leave-active {
-  transition: opacity 250ms ease;
+.page-fade-enter-active {
+  transition: opacity 250ms var(--ease), transform 250ms var(--ease);
 }
 
 .page-fade-leave-active {
-  position: absolute;
-  inset: 32px 0 auto;
-  width: 100%;
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
 }
 
 .page-fade-enter-from,
 .page-fade-leave-to {
   opacity: 0;
+  transform: translateY(8px);
 }
 
 @media (prefers-reduced-motion: reduce) {
