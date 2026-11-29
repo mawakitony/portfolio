@@ -54,6 +54,7 @@ import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import Button from "./ui/Button.vue";
 import NavAnchor from "./NavAnchor.vue";
+import { mobileMenuOpen } from "../composables/mobileChrome";
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -104,12 +105,16 @@ function onKey(event) {
 }
 
 watch(() => route.fullPath, closeMenu);
+watch(open, (value) => {
+  mobileMenuOpen.value = value;
+}, { immediate: true });
 onMounted(() => {
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("keydown", onKey);
 });
 onUnmounted(() => {
+  mobileMenuOpen.value = false;
   window.removeEventListener("scroll", onScroll);
   window.removeEventListener("keydown", onKey);
 });

@@ -13,6 +13,11 @@
 @media (max-width: 767px) {
   .public-main {
     width: min(1180px, calc(100% - 40px));
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .page.is-public .site-footer {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 }
 

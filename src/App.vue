@@ -123,6 +123,7 @@
       </svg>
     </button>
     <PublicFooter v-if="isPublic" :links="socials" />
+    <MobileTabBar v-if="isPublic" />
     <footer v-else class="footer">
       <div class="container footer-content">
         <div class="footer-brand">
@@ -185,6 +186,7 @@ import { usePageMeta } from "./composables/usePageMeta";
 import SocialLinks from "./components/SocialLinks.vue";
 import PublicHeader from "./components/PublicHeader.vue";
 import PublicFooter from "./components/PublicFooter.vue";
+import MobileTabBar from "./components/MobileTabBar.vue";
 import { useSmoothScroll } from "./composables/useSmoothScroll";
 import { fallbackBundle } from "./data/fallback";
 import { localized } from "./lib/content";
