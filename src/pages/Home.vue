@@ -4,6 +4,9 @@
       <div>
         <SectionHeader as="h1" motion="hero" :eyebrow="t('home.heroEyebrow')" :title="t('home.heroTitle')" />
         <p class="public-lead">{{ t("home.heroSubtitle") }}</p>
+        <ul v-if="proofs.length" class="hero-proofs">
+          <li v-for="proof in proofs" :key="proof">{{ proof }}</li>
+        </ul>
         <div class="public-actions">
           <Button to="/contact" arrow>{{ t("site.start") }}</Button>
           <Button to="/mes-projets" variant="ghost" arrow>{{ t("site.cases") }}</Button>
@@ -150,6 +153,17 @@ const knownHero = computed(() => {
   return presentProject(row, locale.value, "remote");
 });
 const hero = computed(() => projects.value.find((item) => item.image) || (loading.value ? knownHero.value : null));
+const proofs = computed(() => {
+  const items = [];
+  const ready = !["idle", "loading"].includes(projectsStore.status);
+  const count = projects.value.length;
+  if (ready && count > 0) {
+    items.push(count === 1 ? t("home.proofProject") : t("home.proofProjects", { count }));
+  }
+  items.push(t("home.proofLome"));
+  items.push(t("home.proofLang"));
+  return items;
+});
 const skillNames = computed(() => {
   const pending = ["idle", "loading"].includes(skillsStore.status);
   const source = skillsStore.items.length ? skillsStore.items : pending ? fallbackBundle.skills : [];
@@ -207,6 +221,40 @@ function frameUrl(project) {
 
 .public-actions {
   margin-top: 28px;
+}
+
+.hero-proofs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-proofs li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 480px) {
+  .hero .public-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero .public-actions :deep(.ui-btn) {
+    width: 100%;
+    min-height: 54px;
+  }
 }
 
 .hero :deep(.ui-eyebrow) {
