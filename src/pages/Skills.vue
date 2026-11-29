@@ -1,6 +1,6 @@
 <template>
-  <div class="public-page">
-    <section>
+  <div ref="pageRef" class="public-page">
+    <section data-reveal>
       <SectionHeader as="h1" :eyebrow="t('skills.pill')" :title="t('skills.pageTitle')" />
       <p class="public-lead">{{ t("skills.intro") }}</p>
       <p v-if="searchQuery" class="public-copy">
@@ -9,7 +9,7 @@
       </p>
     </section>
 
-    <section v-if="video.src">
+    <section v-if="video.src" data-reveal>
       <video
         :src="video.src"
         :poster="video.poster"
@@ -23,7 +23,7 @@
       ></video>
     </section>
 
-    <section>
+    <section data-reveal>
       <div class="tabs" role="tablist" :aria-label="t('skills.tablistAria')">
         <button
           v-for="tab in tabs"
@@ -36,7 +36,7 @@
           {{ tab.label }}
         </button>
       </div>
-      <ul v-if="tools.length" class="tools">
+      <ul v-if="tools.length" class="tools" data-reveal-stagger>
         <li v-for="tool in tools" :key="tool.name">
           <img v-if="tool.icon" :src="tool.icon" alt="" width="28" height="28" />
           <span>{{ tool.name }}</span>
@@ -47,10 +47,10 @@
       <p v-else-if="searchQuery" class="public-copy">{{ t("skills.noToolsMatch", { q: searchQuery }) }}</p>
     </section>
 
-    <section v-if="recent.length">
+    <section v-if="recent.length" data-reveal>
       <SectionHeader :eyebrow="t('skills.portfolioPill')" :title="t('skills.recentTitle')" />
       <p class="public-copy">{{ t("skills.recentSubtitle") }}</p>
-      <div class="recent">
+      <div class="recent" data-reveal-stagger>
         <CaseCard
           v-for="item in recent"
           :key="item.slug"
@@ -73,6 +73,7 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
+import { useReveal } from "../composables/useReveal";
 import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import Button from "../components/ui/Button.vue";
@@ -82,6 +83,8 @@ import { assetUrl, localized, presentProject } from "../lib/content";
 import { usePostersStore, useProjectsStore, useSkillCategoriesStore, useSkillsStore, useVideosStore } from "../stores";
 
 const route = useRoute();
+const pageRef = ref(null);
+useReveal(pageRef);
 const { t, locale } = useI18n();
 const categoriesStore = useSkillCategoriesStore();
 const skillsStore = useSkillsStore();

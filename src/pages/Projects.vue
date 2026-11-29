@@ -1,6 +1,6 @@
 <template>
-  <div class="public-page">
-    <section>
+  <div ref="pageRef" class="public-page">
+    <section data-reveal>
       <SectionHeader as="h1" :eyebrow="t('projectsPage.pill')" :title="t('projectsPage.pageTitle')" />
       <p class="public-lead">{{ t("projectsPage.intro") }}</p>
       <p v-if="searchQuery" class="public-copy">
@@ -14,7 +14,7 @@
       </div>
     </section>
 
-    <section v-if="video.src">
+    <section v-if="video.src" data-reveal>
       <video
         :src="video.src"
         :poster="video.poster"
@@ -31,7 +31,7 @@
     <section v-if="loading" class="list">
       <article v-for="index in 4" :key="index" class="skeleton" role="status"></article>
     </section>
-    <section v-else-if="visible.length" class="list">
+    <section v-else-if="visible.length" class="list" data-reveal-stagger>
       <div v-for="item in visible" :key="item.slug">
         <CaseCard
           :slug="item.slug"
@@ -57,6 +57,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { useReveal } from "../composables/useReveal";
 import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import CaseCard from "../components/ui/CaseCard.vue";
@@ -65,6 +66,8 @@ import { assetUrl, presentProject } from "../lib/content";
 import { usePostersStore, useProjectsStore, useVideosStore } from "../stores";
 
 const route = useRoute();
+const pageRef = ref(null);
+useReveal(pageRef);
 const { t, locale } = useI18n();
 const projectsStore = useProjectsStore();
 const postersStore = usePostersStore();

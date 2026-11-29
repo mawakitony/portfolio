@@ -1,13 +1,14 @@
 <template>
-  <section class="legal-shell">
+  <section ref="pageRef" class="legal-shell" data-reveal>
     <h1 class="title">{{ t(titleKey) }}</h1>
     <p class="legal-todo">{{ t(bodyKey) }}</p>
   </section>
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useReveal } from "../composables/useReveal";
 
 const props = defineProps({
   page: {
@@ -17,6 +18,8 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const pageRef = ref(null);
+useReveal(pageRef);
 
 const titleKey = computed(() =>
   props.page === "privacy" ? "legal.privacyTitle" : "legal.mentionsTitle"

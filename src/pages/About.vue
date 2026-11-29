@@ -1,6 +1,6 @@
 <template>
-  <div class="public-page">
-    <section class="about-hero">
+  <div ref="pageRef" class="public-page">
+    <section class="about-hero" data-reveal>
       <div>
         <SectionHeader as="h1" :eyebrow="t('about.badge')" :title="title" />
         <p v-for="(paragraph, index) in bioParagraphs" :key="index" class="public-copy">{{ paragraph }}</p>
@@ -19,7 +19,7 @@
       />
     </section>
 
-    <section v-if="video.src">
+    <section v-if="video.src" data-reveal>
       <video
         :src="video.src"
         :poster="video.poster"
@@ -33,10 +33,10 @@
       ></video>
     </section>
 
-    <section v-if="loadingCerts || certificates.length">
+    <section v-if="loadingCerts || certificates.length" data-reveal>
       <SectionHeader :eyebrow="t('about.parcoursEyebrow')" :title="t('about.parcoursTitle')" />
       <p class="public-copy">{{ t("about.parcoursDesc") }}</p>
-      <ol v-if="certificates.length" class="certs">
+      <ol v-if="certificates.length" class="certs" data-reveal-stagger>
         <li v-for="item in certificates" :key="item.slug || item.title">
           <Eyebrow>{{ item.date }}</Eyebrow>
           <h3>{{ item.title }}</h3>
@@ -47,7 +47,7 @@
       </ol>
     </section>
 
-    <section v-if="quotes.length">
+    <section v-if="quotes.length" data-reveal>
       <SectionHeader :eyebrow="t('about.testimonialsEyebrow')" :title="t('about.testimonialsTitle')" />
       <blockquote v-for="quote in quotes" :key="quote.slug || quote.id">
         <p>{{ localized(quote, "quote", locale) }}</p>
@@ -59,6 +59,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { useReveal } from "../composables/useReveal";
 import { useI18n } from "vue-i18n";
 import Button from "../components/ui/Button.vue";
 import Eyebrow from "../components/ui/Eyebrow.vue";
@@ -67,6 +68,8 @@ import { assetUrl, localized } from "../lib/content";
 import { useCertificatesStore, useProfileStore, useTestimonialsStore, useVideosStore } from "../stores";
 
 const { t, locale } = useI18n();
+const pageRef = ref(null);
+useReveal(pageRef);
 const profile = useProfileStore();
 const certificatesStore = useCertificatesStore();
 const testimonials = useTestimonialsStore();

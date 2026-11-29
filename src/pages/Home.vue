@@ -1,5 +1,5 @@
 <template>
-  <div class="public-page home">
+  <div ref="pageRef" class="public-page home">
     <section ref="heroRef" class="hero">
       <div>
         <SectionHeader as="h1" motion="hero" :eyebrow="t('home.heroEyebrow')" :title="t('home.heroTitle')" />
@@ -24,14 +24,14 @@
       <div v-else-if="loading" class="hero-skeleton" role="status"></div>
     </section>
 
-    <Marquee v-if="skillNames.length" :items="skillNames" />
+    <Marquee v-if="skillNames.length" data-reveal :items="skillNames" />
 
-    <section>
+    <section data-reveal>
       <SectionHeader :eyebrow="t('home.casesEyebrow')" :title="t('home.casesTitle')" />
       <div v-if="loading" class="case-grid">
         <article v-for="index in 3" :key="index" class="case-skeleton" role="status"></article>
       </div>
-      <div v-else-if="cases.length" class="case-grid">
+      <div v-else-if="cases.length" class="case-grid" data-reveal-stagger>
         <CaseCard
           v-for="item in cases"
           :key="item.slug"
@@ -51,12 +51,12 @@
       <p v-else class="public-copy">{{ t("projectsPage.empty") }}</p>
     </section>
 
-    <section v-if="loadingOffers || offers.length" id="offres">
+    <section v-if="loadingOffers || offers.length" id="offres" data-reveal>
       <SectionHeader :eyebrow="t('home.offersEyebrow')" :title="t('home.offersTitle')" />
       <div v-if="loadingOffers" class="offer-grid">
         <article v-for="index in 3" :key="index" class="case-skeleton" role="status"></article>
       </div>
-      <div v-else class="offer-grid">
+      <div v-else class="offer-grid" data-reveal-stagger>
         <article v-for="offer in offers" :key="offer.slug" class="offer">
           <h3>{{ localized(offer, "title", locale) }}</h3>
           <p>{{ localized(offer, "description", locale) }}</p>
@@ -64,9 +64,9 @@
       </div>
     </section>
 
-    <section id="processus">
+    <section id="processus" data-reveal>
       <SectionHeader :eyebrow="t('home.processEyebrow')" :title="t('home.processTitle')" />
-      <ol class="steps">
+      <ol class="steps" data-reveal-stagger>
         <li v-for="step in steps" :key="step.title">
           <strong>{{ step.title }}</strong>
           <span>{{ step.text }}</span>
@@ -74,18 +74,18 @@
       </ol>
     </section>
 
-    <section class="ask">
+    <section class="ask" data-reveal>
       <h2>{{ t("site.projectAsk") }}</h2>
-      <div class="choices">
+      <div class="choices" data-reveal-stagger>
         <RouterLink v-for="choice in choices" :key="choice.type" :to="{ path: '/contact', query: { type: choice.type } }">
           {{ choice.label }}
         </RouterLink>
       </div>
     </section>
 
-    <section v-if="quotes.length">
+    <section v-if="quotes.length" data-reveal>
       <SectionHeader :eyebrow="t('home.quotesEyebrow')" :title="t('home.quotesTitle')" />
-      <div class="quote-grid">
+      <div class="quote-grid" data-reveal-stagger>
         <blockquote v-for="quote in quotes" :key="quote.slug || quote.id">
           <p>{{ localized(quote, "quote", locale) }}</p>
           <footer>{{ quote.author_name }}<span v-if="quote.author_role"> — {{ quote.author_role }}</span></footer>
@@ -99,6 +99,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { useReveal } from "../composables/useReveal";
 import { getMotion, onMotionReady } from "../composables/useSmoothScroll";
 import Button from "../components/ui/Button.vue";
 import CaseCard from "../components/ui/CaseCard.vue";
@@ -109,7 +110,9 @@ import { localized, presentProject } from "../lib/content";
 import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
 
 const { t, locale } = useI18n();
+const pageRef = ref(null);
 const heroRef = ref(null);
+useReveal(pageRef);
 let stopHero = () => {};
 let heroTween;
 let heroPlayed = false;

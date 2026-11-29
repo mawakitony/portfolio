@@ -1,6 +1,6 @@
 <template>
-  <div class="public-page">
-    <section class="contact-grid">
+  <div ref="pageRef" class="public-page">
+    <section class="contact-grid" data-reveal>
       <div>
         <SectionHeader as="h1" :eyebrow="t('contact.eyebrow')" :title="t('contact.pageTitle')" />
         <p class="public-lead">{{ t("contact.intro") }}</p>
@@ -65,6 +65,7 @@
 
 <script setup>
 import { computed, reactive, ref, watch } from "vue";
+import { useReveal } from "../composables/useReveal";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import SocialLinks from "../components/SocialLinks.vue";
@@ -74,6 +75,8 @@ import { localized } from "../lib/content";
 import { useProfileStore, useSettingsStore, useSocialLinksStore } from "../stores";
 
 const route = useRoute();
+const pageRef = ref(null);
+useReveal(pageRef);
 const { t, locale } = useI18n();
 const profile = useProfileStore();
 const settings = useSettingsStore();
