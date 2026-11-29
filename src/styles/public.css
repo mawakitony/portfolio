@@ -77,6 +77,43 @@
   color: #8a2e24;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .page-fade-enter-active,
+  .page-fade-leave-active,
+  .site-menu-enter-active,
+  .site-menu-leave-active,
+  .ui-btn,
+  .ui-btn-fill,
+  .ui-btn-roll-inner,
+  .ui-btn-arrow,
+  .nav-roll-inner,
+  .case-card,
+  .case-media img,
+  .case-arrow,
+  .offer,
+  .choices a,
+  .choices a::after,
+  .site-footer-cta,
+  .site-footer nav a::after,
+  .site-footer-bar a::after,
+  .site-pill,
+  .site-header {
+    transition-duration: 0.01ms !important;
+  }
+
+  .ui-btn-roll-inner,
+  .ui-btn-arrow,
+  .nav-roll-inner,
+  .case-card,
+  .case-media img,
+  .case-arrow,
+  .choices a::after,
+  .site-footer-cta,
+  .site-social {
+    transform: none !important;
+  }
+}
+
 .public-note.success {
   color: var(--accent);
 }
