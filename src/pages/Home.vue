@@ -198,7 +198,7 @@ function frameUrl(project) {
 
 .hero :deep(.ui-section-title) {
   max-width: 100%;
-  font-size: clamp(2.75rem, 6vw, 3.75rem);
+  font-size: clamp(2.75rem, 2.2rem + 2.4vw, 3.75rem);
 }
 
 .hero .public-lead {

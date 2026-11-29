@@ -125,7 +125,7 @@ const year = new Date().getFullYear();
   transition: transform 0.4s var(--ease);
 }
 
-.site-footer p {
+.site-footer p:not(.site-wordmark) {
   margin: 0 0 8px;
   color: color-mix(in srgb, var(--paper) 72%, transparent);
   font-family: var(--font-mono);
@@ -169,6 +169,14 @@ const year = new Date().getFullYear();
 :deep(.site-social svg) {
   width: 18px;
   height: 18px;
+}
+
+@media (max-width: 767px) {
+  .site-footer-top,
+  .site-wordmark,
+  .site-footer-bar {
+    width: min(1180px, calc(100% - 40px));
+  }
 }
 
 @media (max-width: 800px) {

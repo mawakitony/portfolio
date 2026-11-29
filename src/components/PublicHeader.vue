@@ -252,6 +252,17 @@ onUnmounted(() => {
   transform: translateY(-8px);
 }
 
+@media (max-width: 767px) {
+  .site-header-bar {
+    width: min(1180px, calc(100% - 40px));
+  }
+
+  .site-mobile {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
 @media (max-width: 900px) {
   .site-header-bar {
     grid-template-columns: 1fr auto;

@@ -159,7 +159,7 @@ const submitForm = async () => {
 }
 
 .details span,
-.contact-grid > div > p {
+.contact-grid > div > p:not(.public-lead) {
   display: block;
   color: var(--ink-soft);
   font-family: var(--font-mono);
