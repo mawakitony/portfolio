@@ -1,7 +1,9 @@
 <template>
   <header class="site-header" :class="{ 'is-scrolled': scrolled }">
     <div class="site-header-bar">
-      <RouterLink to="/" class="site-logo" @click="closeMenu">{{ t("site.logo") }}</RouterLink>
+      <RouterLink to="/" custom v-slot="{ href, navigate }">
+        <a :href="href" class="site-logo" @click="(event) => { navigate(event); closeMenu(); }">{{ t("site.logo") }}</a>
+      </RouterLink>
       <nav class="site-nav" :aria-label="t('site.navLabel')" @mouseleave="clearPill" @focusout="onNavFocusOut">
         <span class="site-pill" :style="pillStyle"></span>
         <NavAnchor

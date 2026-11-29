@@ -3,26 +3,51 @@ import { getLenis } from "../composables/useSmoothScroll";
 
 const LegalPage = () => import("../pages/LegalPage.vue");
 
+function scrollToHash(hash) {
+  const target = document.querySelector(hash);
+  if (!target) return false;
+  const lenis = getLenis();
+  if (lenis) {
+    lenis.scrollTo(target, { offset: -96, duration: 1.1 });
+    return true;
+  }
+  const top = target.getBoundingClientRect().top + window.scrollY - 96;
+  window.scrollTo({ top, behavior: "smooth" });
+  return true;
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition;
     if (to.hash) {
       return new Promise((resolve) => {
-        window.setTimeout(() => {
+        const started = performance.now();
+        let last = null;
+        let stable = 0;
+        const tick = () => {
           const target = document.querySelector(to.hash);
-          const lenis = getLenis();
-          if (target && lenis) {
-            lenis.scrollTo(target, { offset: -96, duration: 1.1 });
+          const marker = target ? Math.round(target.getBoundingClientRect().top + window.scrollY) : null;
+          if (target && marker === last) stable += 1;
+          else stable = 0;
+          last = marker;
+          const elapsed = performance.now() - started;
+          if ((target && stable >= 2 && elapsed >= 260) || elapsed > 1200) {
+            scrollToHash(to.hash);
+            const watchUntil = performance.now() + 1500;
+            const follow = () => {
+              const current = document.querySelector(to.hash);
+              if (!current || performance.now() > watchUntil) return;
+              if (Math.abs(current.getBoundingClientRect().top - 96) > 48) scrollToHash(to.hash);
+              window.setTimeout(follow, 200);
+            };
+            window.setTimeout(follow, 200);
             resolve(false);
             return;
           }
-          if (target) {
-            resolve({ el: target, top: 96, behavior: "smooth" });
-            return;
-          }
-          resolve({ top: 0, left: 0 });
-        }, 260);
+          window.setTimeout(tick, 80);
+        };
+        window.setTimeout(tick, 260);
       });
     }
     return { top: 0, left: 0 };
