@@ -18,13 +18,14 @@ export function fontPreloadPlugin() {
         ].filter(Boolean);
         return wanted.map((fileName) => ({
           tag: "link",
-          injectTo: "head-prepend",
+          injectTo: "head",
           attrs: {
             rel: "preload",
             as: "font",
             type: "font/woff2",
             href: `./${fileName}`,
             crossorigin: "anonymous",
+            fetchpriority: "low",
           },
         }));
       },
