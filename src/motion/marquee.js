@@ -14,9 +14,14 @@ export function attachMarquee(root) {
     let dir = -1;
     let x = 0;
     let hovering = false;
-    let visible = true;
+    let visible = false;
+    let width = track.scrollWidth / 2;
     let lastY = window.scrollY;
     let lastTime = performance.now();
+
+    const measure = () => {
+      width = track.scrollWidth / 2;
+    };
 
     const tick = () => {
       const now = performance.now();
@@ -32,13 +37,11 @@ export function attachMarquee(root) {
       lastTime = now;
       const target = !visible || hovering ? 0 : 38;
       current += (target - current) * 0.08;
-      if (!visible) return;
-      const width = track.scrollWidth / 2;
-      if (!width) return;
+      if (!visible || !width) return;
       x += dir * current * (1 + boost) * dt;
       if (x <= -width) x += width;
       if (x > 0) x -= width;
-      gsap.set(track, { x });
+      track.style.transform = `translate3d(${x}px,0,0)`;
     };
 
     const pause = () => {
@@ -53,8 +56,10 @@ export function attachMarquee(root) {
     root.addEventListener("focusout", resume);
     const observer = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
+      if (visible) measure();
     });
     observer.observe(root);
+    window.addEventListener("resize", measure);
     gsap.ticker.add(tick);
 
     stop = () => {
@@ -64,6 +69,7 @@ export function attachMarquee(root) {
       root.removeEventListener("focusin", pause);
       root.removeEventListener("focusout", resume);
       observer.disconnect();
+      window.removeEventListener("resize", measure);
     };
   });
 
