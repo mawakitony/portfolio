@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /connexion
+Disallow: /reinitialiser-mot-de-passe
 Disallow: /admin
 
 Sitemap: https://portfolio-statique.vercel.app/sitemap.xml

@@ -253,6 +253,10 @@ export default {
       title: "Connexion — Mawaki Assiki – Designer UI/UX",
       description: "Accès réservé. Cette page n'est pas destinée à l'indexation.",
     },
+    reset: {
+      title: "Nouveau mot de passe — Mawaki Assiki",
+      description: "Réinitialisation réservée. Cette page n'est pas destinée à l'indexation.",
+    },
     admin: {
       title: "Administration — Mawaki Assiki – Designer UI/UX",
       description: "Espace d'administration réservé. Cette page n'est pas destinée à l'indexation.",

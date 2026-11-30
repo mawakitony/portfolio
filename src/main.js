@@ -33,7 +33,7 @@ document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((el) => {
 function isPrivatePath(url) {
   try {
     const path = new URL(url, window.location.origin).pathname;
-    return path === "/connexion" || path.startsWith("/connexion/") || path === "/admin" || path.startsWith("/admin/");
+    return path === "/connexion" || path.startsWith("/connexion/") || path === "/reinitialiser-mot-de-passe" || path.startsWith("/reinitialiser-mot-de-passe/") || path === "/admin" || path.startsWith("/admin/");
   } catch {
     return false;
   }

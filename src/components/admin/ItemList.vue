@@ -16,7 +16,7 @@
     </div>
     <p v-if="!items.length">Aucun élément ne correspond.</p>
     <div v-else class="item-list">
-      <article v-for="item in items" :key="item.id" class="item-row">
+      <article v-for="item in items" :key="item.id" class="item-row" :data-item="item.id">
         <img v-if="item.thumb" :src="item.thumb" alt="" />
         <span v-else class="item-fallback"></span>
         <div class="item-copy">

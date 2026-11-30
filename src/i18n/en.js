@@ -278,6 +278,10 @@ export default {
       title: "Sign in — Mawaki Assiki – Designer UI/UX",
       description: "Restricted access. This page is not meant to be indexed.",
     },
+    reset: {
+      title: "New password — Mawaki Assiki",
+      description: "Restricted reset page. This page is not meant to be indexed.",
+    },
     admin: {
       title: "Admin — Mawaki Assiki – Designer UI/UX",
       description: "Restricted admin area. This page is not meant to be indexed.",

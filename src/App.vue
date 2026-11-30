@@ -1,189 +1,24 @@
 <template>
-  <div class="page" :class="isPublic ? 'is-public' : 'is-legacy'">
+  <div class="page" :class="isPublic ? 'is-public' : 'is-admin'">
     <a class="skip-link" href="#contenu">{{ t("a11y.skip") }}</a>
     <PublicHeader v-if="isPublic" />
-    <header v-if="!isPublic" class="header">
-      <div class="container header-content">
-        <RouterLink to="/" class="logo" @click="closeMobileMenu">
-          <img
-            class="logo-avatar"
-            :src="logoAvatar"
-            :alt="t('nav.logoAlt')"
-            width="96"
-            height="96"
-            decoding="async"
-          />
-          {{ t("nav.portfolio") }}
-        </RouterLink>
-        <nav class="nav">
-          <RouterLink to="/" @click="closeMobileMenu">{{ t("nav.home") }}</RouterLink>
-          <RouterLink to="/a-propos" @click="closeMobileMenu">{{ t("nav.about") }}</RouterLink>
-          <RouterLink to="/competences" @click="closeMobileMenu">{{ t("nav.skills") }}</RouterLink>
-          <RouterLink to="/mes-projets" @click="closeMobileMenu">{{ t("nav.projects") }}</RouterLink>
-          <RouterLink to="/contact" @click="closeMobileMenu">{{ t("nav.contact") }}</RouterLink>
-        </nav>
-        <div class="lang-switch" role="group" :aria-label="t('lang.label')">
-          <button
-            type="button"
-            class="lang-btn"
-            :class="{ active: locale === 'fr' }"
-            @click="setLocale('fr')"
-          >
-            {{ t("lang.fr") }}
-          </button>
-          <button
-            type="button"
-            class="lang-btn"
-            :class="{ active: locale === 'en' }"
-            @click="setLocale('en')"
-          >
-            {{ t("lang.en") }}
-          </button>
-        </div>
-        <form class="header-actions" @submit.prevent="onSearch">
-          <input
-            v-model="searchQuery"
-            class="search"
-            type="search"
-            :placeholder="t('nav.searchPlaceholder')"
-            :aria-label="t('nav.search')"
-          />
-          <button type="submit" class="button">{{ t("nav.search") }}</button>
-        </form>
-        <button
-          class="hamburger"
-          :class="{ open: mobileMenuOpen }"
-          type="button"
-          :aria-label="t('nav.menu')"
-          :aria-expanded="mobileMenuOpen"
-          @click="toggleMobileMenu"
-        >
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-        </button>
-      </div>
-      <div class="mobile-menu" :class="{ open: mobileMenuOpen }">
-        <div class="container mobile-menu-inner">
-        <nav class="mobile-nav">
-          <RouterLink to="/" @click="closeMobileMenu">{{ t("nav.home") }}</RouterLink>
-          <RouterLink to="/a-propos" @click="closeMobileMenu">{{ t("nav.about") }}</RouterLink>
-          <RouterLink to="/competences" @click="closeMobileMenu">{{ t("nav.skills") }}</RouterLink>
-          <RouterLink to="/mes-projets" @click="closeMobileMenu">{{ t("nav.projects") }}</RouterLink>
-          <RouterLink to="/contact" @click="closeMobileMenu">{{ t("nav.contact") }}</RouterLink>
-        </nav>
-        <div class="mobile-lang-wrap">
-          <div class="lang-switch" role="group" :aria-label="t('lang.label')">
-            <button
-              type="button"
-              class="lang-btn"
-              :class="{ active: locale === 'fr' }"
-              @click="setLocale('fr')"
-            >
-              {{ t("lang.fr") }}
-            </button>
-            <button
-              type="button"
-              class="lang-btn"
-              :class="{ active: locale === 'en' }"
-              @click="setLocale('en')"
-            >
-              {{ t("lang.en") }}
-            </button>
-          </div>
-        </div>
-        <form class="mobile-actions" @submit.prevent="onSearch">
-          <input
-            v-model="searchQuery"
-            class="search"
-            type="search"
-            :placeholder="t('nav.searchPlaceholder')"
-            :aria-label="t('nav.search')"
-          />
-          <button type="submit" class="button">{{ t("nav.search") }}</button>
-        </form>
-        </div>
-      </div>
-    </header>
-    <main id="contenu" :class="[isPublic ? 'public-main' : 'container main-content', { 'is-reserve': isPublic && route.name === 'home' }]">
+    <main id="contenu" :class="isPublic ? ['public-main', { 'is-reserve': route.name === 'home' }] : 'admin-root'">
       <RouterView v-slot="{ Component, route }">
         <Transition name="page-fade" mode="out-in">
           <component :is="Component" :key="route.path" />
         </Transition>
       </RouterView>
     </main>
-    <button
-      v-show="showScrollBtn && !isPublic"
-      class="scroll-top-btn"
-      :aria-label="t('app.scrollTop')"
-      @click="scrollToTop"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 4l-8 8h5v8h6v-8h5L12 4z" fill="currentColor" />
-      </svg>
-    </button>
     <PublicFooter v-if="isPublic" :links="socials" />
     <MobileTabBar v-if="isPublic" />
-    <footer v-else class="footer">
-      <div class="container footer-content">
-        <div class="footer-brand">
-          <h3 class="footer-logo footer-brand-animate">
-            <span class="footer-logo-accent">Assiki</span><span class="footer-logo-name">Mawaki</span>
-          </h3>
-          <p class="footer-slogan">
-            {{ t("footer.slogan") }}
-          </p>
-        </div>
-        <div class="footer-links">
-          <p class="footer-title">{{ t("footer.quickLinks") }}</p>
-          <RouterLink to="/" @click="closeMobileMenu">{{ t("nav.home") }}</RouterLink>
-          <RouterLink to="/a-propos" @click="closeMobileMenu">{{ t("nav.about") }}</RouterLink>
-          <RouterLink to="/competences" @click="closeMobileMenu">{{ t("nav.skills") }}</RouterLink>
-          <RouterLink to="/mes-projets" @click="closeMobileMenu">{{ t("nav.projects") }}</RouterLink>
-          <RouterLink to="/contact" @click="closeMobileMenu">{{ t("nav.contact") }}</RouterLink>
-        </div>
-        <div class="footer-socials">
-          <p class="footer-title">{{ t("footer.social") }}</p>
-          <div class="footer-socials-row">
-            <SocialLinks :links="socials" pill-class="footer-social-pill" />
-          </div>
-        </div>
-        <div class="footer-newsletter">
-          <p class="footer-title">{{ t("footer.newsletter") }}</p>
-          <p class="footer-newsletter-desc">
-            {{ t("footer.newsletterDesc") }}
-          </p>
-          <form class="newsletter-form" @submit.prevent="onNewsletterSubmit">
-            <label class="visually-hidden" for="newsletter-email">{{ t("footer.emailPlaceholder") }}</label>
-            <input
-              id="newsletter-email"
-              v-model="newsletterEmail"
-              type="email"
-              :placeholder="t('footer.emailPlaceholder')"
-              class="newsletter-input"
-              required
-            />
-            <button type="submit" class="newsletter-btn">{{ t("footer.newsletterOk") }}</button>
-          </form>
-        </div>
-      </div>
-      <div class="footer-bar">
-        <span class="footer-copyright">{{ t("footer.copyright", { year: currentYear }) }}</span>
-        <div class="footer-legal">
-          <RouterLink to="/mentions-legales" class="footer-legal-link">{{ t("footer.legal") }}</RouterLink>
-          <RouterLink to="/politique-de-confidentialite" class="footer-legal-link">{{ t("footer.privacy") }}</RouterLink>
-        </div>
-      </div>
-    </footer>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onUnmounted, watch } from "vue";
-import { RouterLink, RouterView, useRouter, useRoute } from "vue-router";
+import { computed, onMounted } from "vue";
+import { RouterView, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { usePageMeta } from "./composables/usePageMeta";
-import SocialLinks from "./components/SocialLinks.vue";
 import PublicHeader from "./components/PublicHeader.vue";
 import PublicFooter from "./components/PublicFooter.vue";
 import MobileTabBar from "./components/MobileTabBar.vue";
@@ -191,9 +26,6 @@ import { useSmoothScroll } from "./composables/useSmoothScroll";
 import { fallbackBundle } from "./data/fallback";
 import { localized } from "./lib/content";
 import { loadPublicContent, useSocialLinksStore } from "./stores";
-const assetBase = import.meta.env.BASE_URL || "/";
-const assetBaseNorm = assetBase.endsWith("/") ? assetBase : `${assetBase}/`;
-const logoAvatar = `${assetBaseNorm}avatar-96.webp`;
 
 const { locale, t } = useI18n();
 usePageMeta();
@@ -207,73 +39,15 @@ const socials = computed(() => {
 });
 loadPublicContent();
 
-function setLocale(lang) {
-  locale.value = lang;
-  if (typeof localStorage !== "undefined") {
-    localStorage.setItem("portfolio-locale", lang);
-  }
-  if (typeof document !== "undefined") {
-    document.documentElement.lang = lang;
-  }
-}
-
-const router = useRouter();
 const route = useRoute();
-const isPublic = computed(() => route.name !== "admin" && route.name !== "login");
+const isPublic = computed(() => !["admin", "login", "reset"].includes(route.name));
 useSmoothScroll(isPublic);
-const currentYear = new Date().getFullYear();
-const newsletterEmail = ref("");
-const searchQuery = ref("");
-const showScrollBtn = ref(false);
-const mobileMenuOpen = ref(false);
-
-const toggleMobileMenu = () => {
-  mobileMenuOpen.value = !mobileMenuOpen.value;
-};
-
-const closeMobileMenu = () => {
-  mobileMenuOpen.value = false;
-};
-
-watch(
-  () => route.fullPath,
-  () => {
-    closeMobileMenu();
-  }
-);
-
-const onSearch = () => {
-  const q = searchQuery.value?.trim();
-  if (!q) return;
-  closeMobileMenu();
-  router.push({ path: "/competences", query: { q } });
-};
-
-const scrollToTop = () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-};
-
-const onScroll = () => {
-  showScrollBtn.value = window.scrollY > 300;
-};
 
 onMounted(() => {
   if (typeof document !== "undefined") {
     document.documentElement.lang = locale.value;
   }
-  window.addEventListener("scroll", onScroll);
 });
-
-onUnmounted(() => {
-  window.removeEventListener("scroll", onScroll);
-});
-
-const onNewsletterSubmit = () => {
-  if (newsletterEmail.value) {
-    console.log("Newsletter:", newsletterEmail.value);
-    newsletterEmail.value = "";
-  }
-};
 </script>
 
 <style scoped>
@@ -425,8 +199,9 @@ const onNewsletterSubmit = () => {
   animation: pulse-glow 6s ease-in-out infinite;
 }
 
-.main-content {
-  padding: 32px 0 60px;
+.main-content,
+.admin-root {
+  padding: 0;
   position: relative;
 }
 

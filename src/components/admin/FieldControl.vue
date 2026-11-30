@@ -1,6 +1,6 @@
 <template>
   <FormField v-if="field.type === 'textarea'" :label="field.label">
-    <textarea :value="draft[field.key]" rows="2" :required="field.required" @input="onText"></textarea>
+    <textarea ref="area" :value="draft[field.key]" rows="2" :required="field.required" @input="onText"></textarea>
   </FormField>
   <FormField v-else-if="field.type === 'number'" :label="field.label">
     <input
@@ -32,6 +32,7 @@
 </template>
 
 <script setup>
+import { onMounted, ref, watch } from "vue";
 import FormField from "./FormField.vue";
 
 const props = defineProps({
@@ -42,6 +43,18 @@ const props = defineProps({
 });
 
 defineEmits(["update:tagsText"]);
+
+const area = ref(null);
+
+function fit() {
+  const el = area.value;
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = `${el.scrollHeight}px`;
+}
+
+onMounted(fit);
+watch(() => props.draft[props.field.key], fit);
 
 function onText(event) {
   props.draft[props.field.key] = event.target.value;
