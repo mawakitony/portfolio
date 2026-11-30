@@ -30,6 +30,7 @@ const props = defineProps({
 const root = ref(null);
 let stopReady = () => {};
 let context;
+let revealTimer = 0;
 
 const plain = computed(() => props.title.replaceAll("*", ""));
 
@@ -100,6 +101,15 @@ function onScreen(el) {
 
 onMounted(() => {
   if (props.motion === "hero") return;
+  revealTimer = window.setTimeout(() => {
+    if (!root.value || !onScreen(root.value)) return;
+    const hidden = [...root.value.querySelectorAll(".w-i")].filter((word) => getComputedStyle(word).transform !== "none");
+    if (!hidden.length) return;
+    context?.revert();
+    hidden.forEach((word) => {
+      word.style.transform = "none";
+    });
+  }, 1500);
   stopReady = onMotionReady(({ gsap }) => {
     if (!root.value || reducedMotion()) return;
     const words = root.value.querySelectorAll(".w-i");
@@ -132,6 +142,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  window.clearTimeout(revealTimer);
   stopReady();
   context?.revert();
 });

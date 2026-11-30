@@ -77,6 +77,51 @@ const router = createRouter({
   ],
 });
 
+const CHUNK_RELOAD = "chunk-reload";
+let pendingUrl = typeof window === "undefined" ? "/" : window.location.href;
+
+function isChunkLoadError(error) {
+  const text = `${error?.message || ""} ${error?.name || ""}`;
+  return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|dynamically imported module/i.test(text);
+}
+
+function reloadOnce(url) {
+  if (typeof window === "undefined") return;
+  const target = url || pendingUrl || window.location.href;
+  try {
+    if (sessionStorage.getItem(CHUNK_RELOAD) === target) return;
+    sessionStorage.setItem(CHUNK_RELOAD, target);
+  } catch {
+    return;
+  }
+  window.location.replace(target);
+}
+
+router.beforeEach((to) => {
+  pendingUrl = new URL(to.fullPath, window.location.origin).href;
+});
+
+router.afterEach(() => {
+  try {
+    sessionStorage.removeItem(CHUNK_RELOAD);
+  } catch {
+    /* sessionStorage indisponible */
+  }
+});
+
+router.onError((error, to) => {
+  if (!isChunkLoadError(error)) return;
+  const target = to?.fullPath ? new URL(to.fullPath, window.location.origin).href : pendingUrl;
+  reloadOnce(target);
+});
+
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    event.preventDefault();
+    reloadOnce(pendingUrl);
+  });
+}
+
 router.beforeEach(async (to) => {
   if (!to.path.startsWith("/admin")) return true;
   const { useAuthStore } = await import("../stores/auth");
