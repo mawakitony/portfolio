@@ -43,12 +43,9 @@ export function ensureCursorBadge() {
   badge.setAttribute("aria-hidden", "true");
   document.body.appendChild(badge);
 
-  let x = -200;
-  let y = -200;
-  let tx = -200;
-  let ty = -200;
   let shown = false;
-  let frame = 0;
+  let moveX = () => {};
+  let moveY = () => {};
 
   function labelFor(kind) {
     const lang = document.documentElement.lang === "en" ? "en" : "fr";
@@ -61,25 +58,18 @@ export function ensureCursorBadge() {
     badge.textContent = "";
   }
 
-  function loop() {
-    x += (tx - x) * 0.18;
-    y += (ty - y) * 0.18;
-    badge.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-    if (shown || Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5) frame = requestAnimationFrame(loop);
-    else frame = 0;
-  }
-
-  function wake() {
-    if (!frame) frame = requestAnimationFrame(loop);
-  }
+  import("gsap").then(({ default: gsap }) => {
+    gsap.set(badge, { xPercent: -50, yPercent: -50, x: -200, y: -200 });
+    moveX = gsap.quickTo(badge, "x", { duration: 0.5, ease: "power3.out" });
+    moveY = gsap.quickTo(badge, "y", { duration: 0.5, ease: "power3.out" });
+  });
 
   function onMove(event) {
-    tx = event.clientX;
-    ty = event.clientY;
+    moveX(event.clientX);
+    moveY(event.clientY);
     const zone = event.target instanceof Element ? event.target.closest("[data-cursor]") : null;
     if (!zone) {
       hide();
-      wake();
       return;
     }
     const next = labelFor(zone.getAttribute("data-cursor"));
@@ -90,7 +80,6 @@ export function ensureCursorBadge() {
     badge.textContent = next;
     badge.classList.add("is-on");
     shown = true;
-    wake();
   }
 
   function onScroll() {
