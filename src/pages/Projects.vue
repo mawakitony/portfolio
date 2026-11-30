@@ -57,6 +57,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { useCursorBadge } from "../composables/useCursorBadge";
 import { useReveal } from "../composables/useReveal";
 import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -68,6 +69,7 @@ import { usePostersStore, useProjectsStore, useVideosStore } from "../stores";
 const route = useRoute();
 const pageRef = ref(null);
 useReveal(pageRef);
+useCursorBadge();
 const { t, locale } = useI18n();
 const projectsStore = useProjectsStore();
 const postersStore = usePostersStore();

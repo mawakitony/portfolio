@@ -102,6 +102,7 @@
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { useCursorBadge } from "../composables/useCursorBadge";
 import { useReveal } from "../composables/useReveal";
 import Button from "../components/ui/Button.vue";
 import CaseCard from "../components/ui/CaseCard.vue";
@@ -115,6 +116,7 @@ import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStor
 const { t, locale } = useI18n();
 const pageRef = ref(null);
 useReveal(pageRef);
+useCursorBadge();
 const projectsStore = useProjectsStore();
 const servicesStore = useServicesStore();
 const skillsStore = useSkillsStore();
