@@ -125,7 +125,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef } from "vue";
+import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useCursorBadge } from "../composables/useCursorBadge";
@@ -142,6 +142,7 @@ import { useProjectImagesStore, useProjectsStore, useServicesStore, useSkillsSto
 const { t, locale } = useI18n();
 const pageRef = ref(null);
 const figuresView = shallowRef(null);
+let stopMagnet = () => {};
 const waving = ref(false);
 const waveOnce = ref(false);
 useReveal(pageRef);
@@ -167,7 +168,17 @@ onMounted(() => {
   };
   if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1600 });
   else window.setTimeout(start, 500);
+  const armMagnet = () => {
+    import("../motion/magnet.js").then((mod) => {
+      const nodes = pageRef.value?.querySelectorAll(".hero-cta .ui-btn, .hero-cta .wa-btn");
+      if (nodes?.length) stopMagnet = mod.attachMagnet(nodes);
+    });
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(armMagnet, { timeout: 1200 });
+  else window.setTimeout(armMagnet, 1200);
 });
+
+onUnmounted(() => stopMagnet());
 const projectsStore = useProjectsStore();
 const imagesStore = useProjectImagesStore();
 const servicesStore = useServicesStore();

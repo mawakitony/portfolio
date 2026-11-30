@@ -1,5 +1,5 @@
 <template>
-  <div class="ui-marquee" tabindex="0">
+  <div ref="root" class="ui-marquee" tabindex="0">
     <div class="ui-marquee-track">
       <span v-for="(item, index) in items" :key="`a-${item.name}-${index}`" class="tile" :title="item.name">
         <img :src="item.icon" width="32" height="32" alt="" loading="lazy" decoding="async" />
@@ -13,9 +13,27 @@
 </template>
 
 <script setup>
+import { onMounted, onUnmounted, ref } from "vue";
+
 defineProps({
   items: { type: Array, required: true },
 });
+
+const root = ref(null);
+let stop = () => {};
+
+onMounted(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const start = () => {
+    import("../../motion/marquee.js").then((mod) => {
+      if (root.value) stop = mod.attachMarquee(root.value);
+    });
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1200 });
+  else window.setTimeout(start, 1200);
+});
+
+onUnmounted(() => stop());
 </script>
 
 <style scoped>
@@ -27,6 +45,12 @@ defineProps({
   border-block: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.ui-marquee.is-driven .ui-marquee-track {
+  animation: none;
 }
 
 .ui-marquee:focus-visible {

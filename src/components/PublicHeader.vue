@@ -219,9 +219,9 @@ onUnmounted(() => {
   left: 6px;
   height: calc(100% - 12px);
   border-radius: var(--radius-pill);
-  background: var(--surface);
+  background: #15130f;
   opacity: 0;
-  transition: transform 0.4s var(--ease), width 0.4s var(--ease), opacity 0.4s var(--ease);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), width 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
 }
 
 .nav-roll {
@@ -323,6 +323,13 @@ onUnmounted(() => {
 }
 
 @media (hover: hover) {
+  .site-nav a:hover,
+  .site-nav :deep(a:hover),
+  .site-nav a:focus-visible,
+  .site-nav :deep(a:focus-visible) {
+    color: var(--paper);
+  }
+
   .site-nav a:hover .nav-roll-inner,
   .site-nav a:focus-visible .nav-roll-inner {
     transform: translateY(-50%);

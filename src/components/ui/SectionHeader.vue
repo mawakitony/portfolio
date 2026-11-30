@@ -104,18 +104,26 @@ onMounted(() => {
     if (!root.value || reducedMotion()) return;
     const words = root.value.querySelectorAll(".w-i");
     if (!words.length || onScreen(root.value)) return;
+    const list = [...words];
     context = gsap.context(() => {
-      gsap.fromTo(
-        words,
-        { yPercent: 110 },
-        {
-          yPercent: 0,
-          duration: 0.9,
-          stagger: 0.06,
-          ease: "expo.out",
-          scrollTrigger: { trigger: root.value, start: "top 85%", once: true },
-        }
-      );
+      const timeline = gsap.timeline({
+        scrollTrigger: { trigger: root.value, start: "top 88%", once: true },
+      });
+      const plainCount = list.filter((word) => !word.querySelector("em")).length;
+      let plainIndex = 0;
+      let italicIndex = 0;
+      list.forEach((word) => {
+        const italic = Boolean(word.querySelector("em"));
+        const at = italic
+          ? plainCount * 0.035 + 0.1 + italicIndex++ * 0.035
+          : plainIndex++ * 0.035;
+        timeline.fromTo(
+          word,
+          { yPercent: 115, rotation: 4 },
+          { yPercent: 0, rotation: 0, duration: 1.2, ease: "expo.out" },
+          at
+        );
+      });
     }, root.value);
   });
 });

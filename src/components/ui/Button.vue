@@ -73,7 +73,11 @@ function onClick(event) {
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
-  transition: border-color 0.4s var(--ease), color 0.4s var(--ease);
+  transition: border-color 0.4s var(--ease), color 0.4s var(--ease), scale 0.15s;
+}
+
+.ui-btn:active {
+  scale: 0.97;
 }
 
 .ui-btn-fill {
@@ -82,7 +86,7 @@ function onClick(event) {
   z-index: -1;
   background: var(--accent);
   transform: translateY(101%);
-  transition: transform 0.4s var(--ease), background-color 0.4s var(--ease);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s var(--ease);
 }
 
 .ui-btn.primary {
@@ -124,7 +128,7 @@ function onClick(event) {
 }
 
 .ui-btn-arrow {
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (hover: hover) {
@@ -155,10 +159,15 @@ function onClick(event) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ui-btn,
   .ui-btn-fill,
   .ui-btn-roll-inner,
   .ui-btn-arrow {
     transition: none;
+  }
+
+  .ui-btn:active {
+    scale: 1;
   }
 
   .ui-btn.primary .ui-btn-fill,
