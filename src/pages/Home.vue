@@ -149,6 +149,7 @@ const casesPhoto = `${assetBase.endsWith("/") ? assetBase : `${assetBase}/`}case
 const pageRef = ref(null);
 const figuresView = shallowRef(null);
 let stopMagnet = () => {};
+let figuresObserver;
 const waving = ref(false);
 const waveOnce = ref(false);
 const waInline = ref(null);
@@ -170,13 +171,21 @@ function onWaveEnd(event) {
 
 onMounted(() => {
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !coarsePointer()) waving.value = true;
+  const slot = pageRef.value?.querySelector(".figures-slot");
   const start = () => {
+    if (figuresView.value) return;
     import("../components/Figures.vue").then((mod) => {
       figuresView.value = mod.default;
     });
   };
-  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1600 });
-  else window.setTimeout(start, 500);
+  if (slot && "IntersectionObserver" in window) {
+    figuresObserver = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      figuresObserver.disconnect();
+      start();
+    }, { rootMargin: "300px" });
+    figuresObserver.observe(slot);
+  } else start();
   enqueueMotion(() => import("../motion/magnet.js").then((mod) => {
     const nodes = document.querySelectorAll(".hero-cta .ui-btn, .hero-cta .wa-btn");
     if (nodes?.length) stopMagnet = mod.attachMagnet(nodes);
@@ -192,6 +201,7 @@ onMounted(() => {
 onUnmounted(() => {
   stopMagnet();
   waObserver?.disconnect();
+  figuresObserver?.disconnect();
 });
 const projectsStore = useProjectsStore();
 const servicesStore = useServicesStore();
@@ -469,11 +479,33 @@ function frameUrl(project) {
   }
 }
 
+.public-page.home {
+  grid-template-columns: minmax(16px, 1fr) min(1180px, calc(100% - 32px)) minmax(16px, 1fr);
+  column-gap: 0;
+}
+
+@media (max-width: 767px) {
+  .public-page.home {
+    grid-template-columns: minmax(20px, 1fr) min(1180px, calc(100% - 40px)) minmax(20px, 1fr);
+  }
+}
+
+.public-page.home > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.public-page.home > .figures-slot,
+.public-page.home > .cases-band {
+  grid-column: 1 / -1;
+}
+
 .figures-slot {
-  width: 100vw;
+  width: 100%;
   max-width: none;
   min-height: 640px;
-  margin: 0 0 0 calc(50% - 50vw);
+  margin: 0;
+  overflow-x: clip;
   border-radius: 0;
   background: #15130f;
 }
@@ -586,10 +618,10 @@ function frameUrl(project) {
 
 .cases-band {
   display: grid;
-  width: 100vw;
+  width: 100%;
   max-width: none;
-  margin-left: calc(50% - 50vw);
-  overflow: hidden;
+  margin: 0;
+  overflow-x: clip;
   min-height: 460px;
   border-radius: 0;
   background: #12343f;

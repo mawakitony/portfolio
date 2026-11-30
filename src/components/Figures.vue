@@ -33,14 +33,16 @@
       >
         <div class="track">
           <article v-for="(poster, index) in posters" :key="poster.slug" class="poster" data-cursor="open">
-            <img :src="poster.image" :alt="poster.alt" :width="poster.width" :height="poster.height" loading="lazy" decoding="async" />
+            <img :src="poster.reel" :srcset="poster.reelSrcset || undefined" sizes="268px" :alt="poster.alt" width="268" height="357" loading="lazy" decoding="async" />
             <button type="button" class="open" :aria-label="t('home.openPoster', { title: poster.titre })" @click="openAt(index)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
           </article>
-          <article v-for="poster in posters" :key="`copy-${poster.slug}`" class="poster clone" aria-hidden="true">
-            <img :src="poster.image" alt="" :width="poster.width" :height="poster.height" loading="lazy" decoding="async" />
-          </article>
+          <template v-if="loop">
+            <article v-for="poster in posters" :key="`copy-${poster.slug}`" class="poster clone" aria-hidden="true">
+              <img :src="poster.reel" :srcset="poster.reelSrcset || undefined" sizes="268px" alt="" width="268" height="357" loading="lazy" decoding="async" />
+            </article>
+          </template>
         </div>
       </div>
     </div>
@@ -64,6 +66,7 @@ const hovered = ref(false);
 const userPaused = ref(false);
 const lightOpen = ref(false);
 const lightIndex = ref(0);
+const loop = ref(false);
 const shown = reactive({});
 const statsStore = useStatsStore();
 const postersStore = usePostersStore();
@@ -78,6 +81,8 @@ const posters = computed(() =>
       titre: localized(item, "title", locale.value),
       alt: localized(item, "alt", locale.value) || localized(item, "title", locale.value),
       image: assetUrl(item.image_path, postersStore.origin),
+      reel: assetUrl(item.image_sm_path || item.image_path, postersStore.origin),
+      reelSrcset: item.image_sm_path ? `${assetUrl(item.image_sm_path, postersStore.origin)} ${item.image_sm_width || 400}w` : "",
       width: item.image_width || 900,
       height: item.image_height || 1200,
     }))
@@ -122,6 +127,7 @@ function moveLight(direction) {
 
 let played = false;
 let observer;
+let motionQuery;
 
 function reduceMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -165,7 +171,14 @@ function runCount(stat) {
   requestAnimationFrame(frame);
 }
 
+function syncLoop() {
+  loop.value = Boolean(motionQuery?.matches);
+}
+
 onMounted(() => {
+  motionQuery = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+  syncLoop();
+  motionQuery.addEventListener("change", syncLoop);
   tryPlay();
   const node = root.value;
   if (played || !node) return;
@@ -193,7 +206,10 @@ watch(stats, () => {
   tryPlay();
 });
 
-onUnmounted(() => observer?.disconnect());
+onUnmounted(() => {
+  observer?.disconnect();
+  motionQuery?.removeEventListener("change", syncLoop);
+});
 </script>
 
 <style scoped>
@@ -203,7 +219,7 @@ onUnmounted(() => observer?.disconnect());
   gap: 28px;
   margin: 0;
   padding: 48px 0 48px clamp(20px, 4vw, 72px);
-  overflow: hidden;
+  overflow: clip;
   border-radius: 0;
   background: #15130f;
   color: #f6f3ee;
@@ -217,6 +233,7 @@ onUnmounted(() => observer?.disconnect());
   z-index: 1;
   min-width: 0;
   max-width: 100%;
+  container-type: inline-size;
 }
 
 .copy {
@@ -348,17 +365,20 @@ onUnmounted(() => observer?.disconnect());
 }
 
 .reel {
+  --reel-fade: max(0px, min(14cqi, calc((100cqi - 268px) / 2)));
   width: 100%;
   max-width: 100%;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  scroll-padding-inline: var(--reel-fade);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--reel-fade), #000 calc(100% - var(--reel-fade)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--reel-fade), #000 calc(100% - var(--reel-fade)), transparent 100%);
 }
 
 .track {
   display: flex;
   gap: 18px;
   width: max-content;
+  padding-inline: var(--reel-fade);
   animation: reel 48s linear infinite;
 }
 
@@ -405,7 +425,7 @@ onUnmounted(() => observer?.disconnect());
 }
 
 @keyframes reel {
-  to { transform: translateX(calc(-50% - 9px)); }
+  to { transform: translateX(calc(-50% - var(--reel-fade) + 9px)); }
 }
 
 @media (min-width: 900px) {
@@ -422,7 +442,7 @@ onUnmounted(() => observer?.disconnect());
     overflow-x: auto;
     scroll-snap-type: x mandatory;
   }
-  .track { animation: none; width: auto; }
+  .track { animation: none; }
   .clone { display: none; }
   .poster { scroll-snap-align: start; }
 }
