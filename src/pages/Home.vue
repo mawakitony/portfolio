@@ -38,39 +38,28 @@
 
     <Marquee v-if="skillLogos.length" data-reveal :items="skillLogos" />
 
-    <section data-reveal>
-      <SectionHeader :eyebrow="t('home.casesEyebrow')" :title="t('home.casesTitle')" />
-      <div v-if="loading" class="case-grid">
-        <article v-for="item in placeholderCases" :key="item.slug" class="case-skeleton" role="status">
-          <div class="case-skeleton-media"></div>
-          <div class="case-skeleton-body">
-            <span>{{ item.contexte }}</span>
-            <strong>{{ item.titre }}</strong>
-            <p>{{ item.probleme }} → {{ item.resultat }}</p>
-            <em>{{ t("site.readCase") }} →</em>
-          </div>
-        </article>
-      </div>
-      <div v-else-if="cases.length" class="case-grid" data-reveal-stagger>
-        <CaseCard
-          v-for="item in cases"
-          :key="item.slug"
-          :slug="item.slug"
-          :image="item.image"
-          :srcset="srcset(item)"
-          :width="item.imageWidth"
-          :height="item.imageHeight"
-          :eyebrow="item.contexte"
-          :title="item.titre"
-          :problem="item.probleme"
-          :result="item.resultat"
-          :back="backImage(item)"
-          :pills="casePills(item)"
-          :to="`/mes-projets#${item.slug}`"
-          :link-label="t('site.readCase')"
+    <section class="cases-band">
+      <div class="cases-band-photo">
+        <img
+          v-if="featuredCase?.image"
+          :src="featuredCase.image"
+          :srcset="srcset(featuredCase)"
+          sizes="(max-width: 767px) 100vw, 50vw"
+          :width="featuredCase.imageWidth || 1200"
+          :height="featuredCase.imageHeight || 800"
+          :alt="featuredCase.titre"
+          loading="lazy"
+          decoding="async"
         />
       </div>
-      <p v-else class="public-copy">{{ t("projectsPage.empty") }}</p>
+      <div class="cases-band-copy">
+        <p class="cases-band-kicker">{{ t("home.casesEyebrow") }}</p>
+        <h2>
+          {{ casesLead.before }}<em v-if="casesLead.em">{{ casesLead.em }}</em>{{ casesLead.after }}
+        </h2>
+        <p v-if="featuredCase?.probleme">{{ featuredCase.probleme }}</p>
+        <Button to="/mes-projets" variant="paper" arrow>{{ t("site.cases") }}</Button>
+      </div>
     </section>
 
     <section v-if="loadingOffers || offers.length" id="offres">
@@ -131,13 +120,12 @@ import { useI18n } from "vue-i18n";
 import { useCursorBadge } from "../composables/useCursorBadge";
 import { useReveal } from "../composables/useReveal";
 import Button from "../components/ui/Button.vue";
-import CaseCard from "../components/ui/CaseCard.vue";
 import Marquee from "../components/ui/Marquee.vue";
 import ProjectDeck from "../components/ProjectDeck.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
 import { fallbackBundle } from "../data/fallback";
-import { assetUrl, localized, presentProject } from "../lib/content";
-import { useProjectImagesStore, useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
+import { localized, presentProject } from "../lib/content";
+import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
 
 const { t, locale } = useI18n();
 const pageRef = ref(null);
@@ -180,7 +168,6 @@ onMounted(() => {
 
 onUnmounted(() => stopMagnet());
 const projectsStore = useProjectsStore();
-const imagesStore = useProjectImagesStore();
 const servicesStore = useServicesStore();
 const skillsStore = useSkillsStore();
 const testimonialsStore = useTestimonialsStore();
@@ -193,6 +180,12 @@ const projects = computed(() =>
     .map((item) => presentProject(item, locale.value, projectsStore.origin))
 );
 const cases = computed(() => projects.value.slice(0, 3));
+const featuredCase = computed(() => (loading.value ? placeholderCases.value[0] : cases.value[0]) || null);
+const casesLead = computed(() => {
+  const match = String(t("home.casesTitle")).match(/^(.*?)\*([^*]+)\*(.*)$/);
+  if (!match) return { before: t("home.casesTitle"), em: "", after: "" };
+  return { before: match[1], em: match[2], after: match[3] };
+});
 const placeholderCases = computed(() =>
   fallbackBundle.projects
     .filter((item) => item.is_published !== false && item.image_path)
@@ -264,25 +257,6 @@ const choices = computed(() => [
   { type: "redesign", label: t("site.choiceRedesign") },
   { type: "saas", label: t("site.choiceApp") },
 ]);
-
-function backImage(project) {
-  const extra = imagesStore.items.find((item) => item.project_id === project.id && item.is_published !== false && item.image_path);
-  if (extra) return assetUrl(extra.image_path, imagesStore.origin);
-  if (project.imageSm && project.imageSm !== project.image) return project.imageSm;
-  return "";
-}
-
-function casePills(project) {
-  const pills = [];
-  if (project.contexte) pills.push(project.contexte);
-  for (const tech of project.technologies || []) {
-    if (pills.length >= 3) break;
-    if (tech && !pills.includes(tech)) pills.push(tech);
-  }
-  const result = String(project.resultat || "").trim();
-  if (result && result.length <= 72 && !pills.includes(result)) pills.push(result);
-  return pills;
-}
 
 function srcset(project) {
   if (!project.imageSm || !project.imageWidth) return undefined;
@@ -569,6 +543,74 @@ function frameUrl(project) {
   }
 }
 
+.cases-band {
+  display: grid;
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  min-height: 460px;
+  border-radius: 0;
+  background: #12343f;
+  color: #f6f3ee;
+}
+
+.cases-band-photo {
+  position: relative;
+  min-height: 320px;
+  background: #071018;
+}
+
+.cases-band-photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.cases-band-copy {
+  display: grid;
+  align-content: center;
+  gap: 22px;
+  padding: 40px 28px;
+}
+
+.cases-band-kicker {
+  margin: 0;
+  color: #5dcaa0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cases-band-copy h2 {
+  max-width: 12ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4vw, 3.6rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+.cases-band-copy h2 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.cases-band-copy p {
+  max-width: 42ch;
+  margin: 0;
+  color: color-mix(in srgb, #f6f3ee 82%, transparent);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
 .case-grid,
 .offer-grid,
 .quote-grid {
@@ -684,6 +726,19 @@ function frameUrl(project) {
 }
 
 @media (min-width: 760px) {
+  .cases-band {
+    grid-template-columns: 1.05fr 0.95fr;
+    min-height: 520px;
+  }
+
+  .cases-band-photo {
+    min-height: 100%;
+  }
+
+  .cases-band-copy {
+    padding: 56px 48px;
+  }
+
   .case-grid,
   .offer-grid,
   .steps {

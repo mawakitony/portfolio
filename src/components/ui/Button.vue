@@ -109,6 +109,16 @@ function onClick(event) {
   background: transparent;
 }
 
+.ui-btn.paper {
+  border-color: #fff;
+  background: #fff;
+  color: #15130f;
+}
+
+.ui-btn.paper .ui-btn-fill {
+  background: #15130f;
+}
+
 .ui-btn-roll {
   height: 1.2em;
   line-height: 1.2em;
@@ -147,6 +157,16 @@ function onClick(event) {
     border-color: var(--ink);
   }
 
+  .ui-btn.paper:hover,
+  .ui-btn.paper:focus-visible {
+    color: var(--paper);
+  }
+
+  .ui-btn.paper:hover .ui-btn-fill,
+  .ui-btn.paper:focus-visible .ui-btn-fill {
+    transform: translateY(0);
+  }
+
   .ui-btn:hover .ui-btn-roll-inner,
   .ui-btn:focus-visible .ui-btn-roll-inner {
     transform: translateY(-50%);
@@ -171,7 +191,8 @@ function onClick(event) {
   }
 
   .ui-btn.primary .ui-btn-fill,
-  .ui-btn.ghost .ui-btn-fill {
+  .ui-btn.ghost .ui-btn-fill,
+  .ui-btn.paper .ui-btn-fill {
     transform: translateY(101%);
   }
 }
