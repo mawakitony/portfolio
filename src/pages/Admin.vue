@@ -10,6 +10,7 @@
         :key="item.id"
         type="button"
         :class="{ active: current.id === item.id }"
+        :aria-current="current.id === item.id ? 'page' : undefined"
         @click="openSection(item.id)"
       >
         {{ item.label }}
@@ -20,8 +21,8 @@
     <p v-else-if="listError" class="admin-status error" role="alert">{{ listError }}</p>
 
     <div v-else class="admin-layout">
-      <div class="admin-list">
-        <button v-if="!current.single" type="button" class="admin-btn" @click="startCreate">Nouveau</button>
+      <div v-if="!current.single" class="admin-list">
+        <button type="button" class="admin-btn" @click="startCreate">Nouveau</button>
         <article v-for="(entry, index) in rows" :key="entry.id" class="admin-card">
           <div>
             <strong>{{ labelOf(entry) }}</strong>
@@ -32,7 +33,7 @@
             <button type="button" :disabled="index === rows.length - 1" @click="move(entry, 1)" aria-label="Descendre">↓</button>
             <button type="button" @click="togglePublished(entry)">{{ entry.is_published ? "Dépublier" : "Publier" }}</button>
             <button type="button" @click="startEdit(entry)">Modifier</button>
-            <button v-if="!current.single" type="button" @click="askDelete(entry)">Supprimer</button>
+            <button type="button" @click="askDelete(entry, $event)">Supprimer</button>
           </div>
         </article>
         <p v-if="!rows.length" class="admin-status">Aucun élément.</p>
@@ -45,10 +46,11 @@
           <input v-model="draft.slug" type="text" />
         </label>
         <div class="admin-pairs">
-          <template v-for="field in current.fields" :key="field.key || field.path">
-            <label v-if="field.type === 'textarea'" class="wide">
+          <div v-for="(group, groupIndex) in fieldGroups" :key="groupIndex" class="admin-pair" :class="{ solo: group.length === 1 }">
+          <template v-for="field in group" :key="field.key || field.path">
+            <label v-if="field.type === 'textarea'">
               {{ field.label }}
-              <textarea v-model="draft[field.key]" :required="field.required" rows="4"></textarea>
+              <textarea v-model="draft[field.key]" :required="field.required" rows="2" @input="growTextarea"></textarea>
             </label>
             <label v-else-if="field.type === 'number'">
               {{ field.label }}
@@ -58,7 +60,7 @@
               <input v-model="draft[field.key]" type="checkbox" />
               {{ field.label }}
             </label>
-            <label v-else-if="field.type === 'tags'" class="wide">
+            <label v-else-if="field.type === 'tags'" class="span">
               {{ field.label }}
               <input v-model="tagsText" type="text" placeholder="Figma, Vue, CSS" />
             </label>
@@ -69,14 +71,14 @@
                 <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name_fr }}</option>
               </select>
             </label>
-            <div v-else-if="field.type === 'image'" class="wide">
+            <div v-else-if="field.type === 'image'" class="span">
               <label>
                 {{ field.label }}
                 <input type="file" accept="image/*" @change="onImage($event, field)" />
               </label>
               <img v-if="preview(draft[field.path])" :src="preview(draft[field.path])" alt="" class="admin-preview" />
             </div>
-            <div v-else-if="field.type === 'file'" class="wide">
+            <div v-else-if="field.type === 'file'" class="span">
               <label>
                 {{ field.label }}
                 <input type="file" :accept="field.accept" @change="onFile($event, field)" />
@@ -88,6 +90,7 @@
               <input v-model="draft[field.key]" type="text" :required="field.required" />
             </label>
           </template>
+          </div>
         </div>
 
         <fieldset v-if="current.video" class="wide">
@@ -141,7 +144,7 @@
           </article>
         </div>
 
-        <label class="check">
+        <label v-if="!current.single" class="check">
           <input v-model="draft.is_published" type="checkbox" />
           Publié
         </label>
@@ -151,18 +154,19 @@
       </form>
     </div>
 
-    <dialog ref="dialog" class="admin-dialog">
-      <p>Supprimer « {{ pendingLabel }} » ? Cette action retire aussi les fichiers associés.</p>
+    <dialog ref="dialog" class="admin-dialog" aria-labelledby="delete-title" @close="onDialogClose">
+      <h2 id="delete-title">Supprimer « {{ pendingLabel }} » ?</h2>
+      <p>Cette action retire aussi les fichiers associés.</p>
       <div class="admin-actions">
-        <button type="button" class="admin-btn" @click="confirmDelete">Supprimer</button>
-        <button type="button" class="admin-btn ghost" @click="dialog.close()">Annuler</button>
+        <button ref="cancelBtn" type="button" class="admin-btn ghost" @click="closeDialog">Annuler</button>
+        <button type="button" class="admin-btn danger" @click="confirmDelete">Supprimer</button>
       </div>
     </dialog>
   </section>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { blankRow, resources } from "../admin/resources";
 import { deleteRow, listAll, removeStorageFiles, saveRow, swapPosition } from "../lib/adminApi";
@@ -186,12 +190,49 @@ const saved = ref(false);
 const videoWarning = ref("");
 const pending = ref(null);
 const dialog = ref(null);
+const cancelBtn = ref(null);
+const deleteOrigin = ref(null);
 
 const current = computed(() => resources.find((item) => item.id === route.params.section) || resources[0]);
-const pendingLabel = computed(() => (pending.value ? labelOf(pending.value) : ""));
+const pendingLabel = computed(() => (pending.value ? labelOf(pending.value) : "cet élément"));
+const fieldGroups = computed(() => {
+  const groups = [];
+  const fields = current.value.fields;
+  for (let index = 0; index < fields.length; index += 1) {
+    const field = fields[index];
+    const next = fields[index + 1];
+    const base = field.key?.endsWith("_fr") ? field.key.slice(0, -3) : "";
+    if (base && next?.key === `${base}_en`) {
+      groups.push([field, next]);
+      index += 1;
+    } else {
+      groups.push([field]);
+    }
+  }
+  return groups;
+});
 
 function labelOf(entry) {
-  return entry.full_name || entry.title_fr || entry.name_fr || entry.label_fr || entry.author_name || entry.platform || entry.slug || "Sans titre";
+  const value = [entry?.title_fr, entry?.name_fr, entry?.label_fr, entry?.full_name, entry?.author_name, entry?.platform]
+    .map((item) => (typeof item === "string" ? item.trim() : ""))
+    .find(Boolean);
+  return value || "cet élément";
+}
+
+function growTextarea(event) {
+  const el = event?.target;
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = `${el.scrollHeight}px`;
+}
+
+function growTextareas() {
+  nextTick(() => {
+    document.querySelectorAll(".admin-form textarea").forEach((el) => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    });
+  });
 }
 
 function preview(path) {
@@ -381,18 +422,31 @@ async function move(entry, direction) {
   await reload();
 }
 
-function askDelete(entry) {
+function askDelete(entry, event) {
   pending.value = entry;
+  deleteOrigin.value = event?.currentTarget || null;
   dialog.value?.showModal();
+  nextTick(() => cancelBtn.value?.focus());
+}
+
+function closeDialog() {
+  dialog.value?.close();
+}
+
+function onDialogClose() {
+  const origin = deleteOrigin.value;
+  pending.value = null;
+  deleteOrigin.value = null;
+  origin?.focus?.();
 }
 
 async function confirmDelete() {
-  if (!pending.value) return;
-  const images = current.value.gallery ? gallery.value : [];
-  await deleteRow(current.value.table, pending.value.id);
-  await removeStorageFiles([...fileKeys(pending.value), ...images.flatMap(fileKeys)]);
+  const entry = pending.value;
+  if (!entry) return;
+  const images = current.value.gallery && draft.value?.id === entry.id ? gallery.value : [];
+  await deleteRow(current.value.table, entry.id);
+  await removeStorageFiles([...fileKeys(entry), ...images.flatMap(fileKeys)]);
   dialog.value?.close();
-  pending.value = null;
   draft.value = null;
   await reload();
 }
@@ -444,6 +498,8 @@ watch(() => route.params.section, () => {
   reload();
 });
 
+watch(draft, growTextareas);
+
 onMounted(reload);
 </script>
 
@@ -455,12 +511,16 @@ onMounted(reload);
 }
 .admin-bar,
 .admin-card,
-.admin-actions,
-.admin-nav {
+.admin-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
+}
+.admin-nav {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
 }
 .admin-bar {
   justify-content: space-between;
@@ -480,6 +540,20 @@ onMounted(reload);
   background: #1e293b;
   color: #e2e8f0;
   padding: 8px 12px;
+}
+.admin-nav button:focus-visible,
+.admin-actions button:focus-visible,
+.admin-btn:focus-visible,
+.admin-form input:focus-visible,
+.admin-form textarea:focus-visible,
+.admin-form select:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+.admin-btn.danger {
+  background: #9f1239;
+  border-color: #9f1239;
+  color: #fff;
 }
 .admin-nav button.active,
 .admin-btn {
@@ -505,8 +579,15 @@ onMounted(reload);
 }
 .admin-pairs {
   display: grid;
+  gap: 16px;
+}
+.admin-pair {
+  display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.admin-pair.solo {
+  grid-template-columns: minmax(0, 1fr);
 }
 .admin-form label,
 .admin-pairs label {
@@ -526,14 +607,17 @@ onMounted(reload);
   padding: 8px 10px;
 }
 .admin-form textarea {
-  min-height: 96px;
+  min-height: 88px;
+  resize: none;
+  overflow: hidden;
 }
 .check {
   display: flex !important;
   align-items: center;
   gap: 8px;
 }
-.wide {
+.wide,
+.span {
   grid-column: 1 / -1;
 }
 .admin-preview {
@@ -561,6 +645,9 @@ onMounted(reload);
   }
   .admin-card {
     flex-direction: column;
+  }
+  .admin-pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>
