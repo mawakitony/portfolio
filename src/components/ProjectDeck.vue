@@ -337,7 +337,7 @@ onUnmounted(() => {
   height: 84px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--ink-section-text);
+  color: var(--accent-contrast);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.12em;
