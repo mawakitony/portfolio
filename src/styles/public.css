@@ -1,3 +1,5 @@
+@import "./grain.css";
+
 .page.is-public {
   background: var(--paper);
   background-image: none;
@@ -17,7 +19,8 @@
   }
 
   .page.is-public .site-footer {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    transform: none;
   }
 }
 
@@ -229,6 +232,7 @@
   .case-arrow,
   .choices a::after,
   .site-footer-cta,
+  .site-footer-cta svg,
   .site-social {
     transform: none !important;
   }

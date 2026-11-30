@@ -1,5 +1,5 @@
 <template>
-  <section ref="root" class="figures" :aria-label="t('home.figuresLabel')">
+  <section ref="root" class="figures ink-grain" :aria-label="t('home.figuresLabel')">
     <div class="copy">
       <div v-if="stats.length" class="counters">
         <article v-for="(stat, index) in stats" :key="stat.slug || stat.id">
@@ -49,7 +49,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import PosterLightbox from "./PosterLightbox.vue";
@@ -120,10 +120,38 @@ function moveLight(direction) {
   lightIndex.value = (lightIndex.value + direction + count) % count;
 }
 
+let played = false;
+let observer;
+
+function reduceMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function onScreen(node) {
+  const rect = node.getBoundingClientRect();
+  const height = window.innerHeight || document.documentElement.clientHeight;
+  return rect.bottom > 0 && rect.top < height;
+}
+
+function showFinal() {
+  stats.value.forEach((stat) => {
+    shown[stat.slug] = finalText(stat);
+  });
+}
+
+function tryPlay() {
+  const node = root.value;
+  if (played || !node || !stats.value.length) return;
+  if (reduceMotion() || onScreen(node)) {
+    played = true;
+    showFinal();
+    observer?.disconnect();
+  }
+}
+
 function runCount(stat) {
   const target = Number(stat.value);
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!Number.isFinite(target) || reduce) {
+  if (!Number.isFinite(target) || reduceMotion()) {
     shown[stat.slug] = finalText(stat);
     return;
   }
@@ -138,23 +166,34 @@ function runCount(stat) {
 }
 
 onMounted(() => {
+  tryPlay();
   const node = root.value;
-  if (!node) return;
-  const start = () => stats.value.forEach(runCount);
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    start();
-    return;
-  }
-  const observer = new IntersectionObserver(
+  if (played || !node) return;
+  observer = new IntersectionObserver(
     (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      start();
+      if (played || !stats.value.length) return;
+      const hit = entries.some(
+        (entry) => entry.isIntersecting && (entry.intersectionRatio >= 0.2 || entry.intersectionRect.height >= 160)
+      );
+      if (!hit) return;
+      played = true;
+      stats.value.forEach((stat) => {
+        shown[stat.slug] = textAt(stat, 0);
+        runCount(stat);
+      });
       observer.disconnect();
     },
-    { threshold: 0.35 }
+    { threshold: [0, 0.2, 0.35] }
   );
   observer.observe(node);
 });
+
+watch(stats, () => {
+  if (played) return;
+  tryPlay();
+});
+
+onUnmounted(() => observer?.disconnect());
 </script>
 
 <style scoped>
@@ -170,15 +209,6 @@ onMounted(() => {
   color: #f6f3ee;
   min-width: 0;
   max-width: 100%;
-}
-
-.figures::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.16;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .copy,
