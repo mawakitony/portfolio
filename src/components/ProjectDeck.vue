@@ -3,11 +3,11 @@
     ref="root"
     class="deck"
     :class="{ 'is-single': cards.length < 2 }"
+    role="group"
     tabindex="0"
-    aria-roledescription="carousel"
+    aria-roledescription="carrousel"
     :aria-label="t('home.deckLabel')"
     @keydown="onKey"
-    @pointerdown="haltNudge"
     @click.capture="guardOpen"
   >
     <div class="halo" aria-hidden="true"></div>
@@ -16,10 +16,14 @@
         v-for="(card, index) in cards"
         :key="card.slug"
         class="card"
-        :class="[index === leaving ? 'is-leaving' : cardClass(index), { 'is-nudge': nudging && visual(index) === 0 && index !== leaving }]"
+        :class="cardClass(index)"
+        :data-index="index"
         :data-top="visual(index) === 0 ? '' : undefined"
+        :inert="visual(index) === 0 ? undefined : true"
         :aria-hidden="visual(index) === 0 ? undefined : 'true'"
       >
+        <span class="deck-shade" aria-hidden="true"></span>
+        <span class="deck-lift" aria-hidden="true"></span>
         <RouterLink v-if="visual(index) === 0" class="card-hit" :to="`/mes-projets#${card.slug}`">
           <BrowserFrame :url="card.url">
             <img
@@ -56,20 +60,21 @@
         </div>
       </article>
     </div>
+    <p v-if="cards.length > 1" class="deck-hint" aria-hidden="true">{{ t("home.deckHint") }}</p>
     <div v-if="cards.length > 1" class="nav">
-      <button type="button" :aria-label="t('home.deckPrev')" @click="step(-1)">
+      <button type="button" :aria-label="t('home.deckPrev')" @click="go(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
-      <button type="button" :aria-label="t('home.deckNext')" @click="step(1)">
+      <button type="button" :aria-label="t('home.deckNext')" @click="go(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
     </div>
-    <p class="live" aria-live="polite">{{ announcement }}</p>
+    <p class="live" aria-live="polite">{{ spoken }}</p>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import BrowserFrame from "./ui/BrowserFrame.vue";
@@ -81,16 +86,11 @@ const props = defineProps({
 const { t } = useI18n();
 const root = ref(null);
 const front = ref(0);
-const leaving = ref(-1);
 const reduced = ref(false);
-const nudging = ref(false);
-const NUDGE_KEY = "deck-nudges";
-let detach = () => {};
-let nudgeTimer = 0;
-let nudgeHold = 0;
-let nudgeStop = false;
-let seenObserver;
+const spoken = ref("");
+let motion = null;
 let motionGen = 0;
+let liveTimer = 0;
 
 const total = computed(() => props.cards.length);
 const announcement = computed(() => {
@@ -120,106 +120,64 @@ function guardOpen(event) {
   }
 }
 
-function readNudges() {
-  try {
-    const count = Number(sessionStorage.getItem(NUDGE_KEY) || 0);
-    return Number.isFinite(count) ? count : 0;
-  } catch {
-    return 3;
-  }
-}
-
-function stopNudge() {
-  window.clearTimeout(nudgeTimer);
-  window.clearTimeout(nudgeHold);
-  nudgeTimer = 0;
-  nudgeHold = 0;
-  nudging.value = false;
-}
-
-function haltNudge() {
-  nudgeStop = true;
-  stopNudge();
-}
-
-function deckVisible() {
-  const node = root.value;
-  if (!node) return false;
-  const rect = node.getBoundingClientRect();
-  return rect.bottom > 0 && rect.top < window.innerHeight;
-}
-
-function armNudge() {
-  window.clearTimeout(nudgeTimer);
-  if (nudgeStop || reduced.value || total.value < 2 || !deckVisible()) return;
-  if (readNudges() >= 3) {
-    nudgeStop = true;
-    return;
-  }
-  nudgeTimer = window.setTimeout(() => {
-    if (nudgeStop || reduced.value || total.value < 2 || !deckVisible()) return;
-    if (root.value?.dataset.dragged === "1") return;
-    const count = readNudges();
-    if (count >= 3) {
-      nudgeStop = true;
-      return;
-    }
-    try {
-      sessionStorage.setItem(NUDGE_KEY, String(count + 1));
-    } catch {
-      nudgeStop = true;
-      return;
-    }
-    nudging.value = true;
-    nudgeHold = window.setTimeout(() => {
-      nudging.value = false;
-      if (readNudges() >= 3) nudgeStop = true;
-      else armNudge();
-    }, 700);
-  }, 2400);
-}
-
-function step(direction, leave = false) {
-  haltNudge();
+function step(direction) {
   const count = total.value;
   if (count < 2) return;
-  if (leave) leaving.value = front.value;
   front.value = (front.value + (direction > 0 ? 1 : count - 1)) % count;
-  if (!leave) leaving.value = -1;
+}
+
+function go(direction) {
+  if (motion) {
+    if (direction > 0) motion.next();
+    else motion.prev();
+    return;
+  }
+  step(direction);
 }
 
 function onKey(event) {
   if (event.key === "ArrowRight") {
     event.preventDefault();
-    step(1);
+    go(1);
   } else if (event.key === "ArrowLeft") {
     event.preventDefault();
-    step(-1);
+    go(-1);
   }
 }
 
 function bindMotion() {
   const gen = ++motionGen;
-  detach();
-  detach = () => {};
-  if (reduced.value || total.value < 2 || !root.value) return;
-  import("../motion/projectDeck.js").then((mod) => {
-    if (gen !== motionGen || !root.value || reduced.value || total.value < 2) return;
-    detach = mod.attachProjectDeck(root.value, {
-      onAdvance: (direction) => step(direction, true),
-      onDone: () => {
-        leaving.value = -1;
-      },
-      reduced: reduced.value,
+  motion?.destroy();
+  motion = null;
+  if (total.value < 2 || !root.value) return;
+  const start = () => {
+    import("../motion/projectDeck.js").then((mod) => {
+      if (gen !== motionGen || !root.value || total.value < 2) return;
+      motion = mod.attachProjectDeck(root.value, {
+        reduced: reduced.value,
+        onCommit: (direction) => {
+          step(direction);
+          nextTick(() => motion?.layout(0.75));
+        },
+      });
     });
-  });
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1200 });
+  else window.setTimeout(start, 1200);
 }
+
+watch(announcement, (value) => {
+  window.clearTimeout(liveTimer);
+  liveTimer = window.setTimeout(() => {
+    spoken.value = value;
+  }, spoken.value ? 450 : 0);
+}, { immediate: true });
 
 watch(
   () => props.cards.map((card) => card.slug).join("|"),
   () => {
     front.value = 0;
-    leaving.value = -1;
+    nextTick(() => motion?.layout(0));
   }
 );
 
@@ -227,10 +185,9 @@ watch(
   () => total.value < 2,
   (single) => {
     if (single) {
-      detach();
-      detach = () => {};
+      motion?.destroy();
+      motion = null;
       motionGen += 1;
-      stopNudge();
       return;
     }
     bindMotion();
@@ -239,24 +196,12 @@ watch(
 
 onMounted(() => {
   reduced.value = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const start = () => bindMotion();
-  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1200 });
-  else window.setTimeout(start, 250);
-  if (reduced.value || !root.value) return;
-  seenObserver = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) {
-      stopNudge();
-      return;
-    }
-    armNudge();
-  }, { threshold: 0.2 });
-  seenObserver.observe(root.value);
+  bindMotion();
 });
 
 onUnmounted(() => {
-  detach();
-  stopNudge();
-  seenObserver?.disconnect();
+  motion?.destroy();
+  window.clearTimeout(liveTimer);
 });
 </script>
 
@@ -301,56 +246,71 @@ onUnmounted(() => {
     radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--accent-deep) 75%, transparent), transparent 52%),
     var(--ink);
   color: var(--paper);
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 16%, transparent);
-  transition: transform 450ms var(--ease), opacity 450ms var(--ease);
+  box-shadow: 0 18px 40px rgba(21, 19, 15, 0.16);
   touch-action: pan-y;
+  transform-origin: 50% 50%;
+}
+
+.deck-shade,
+.deck-lift {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.deck-shade {
+  z-index: 3;
+  background: #15130f;
+  opacity: 0;
+}
+
+.card.is-1 .deck-shade {
+  opacity: 0.22;
+}
+
+.card.is-2 .deck-shade {
+  opacity: 0.4;
+}
+
+.deck-lift {
+  z-index: -1;
+  box-shadow: 0 34px 70px -20px rgba(21, 19, 15, 0.32);
+  opacity: 0;
 }
 
 .card.is-0 {
   z-index: 3;
-  transform: none;
 }
 
 .card.is-1 {
   z-index: 2;
-  transform: translateX(-9%) rotate(-6deg) scale(0.95);
+  transform: translateY(-4%) rotate(-2deg) scale(0.95);
 }
 
 .card.is-2 {
   z-index: 1;
-  transform: translateX(9%) rotate(6deg) scale(0.9);
+  transform: translateY(-8%) rotate(2.5deg) scale(0.9);
 }
 
 .card.is-rest {
   z-index: 0;
-  transform: scale(0.9);
+  transform: translateY(-8%) scale(0.85);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
-.card.is-leaving {
-  z-index: 4;
-  opacity: 1;
-  pointer-events: none;
-}
-
-.card.is-0.is-nudge {
-  animation: deck-nudge 0.65s var(--ease);
-}
-
-@keyframes deck-nudge {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-
-  35% {
-    transform: rotate(-1.5deg);
-  }
-
-  70% {
-    transform: rotate(1.5deg);
-  }
+.deck-hint {
+  margin: 12px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0d7251;
+  opacity: 0;
+  transform: translateY(8px);
 }
 
 .card-hit {
@@ -443,10 +403,8 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .card.is-nudge {
-    transition: none;
-    animation: none;
+  .card {
+    transition: opacity 150ms linear;
   }
 }
 </style>
