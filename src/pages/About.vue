@@ -178,6 +178,7 @@ import Eyebrow from "../components/ui/Eyebrow.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
 import SocialLinks from "../components/SocialLinks.vue";
 import { assetUrl, localized } from "../lib/content";
+import { fallbackBundle } from "../data/fallback";
 import {
   useCertificatesStore,
   usePostersStore,
@@ -202,6 +203,9 @@ const categoriesStore = useSkillCategoriesStore();
 const projectsStore = useProjectsStore();
 const postersStore = usePostersStore();
 
+const profileRow = computed(() => profile.row || fallbackBundle.profile);
+const profileOrigin = computed(() => (profile.row ? profile.origin : "local"));
+
 const portraitCol = ref(null);
 const portraitStage = ref(null);
 const portraitFrame = ref(null);
@@ -221,21 +225,34 @@ let portraitContext;
 let pathContext;
 let pathObserver;
 
-const heroIntro = computed(() => localized(profile.row, "hero_intro", locale.value));
+const heroIntro = computed(() => localized(profileRow.value, "hero_intro", locale.value));
 const bioParagraphs = computed(() =>
-  localized(profile.row, "bio", locale.value)
+  localized(profileRow.value, "bio", locale.value)
     .split(/\n\n+/)
     .map((item) => item.trim())
     .filter(Boolean)
 );
-const photo = computed(() => assetUrl(profile.row?.photo_path, profile.origin));
-const photoWidth = computed(() => profile.row?.photo_width || 600);
-const photoHeight = computed(() => profile.row?.photo_height || 600);
+const photo = computed(() => assetUrl(profileRow.value?.photo_path, profileOrigin.value));
+const photoWidth = computed(() => profileRow.value?.photo_width || 600);
+const photoHeight = computed(() => profileRow.value?.photo_height || 600);
 
 const publishedProjects = computed(() => {
-  const sites = projectsStore.items.filter((item) => item.is_published !== false).length;
-  const posters = postersStore.items.filter((item) => item.is_published !== false).length;
-  return sites + posters;
+  const pendingProjects = ["idle", "loading"].includes(projectsStore.status);
+  const pendingPosters = ["idle", "loading"].includes(postersStore.status);
+  const sitesSource = projectsStore.items.length
+    ? projectsStore.items
+    : pendingProjects
+      ? fallbackBundle.projects
+      : [];
+  const postersSource = postersStore.items.length
+    ? postersStore.items
+    : pendingPosters
+      ? fallbackBundle.posters
+      : [];
+  return (
+    sitesSource.filter((item) => item.is_published !== false).length +
+    postersSource.filter((item) => item.is_published !== false).length
+  );
 });
 
 const infoPills = computed(() => {
@@ -256,8 +273,14 @@ const bringItems = computed(() =>
 );
 
 const loadingCerts = computed(() => ["idle", "loading"].includes(certificatesStore.status));
-const certificates = computed(() =>
-  certificatesStore.items
+const certificates = computed(() => {
+  const source = certificatesStore.items.length
+    ? certificatesStore.items
+    : loadingCerts.value
+      ? fallbackBundle.certificates
+      : [];
+  const origin = certificatesStore.items.length ? certificatesStore.origin : "local";
+  return source
     .filter((item) => item.is_published !== false)
     .map((item) => ({
       slug: item.slug,
@@ -266,17 +289,29 @@ const certificates = computed(() =>
       place: localized(item, "organization", locale.value),
       location: localized(item, "location", locale.value),
       description: localized(item, "description", locale.value),
-      pdfHref: assetUrl(item.pdf_path, certificatesStore.origin),
-    }))
-);
+      pdfHref: assetUrl(item.pdf_path, origin),
+    }));
+});
 
-const stackGroups = computed(() =>
-  categoriesStore.items
+const stackGroups = computed(() => {
+  const pendingCats = ["idle", "loading"].includes(categoriesStore.status);
+  const pendingSkills = ["idle", "loading"].includes(skillsStore.status);
+  const categories = categoriesStore.items.length
+    ? categoriesStore.items
+    : pendingCats
+      ? fallbackBundle.skillCategories
+      : [];
+  const skills = skillsStore.items.length
+    ? skillsStore.items
+    : pendingSkills
+      ? fallbackBundle.skills
+      : [];
+  return categories
     .filter((item) => item.is_published !== false)
     .map((category) => ({
       slug: category.slug,
       label: localized(category, "name", locale.value),
-      items: skillsStore.items
+      items: skills
         .filter((item) => item.is_published !== false)
         .filter((item) =>
           item.category_id && category.id
@@ -290,8 +325,8 @@ const stackGroups = computed(() =>
           icon: item.icon_url,
         })),
     }))
-    .filter((group) => group.items.length)
-);
+    .filter((group) => group.items.length);
+});
 
 const quotes = computed(() => testimonials.items.filter((item) => item.is_published !== false));
 
@@ -535,6 +570,7 @@ onBeforeUnmount(() => {
   position: relative;
   width: min(100%, 480px);
   margin-inline: auto;
+  padding-bottom: 16px;
 }
 
 .portrait-frame {
