@@ -23,7 +23,7 @@
       <div v-else-if="loading" class="hero-deck-skeleton" role="status"></div>
     </section>
 
-    <Marquee v-if="skillNames.length" data-reveal :items="skillNames" />
+    <Marquee v-if="skillLogos.length" data-reveal :items="skillLogos" />
 
     <section data-reveal>
       <SectionHeader :eyebrow="t('home.casesEyebrow')" :title="t('home.casesTitle')" />
@@ -203,13 +203,13 @@ const proofs = computed(() => {
   items.push(t("home.proofLang"));
   return items;
 });
-const skillNames = computed(() => {
+const skillLogos = computed(() => {
   const pending = ["idle", "loading"].includes(skillsStore.status);
   const source = skillsStore.items.length ? skillsStore.items : pending ? fallbackBundle.skills : [];
   return source
-    .filter((item) => item.is_published !== false)
-    .map((item) => localized(item, "name", locale.value))
-    .filter(Boolean);
+    .filter((item) => item.is_published !== false && item.icon_url)
+    .map((item) => ({ name: localized(item, "name", locale.value), icon: item.icon_url }))
+    .filter((item) => item.name && item.icon);
 });
 const offers = computed(() => servicesStore.items.filter((item) => item.is_published !== false));
 const quotes = computed(() => testimonialsStore.items.filter((item) => item.is_published !== false));
