@@ -2,18 +2,21 @@
   <div
     ref="root"
     class="deck"
+    :class="{ 'is-single': cards.length < 2 }"
     tabindex="0"
     aria-roledescription="carousel"
     :aria-label="t('home.deckLabel')"
     @keydown="onKey"
+    @pointerdown="haltNudge"
+    @click.capture="guardOpen"
   >
     <div class="halo" aria-hidden="true"></div>
-    <div class="stack" data-cursor="drag">
+    <div class="stack" :data-cursor="cards.length > 1 ? 'drag' : 'view'">
       <article
         v-for="(card, index) in cards"
         :key="card.slug"
         class="card"
-        :class="index === leaving ? 'is-leaving' : cardClass(index)"
+        :class="[index === leaving ? 'is-leaving' : cardClass(index), { 'is-nudge': nudging && visual(index) === 0 && index !== leaving }]"
         :data-top="visual(index) === 0 ? '' : undefined"
         :aria-hidden="visual(index) === 0 ? undefined : 'true'"
       >
@@ -26,8 +29,8 @@
               :width="card.imageWidth || 800"
               :height="card.imageHeight || 500"
               :alt="card.alt || card.titre"
-              loading="eager"
-              fetchpriority="high"
+              :loading="index === 0 ? 'eager' : 'lazy'"
+              :fetchpriority="index === 0 ? 'high' : 'auto'"
               decoding="async"
             />
           </BrowserFrame>
@@ -43,7 +46,8 @@
               :width="card.imageWidth || 800"
               :height="card.imageHeight || 500"
               alt=""
-              loading="lazy"
+              :loading="index === 0 ? 'eager' : 'lazy'"
+              :fetchpriority="index === 0 ? 'high' : 'auto'"
               decoding="async"
             />
           </BrowserFrame>
@@ -79,7 +83,14 @@ const root = ref(null);
 const front = ref(0);
 const leaving = ref(-1);
 const reduced = ref(false);
+const nudging = ref(false);
+const NUDGE_KEY = "deck-nudges";
 let detach = () => {};
+let nudgeTimer = 0;
+let nudgeHold = 0;
+let nudgeStop = false;
+let seenObserver;
+let motionGen = 0;
 
 const total = computed(() => props.cards.length);
 const announcement = computed(() => {
@@ -102,7 +113,74 @@ function cardClass(index) {
   return "is-rest";
 }
 
+function guardOpen(event) {
+  if (root.value?.dataset.dragged === "1") {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+
+function readNudges() {
+  try {
+    const count = Number(sessionStorage.getItem(NUDGE_KEY) || 0);
+    return Number.isFinite(count) ? count : 0;
+  } catch {
+    return 3;
+  }
+}
+
+function stopNudge() {
+  window.clearTimeout(nudgeTimer);
+  window.clearTimeout(nudgeHold);
+  nudgeTimer = 0;
+  nudgeHold = 0;
+  nudging.value = false;
+}
+
+function haltNudge() {
+  nudgeStop = true;
+  stopNudge();
+}
+
+function deckVisible() {
+  const node = root.value;
+  if (!node) return false;
+  const rect = node.getBoundingClientRect();
+  return rect.bottom > 0 && rect.top < window.innerHeight;
+}
+
+function armNudge() {
+  window.clearTimeout(nudgeTimer);
+  if (nudgeStop || reduced.value || total.value < 2 || !deckVisible()) return;
+  if (readNudges() >= 3) {
+    nudgeStop = true;
+    return;
+  }
+  nudgeTimer = window.setTimeout(() => {
+    if (nudgeStop || reduced.value || total.value < 2 || !deckVisible()) return;
+    if (root.value?.dataset.dragged === "1") return;
+    const count = readNudges();
+    if (count >= 3) {
+      nudgeStop = true;
+      return;
+    }
+    try {
+      sessionStorage.setItem(NUDGE_KEY, String(count + 1));
+    } catch {
+      nudgeStop = true;
+      return;
+    }
+    nudging.value = true;
+    nudgeHold = window.setTimeout(() => {
+      nudging.value = false;
+      if (readNudges() >= 3) nudgeStop = true;
+      else armNudge();
+    }, 700);
+  }, 2400);
+}
+
 function step(direction, leave = false) {
+  haltNudge();
   const count = total.value;
   if (count < 2) return;
   if (leave) leaving.value = front.value;
@@ -120,6 +198,23 @@ function onKey(event) {
   }
 }
 
+function bindMotion() {
+  const gen = ++motionGen;
+  detach();
+  detach = () => {};
+  if (reduced.value || total.value < 2 || !root.value) return;
+  import("../motion/projectDeck.js").then((mod) => {
+    if (gen !== motionGen || !root.value || reduced.value || total.value < 2) return;
+    detach = mod.attachProjectDeck(root.value, {
+      onAdvance: (direction) => step(direction, true),
+      onDone: () => {
+        leaving.value = -1;
+      },
+      reduced: reduced.value,
+    });
+  });
+}
+
 watch(
   () => props.cards.map((card) => card.slug).join("|"),
   () => {
@@ -128,26 +223,41 @@ watch(
   }
 );
 
+watch(
+  () => total.value < 2,
+  (single) => {
+    if (single) {
+      detach();
+      detach = () => {};
+      motionGen += 1;
+      stopNudge();
+      return;
+    }
+    bindMotion();
+  }
+);
+
 onMounted(() => {
   reduced.value = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced.value) return;
-  const start = () => {
-    import("../motion/projectDeck.js").then((mod) => {
-      if (!root.value) return;
-      detach = mod.attachProjectDeck(root.value, {
-        onAdvance: (direction) => step(direction, true),
-        onDone: () => {
-          leaving.value = -1;
-        },
-        reduced: reduced.value,
-      });
-    });
-  };
+  const start = () => bindMotion();
   if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1200 });
   else window.setTimeout(start, 250);
+  if (reduced.value || !root.value) return;
+  seenObserver = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) {
+      stopNudge();
+      return;
+    }
+    armNudge();
+  }, { threshold: 0.2 });
+  seenObserver.observe(root.value);
 });
 
-onUnmounted(() => detach());
+onUnmounted(() => {
+  detach();
+  stopNudge();
+  seenObserver?.disconnect();
+});
 </script>
 
 <style scoped>
@@ -203,12 +313,12 @@ onUnmounted(() => detach());
 
 .card.is-1 {
   z-index: 2;
-  transform: scale(0.95) rotate(-3deg) translateY(-4%);
+  transform: translateX(-9%) rotate(-6deg) scale(0.95);
 }
 
 .card.is-2 {
   z-index: 1;
-  transform: scale(0.9) rotate(3deg);
+  transform: translateX(9%) rotate(6deg) scale(0.9);
 }
 
 .card.is-rest {
@@ -222,6 +332,25 @@ onUnmounted(() => detach());
   z-index: 4;
   opacity: 1;
   pointer-events: none;
+}
+
+.card.is-0.is-nudge {
+  animation: deck-nudge 0.65s var(--ease);
+}
+
+@keyframes deck-nudge {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  35% {
+    transform: rotate(-1.5deg);
+  }
+
+  70% {
+    transform: rotate(1.5deg);
+  }
 }
 
 .card-hit {
@@ -314,8 +443,10 @@ onUnmounted(() => detach());
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .card.is-nudge {
     transition: none;
+    animation: none;
   }
 }
 </style>

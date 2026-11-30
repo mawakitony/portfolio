@@ -1,5 +1,8 @@
+import gsap from "gsap";
+
 const THRESHOLD = 110;
 const SPEED = 0.65;
+const TAP = 4;
 
 export function attachProjectDeck(root, { onAdvance, onDone, reduced }) {
   if (!root || reduced) return () => {};
@@ -12,8 +15,10 @@ export function attachProjectDeck(root, { onAdvance, onDone, reduced }) {
   let vx = 0;
   let last = null;
   let dragged = false;
+  let travel = 0;
   let frame = 0;
   let card = null;
+  let suppressTimer = 0;
 
   function topCard() {
     return root.querySelector("[data-top]");
@@ -36,6 +41,22 @@ export function attachProjectDeck(root, { onAdvance, onDone, reduced }) {
     node.classList.remove("is-leaving");
   }
 
+  function clearSuppress() {
+    dragged = false;
+    delete root.dataset.dragged;
+  }
+
+  function markMoved() {
+    dragged = true;
+    root.dataset.dragged = "1";
+  }
+
+  function holdSuppress() {
+    markMoved();
+    window.clearTimeout(suppressTimer);
+    suppressTimer = window.setTimeout(clearSuppress, 800);
+  }
+
   function onDown(event) {
     if (pointer !== null) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -49,18 +70,23 @@ export function attachProjectDeck(root, { onAdvance, onDone, reduced }) {
     y = 0;
     rot = 0;
     vx = 0;
+    travel = 0;
     dragged = false;
+    card.classList.remove("is-nudge");
     card.style.transition = "none";
+    gsap.killTweensOf(card);
   }
 
   function onMove(event) {
     if (event.pointerId !== pointer || !origin || !card) return;
     const dx = event.clientX - origin.x;
     const dy = event.clientY - origin.y;
+    travel = Math.max(travel, Math.hypot(dx, dy));
     if (!locked) {
-      if (Math.hypot(dx, dy) < 8) return;
+      if (travel < TAP) return;
       locked = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       if (locked === "y") {
+        holdSuppress();
         pointer = null;
         origin = null;
         card = null;
@@ -74,17 +100,17 @@ export function attachProjectDeck(root, { onAdvance, onDone, reduced }) {
     last = { x: event.clientX, t: now };
     x = dx;
     y = dy * 0.2;
-    rot = Math.max(-18, Math.min(18, vx * 22));
-    if (Math.abs(dx) > 8) dragged = true;
+    rot = Math.max(-40, Math.min(40, x * 0.06));
+    if (travel > TAP) markMoved();
     schedule();
   }
 
   function settle(node, fly) {
     const dir = x < 0 ? -1 : 1;
-    node.style.transition = fly
-      ? "transform 450ms var(--ease)"
-      : "transform 520ms cubic-bezier(0.2, 1.35, 0.4, 1)";
+    gsap.killTweensOf(node);
+    node.style.transition = "none";
     if (fly) {
+      node.style.transition = "transform 450ms var(--ease)";
       node.style.transform = `translate3d(${dir * (window.innerWidth + 80)}px, ${y}px, 0) rotate(${dir * 18}deg)`;
       onAdvance(dir);
       let closed = false;
@@ -99,35 +125,41 @@ export function attachProjectDeck(root, { onAdvance, onDone, reduced }) {
       window.setTimeout(done, 520);
       return;
     }
-    x = 0;
-    y = 0;
-    rot = 0;
-    node.style.transform = "translate3d(0, 0, 0) rotate(0deg)";
-    const done = () => {
-      node.removeEventListener("transitionend", done);
-      if (topCard() === node) node.style.transform = "";
-    };
-    node.addEventListener("transitionend", done);
+    gsap.set(node, { x, y, rotation: rot });
+    gsap.to(node, {
+      x: 0,
+      y: 0,
+      rotation: 0,
+      duration: 1,
+      ease: "elastic.out(1, 0.6)",
+      overwrite: true,
+      onComplete: () => {
+        if (topCard() === node) gsap.set(node, { clearProps: "transform" });
+      },
+    });
   }
 
   function onUp(event) {
     if (event.pointerId !== pointer) return;
     const node = card;
     const fly = locked === "x" && (Math.abs(x) > THRESHOLD || Math.abs(vx) > SPEED);
+    const moved = travel > TAP;
     pointer = null;
     origin = null;
     card = null;
     locked = "";
+    if (moved) holdSuppress();
     if (!node) return;
     if (fly || dragged) settle(node, fly);
     else node.style.transform = "";
   }
 
   function onClick(event) {
-    if (!dragged) return;
+    if (root.dataset.dragged !== "1" && !dragged) return;
     event.preventDefault();
     event.stopPropagation();
-    dragged = false;
+    window.clearTimeout(suppressTimer);
+    clearSuppress();
   }
 
   root.addEventListener("pointerdown", onDown);
@@ -138,6 +170,7 @@ export function attachProjectDeck(root, { onAdvance, onDone, reduced }) {
 
   return () => {
     if (frame) cancelAnimationFrame(frame);
+    window.clearTimeout(suppressTimer);
     root.removeEventListener("pointerdown", onDown);
     root.removeEventListener("pointermove", onMove);
     root.removeEventListener("pointerup", onUp);
