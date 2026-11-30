@@ -10,7 +10,17 @@
         <div class="public-actions">
           <div class="hero-cta">
             <Button to="/contact" arrow>{{ t("site.start") }}</Button>
-            <a class="wa-btn" href="https://wa.me/22870546096" target="_blank" rel="noopener noreferrer" :aria-label="t('home.whatsapp')">
+            <a
+              class="wa-btn"
+              :class="{ 'is-waving': waving, 'is-wave-once': waveOnce }"
+              href="https://wa.me/22870546096"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="t('home.whatsapp')"
+              @mouseenter="replayWave"
+              @focus="replayWave"
+              @animationend="onWaveEnd"
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.865 9.865 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" fill="currentColor" />
               </svg>
@@ -21,6 +31,9 @@
       </div>
       <ProjectDeck v-if="deck.length" :cards="deck" />
       <div v-else-if="loading" class="hero-deck-skeleton" role="status"></div>
+      <div v-else class="hero-fallback">
+        <p>{{ t("site.logo") }}</p>
+      </div>
     </section>
 
     <Marquee v-if="skillLogos.length" data-reveal :items="skillLogos" />
@@ -129,9 +142,24 @@ import { useProjectImagesStore, useProjectsStore, useServicesStore, useSkillsSto
 const { t, locale } = useI18n();
 const pageRef = ref(null);
 const figuresView = shallowRef(null);
+const waving = ref(false);
+const waveOnce = ref(false);
 useReveal(pageRef);
 useCursorBadge();
+function replayWave() {
+  if (waving.value || waveOnce.value) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  waveOnce.value = true;
+}
+
+function onWaveEnd(event) {
+  if (!String(event.animationName || "").startsWith("wa-wave")) return;
+  waving.value = false;
+  waveOnce.value = false;
+}
+
 onMounted(() => {
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) waving.value = true;
   const start = () => {
     import("../components/Figures.vue").then((mod) => {
       figuresView.value = mod.default;
@@ -310,6 +338,7 @@ function frameUrl(project) {
 }
 
 .wa-btn {
+  position: relative;
   display: inline-flex;
   flex: 0 0 60px;
   align-items: center;
@@ -319,6 +348,37 @@ function frameUrl(project) {
   border-radius: 50%;
   background: #25d366;
   color: #fff;
+}
+
+.wa-btn::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1.5px solid #25d366;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wa-btn.is-waving::after,
+.wa-btn.is-wave-once::after {
+  animation: wa-wave 1.1s var(--ease);
+}
+
+.wa-btn.is-waving::after {
+  animation-iteration-count: 3;
+}
+
+@keyframes wa-wave {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.55;
+  }
+
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
 }
 
 .wa-btn svg {
@@ -396,12 +456,32 @@ function frameUrl(project) {
   margin: 0;
 }
 
-.hero-deck-skeleton {
+.hero-deck-skeleton,
+.hero-fallback {
   width: min(100%, 440px);
   min-height: 460px;
   margin-inline: auto;
   border-radius: 28px;
   background: var(--ink);
+}
+
+.hero-fallback {
+  display: flex;
+  align-items: flex-end;
+  padding: 28px;
+  background:
+    radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--accent-deep) 75%, transparent), transparent 52%),
+    var(--ink);
+  color: var(--paper);
+}
+
+.hero-fallback p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
 }
 
 .case-skeleton {
@@ -471,6 +551,10 @@ function frameUrl(project) {
   .hero,
   .hero :deep(*) {
     animation: none !important;
+  }
+
+  .wa-btn::after {
+    content: none;
   }
 }
 
