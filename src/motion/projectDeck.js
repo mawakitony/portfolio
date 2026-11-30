@@ -487,7 +487,7 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
 
   function onHide() {
     if (document.hidden) stopNudge();
-    else armNudge(1200);
+    else armNudge(nudgePlayed ? 7000 : 4000);
   }
 
   function onEnter() {

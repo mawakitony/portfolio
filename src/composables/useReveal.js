@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, unref } from "vue";
-import { onMotionReady } from "./useSmoothScroll";
+import { ensureScrollTrigger, onMotionReady } from "./useSmoothScroll";
 
 export function useReveal(rootRef) {
   const contexts = [];
@@ -63,16 +63,18 @@ export function useReveal(rootRef) {
   }
 
   onMounted(() => {
-    stopReady = onMotionReady(({ gsap, ScrollTrigger }) => {
-      const root = unref(rootRef);
-      if (!root) return;
-      bind(gsap, ScrollTrigger);
-      observer = new MutationObserver(() => bind(gsap, ScrollTrigger));
-      observer.observe(root, { childList: true, subtree: true });
-      imageHandler = (event) => {
-        if (event.target?.tagName === "IMG") ScrollTrigger.refresh();
-      };
-      root.addEventListener("load", imageHandler, true);
+    stopReady = onMotionReady(({ gsap }) => {
+      ensureScrollTrigger().then((ScrollTrigger) => {
+        const root = unref(rootRef);
+        if (!root || !ScrollTrigger) return;
+        bind(gsap, ScrollTrigger);
+        observer = new MutationObserver(() => bind(gsap, ScrollTrigger));
+        observer.observe(root, { childList: true, subtree: true });
+        imageHandler = (event) => {
+          if (event.target?.tagName === "IMG") ScrollTrigger.refresh();
+        };
+        root.addEventListener("load", imageHandler, true);
+      });
     });
   });
 

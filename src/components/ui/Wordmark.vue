@@ -8,6 +8,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { coarsePointer, enqueueMotion } from "../../motion/queue";
 
 const props = defineProps({
   text: { type: String, required: true },
@@ -23,14 +24,14 @@ onMounted(() => {
   const node = root.value;
   if (!node) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) {
+  if (reduced || coarsePointer()) {
     node.classList.remove("is-reveal");
     return;
   }
-  import("../../motion/wordmark.js").then((mod) => {
+  enqueueMotion(() => import("../../motion/wordmark.js").then((mod) => {
     if (!root.value) return;
     stop = mod.attachWordmark(root.value, { reveal: props.reveal, wave: props.wave });
-  });
+  }), { priority: 60 });
 });
 
 onUnmounted(() => stop());

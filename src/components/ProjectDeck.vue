@@ -80,6 +80,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import BrowserFrame from "./ui/BrowserFrame.vue";
+import { coarsePointer, enqueueMotion, settleDeck } from "../motion/queue";
 
 const props = defineProps({
   cards: { type: Array, default: () => [] },
@@ -93,6 +94,7 @@ const spoken = ref("");
 let motion = null;
 let motionGen = 0;
 let liveTimer = 0;
+let coarseStart = null;
 
 const total = computed(() => props.cards.length);
 const announcement = computed(() => {
@@ -151,21 +153,36 @@ function bindMotion() {
   const gen = ++motionGen;
   motion?.destroy();
   motion = null;
-  if (total.value < 2 || !root.value) return;
-  const start = () => {
-    import("../motion/projectDeck.js").then((mod) => {
-      if (gen !== motionGen || !root.value || total.value < 2) return;
-      motion = mod.attachProjectDeck(root.value, {
-        reduced: reduced.value,
-        onCommit: (direction) => {
-          step(direction);
-          nextTick(() => motion?.layout(0.75));
-        },
-      });
+  if (coarseStart && root.value) root.value.removeEventListener("pointerdown", coarseStart);
+  coarseStart = null;
+  if (total.value < 2 || !root.value) {
+    settleDeck();
+    return;
+  }
+  const attach = (mod) => {
+    if (gen !== motionGen || !root.value || total.value < 2) return;
+    motion = mod.attachProjectDeck(root.value, {
+      reduced: reduced.value,
+      onCommit: (direction) => {
+        step(direction);
+        nextTick(() => motion?.layout(0.75));
+      },
     });
   };
-  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1200 });
-  else window.setTimeout(start, 1200);
+  if (coarsePointer()) {
+    settleDeck();
+    coarseStart = () => {
+      coarseStart = null;
+      import("../motion/projectDeck.js").then((mod) => attach(mod));
+    };
+    root.value.addEventListener("pointerdown", coarseStart, { once: true });
+    return;
+  }
+  enqueueMotion(async () => {
+    const mod = await import("../motion/projectDeck.js");
+    attach(mod);
+    settleDeck();
+  }, { priority: 10 });
 }
 
 watch(announcement, (value) => {
@@ -202,6 +219,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  if (coarseStart && root.value) root.value.removeEventListener("pointerdown", coarseStart);
   motion?.destroy();
   window.clearTimeout(liveTimer);
 });

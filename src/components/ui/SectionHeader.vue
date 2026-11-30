@@ -18,7 +18,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import Eyebrow from "./Eyebrow.vue";
-import { onMotionReady } from "../../composables/useSmoothScroll";
+import { ensureScrollTrigger, onMotionReady } from "../../composables/useSmoothScroll";
 
 const props = defineProps({
   eyebrow: { type: String, default: "" },
@@ -105,6 +105,8 @@ onMounted(() => {
     const words = root.value.querySelectorAll(".w-i");
     if (!words.length || onScreen(root.value)) return;
     const list = [...words];
+    ensureScrollTrigger().then(() => {
+    if (!root.value) return;
     context = gsap.context(() => {
       const timeline = gsap.timeline({
         scrollTrigger: { trigger: root.value, start: "top 88%", once: true },
@@ -125,6 +127,7 @@ onMounted(() => {
         );
       });
     }, root.value);
+    });
   });
 });
 

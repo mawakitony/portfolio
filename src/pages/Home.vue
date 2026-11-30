@@ -143,6 +143,7 @@ import ProjectDeck from "../components/ProjectDeck.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
 import { fallbackBundle } from "../data/fallback";
 import { localized, presentProject } from "../lib/content";
+import { coarsePointer, enqueueMotion } from "../motion/queue";
 import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
 
 const { t, locale } = useI18n();
@@ -158,7 +159,7 @@ useReveal(pageRef);
 useCursorBadge();
 function replayWave() {
   if (waving.value || waveOnce.value) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || coarsePointer()) return;
   waveOnce.value = true;
 }
 
@@ -169,7 +170,7 @@ function onWaveEnd(event) {
 }
 
 onMounted(() => {
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) waving.value = true;
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !coarsePointer()) waving.value = true;
   const start = () => {
     import("../components/Figures.vue").then((mod) => {
       figuresView.value = mod.default;
@@ -177,14 +178,10 @@ onMounted(() => {
   };
   if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1600 });
   else window.setTimeout(start, 500);
-  const armMagnet = () => {
-    import("../motion/magnet.js").then((mod) => {
-      const nodes = document.querySelectorAll(".hero-cta .ui-btn, .hero-cta .wa-btn");
-      if (nodes?.length) stopMagnet = mod.attachMagnet(nodes);
-    });
-  };
-  if (window.requestIdleCallback) window.requestIdleCallback(armMagnet, { timeout: 1200 });
-  else window.setTimeout(armMagnet, 1200);
+  enqueueMotion(() => import("../motion/magnet.js").then((mod) => {
+    const nodes = document.querySelectorAll(".hero-cta .ui-btn, .hero-cta .wa-btn");
+    if (nodes?.length) stopMagnet = mod.attachMagnet(nodes);
+  }), { skipOnCoarse: true, priority: 70 });
   if (waInline.value) {
     waObserver = new IntersectionObserver(([entry]) => {
       waPinned.value = !entry.isIntersecting;
