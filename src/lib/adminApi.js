@@ -10,6 +10,7 @@ import {
   useSkillCategoriesStore,
   useSkillsStore,
   useSocialLinksStore,
+  useStatsStore,
   useTestimonialsStore,
   useVideosStore,
 } from "../stores";
@@ -27,6 +28,7 @@ const storesByTable = {
   certificates: useCertificatesStore,
   testimonials: useTestimonialsStore,
   social_links: useSocialLinksStore,
+  stats: useStatsStore,
 };
 
 export function invalidateTable(table) {

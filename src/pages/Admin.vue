@@ -52,7 +52,7 @@
             </label>
             <label v-else-if="field.type === 'number'">
               {{ field.label }}
-              <input v-model.number="draft[field.key]" type="number" min="0" :max="field.key === 'stars' ? 5 : 100" />
+              <input v-model.number="draft[field.key]" type="number" min="0" :step="field.step || '1'" :max="field.max ?? (field.key === 'stars' ? 5 : field.step ? undefined : 100)" :required="field.required" />
             </label>
             <label v-else-if="field.type === 'checkbox'" class="check">
               <input v-model="draft[field.key]" type="checkbox" />
@@ -191,7 +191,7 @@ const current = computed(() => resources.find((item) => item.id === route.params
 const pendingLabel = computed(() => (pending.value ? labelOf(pending.value) : ""));
 
 function labelOf(entry) {
-  return entry.full_name || entry.title_fr || entry.name_fr || entry.author_name || entry.platform || entry.slug || "Sans titre";
+  return entry.full_name || entry.title_fr || entry.name_fr || entry.label_fr || entry.author_name || entry.platform || entry.slug || "Sans titre";
 }
 
 function preview(path) {

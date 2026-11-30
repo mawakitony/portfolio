@@ -57,6 +57,16 @@ export const resources = [
     fields: [...pair("title", "Titre"), ...pair("description", "Description").map((field) => ({ ...field, type: "textarea" }))],
   },
   {
+    id: "stats",
+    table: "stats",
+    label: "Chiffres clés",
+    fields: [
+      { key: "value", label: "Valeur", type: "number", required: true, step: "any" },
+      { key: "suffix", label: "Suffixe" },
+      ...pair("label", "Libellé").map((field) => (field.key.endsWith("_fr") ? { ...field, required: true } : field)),
+    ],
+  },
+  {
     id: "projects",
     table: "projects",
     label: "Projets",

@@ -63,6 +63,11 @@ export const useSocialLinksStore = defineContentStore("socialLinks", {
   fallback: () => fallbackBundle.socialLinks,
 });
 
+export const useStatsStore = defineContentStore("stats", {
+  table: "stats",
+  fallback: () => [],
+});
+
 const publicStores = [
   useProfileStore,
   useSettingsStore,
@@ -76,6 +81,7 @@ const publicStores = [
   useCertificatesStore,
   useTestimonialsStore,
   useSocialLinksStore,
+  useStatsStore,
 ];
 
 export function loadPublicContent() {
