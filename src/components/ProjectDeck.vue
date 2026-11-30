@@ -249,6 +249,7 @@ onUnmounted(() => {
   box-shadow: 0 18px 40px rgba(21, 19, 15, 0.16);
   touch-action: pan-y;
   transform-origin: 50% 50%;
+  will-change: transform;
 }
 
 .deck-shade,

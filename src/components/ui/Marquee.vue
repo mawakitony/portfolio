@@ -62,6 +62,7 @@ onUnmounted(() => stop());
   display: flex;
   width: max-content;
   animation: ui-marquee 36s linear infinite;
+  will-change: transform;
 }
 
 .tile {

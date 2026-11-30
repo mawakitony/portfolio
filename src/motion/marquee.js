@@ -54,13 +54,24 @@ export function attachMarquee(root) {
     root.addEventListener("pointerleave", resume);
     root.addEventListener("focusin", pause);
     root.addEventListener("focusout", resume);
+    let running = false;
+    const sync = () => {
+      if (visible && !running) {
+        measure();
+        lastTime = performance.now();
+        gsap.ticker.add(tick);
+        running = true;
+      } else if (!visible && running) {
+        gsap.ticker.remove(tick);
+        running = false;
+      }
+    };
     const observer = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) measure();
+      sync();
     });
     observer.observe(root);
     window.addEventListener("resize", measure);
-    gsap.ticker.add(tick);
 
     stop = () => {
       gsap.ticker.remove(tick);

@@ -254,9 +254,9 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
         armNudge(7000);
       },
     })
-      .to(node, { x: -28, rotation: -2.2, duration: 0.42, ease: "power2.out" })
-      .to(node, { x: 20, rotation: 1.4, duration: 0.5, ease: "power2.inOut" })
-      .to(node, { x: 0, rotation: 0, duration: 1, ease: "elastic.out(1, 0.5)" });
+      .to(node, { x: -28, rotation: -2.2, duration: 0.42, ease: "power2.out", force3D: true })
+      .to(node, { x: 20, rotation: 1.4, duration: 0.5, ease: "power2.inOut", force3D: true })
+      .to(node, { x: 0, rotation: 0, duration: 1, ease: "elastic.out(1, 0.5)", force3D: true });
   }
 
   function armNudge(delay) {
