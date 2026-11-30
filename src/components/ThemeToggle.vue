@@ -2,11 +2,11 @@
   <button
     type="button"
     class="theme-toggle"
-    :aria-label="isDark ? t('theme.toLight') : t('theme.toDark')"
-    :aria-pressed="isDark"
-    @click="toggle"
+    :aria-label="dark ? t('theme.toLight') : t('theme.toDark')"
+    :aria-pressed="dark"
+    @click="onClick"
   >
-    <svg v-if="isDark" viewBox="0 0 24 24" aria-hidden="true">
+    <svg v-if="dark" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 4.5V3m0 18v-1.5M4.5 12H3m18 0h-1.5M6.4 6.4 5.3 5.3m12.4 12.4 1.1 1.1M6.4 17.6l-1.1 1.1m12.4-12.4 1.1-1.1M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
     </svg>
     <svg v-else viewBox="0 0 24 24" aria-hidden="true">
@@ -16,11 +16,30 @@
 </template>
 
 <script setup>
+import { onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useTheme } from "../composables/useTheme";
 
 const { t } = useI18n();
-const { isDark, toggle } = useTheme();
+const dark = ref(false);
+let observer;
+
+function sync() {
+  dark.value = document.documentElement.getAttribute("data-theme") === "dark";
+}
+
+async function onClick(event) {
+  const { toggleTheme } = await import("../lib/themeToggle.js");
+  await toggleTheme(event);
+  sync();
+}
+
+onMounted(() => {
+  sync();
+  observer = new MutationObserver(sync);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+});
+
+onUnmounted(() => observer?.disconnect());
 </script>
 
 <style scoped>
