@@ -264,9 +264,9 @@ onUnmounted(() => {
   border-radius: 28px;
   background:
     radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--accent-deep) 75%, transparent), transparent 52%),
-    var(--ink);
-  color: var(--paper);
-  box-shadow: 0 18px 40px rgba(21, 19, 15, 0.16);
+    var(--ink-section);
+  color: var(--ink-section-text);
+  box-shadow: var(--shadow);
   touch-action: pan-y;
   transform-origin: 50% 50%;
   user-select: none;
@@ -285,7 +285,7 @@ onUnmounted(() => {
 
 .deck-shade {
   z-index: 3;
-  background: #15130f;
+  background: var(--ink-section);
   opacity: 0;
 }
 
@@ -299,7 +299,7 @@ onUnmounted(() => {
 
 .deck-lift {
   z-index: -1;
-  box-shadow: 0 34px 70px -20px rgba(21, 19, 15, 0.32);
+  box-shadow: 0 34px 70px -20px color-mix(in srgb, var(--text) 32%, transparent);
   opacity: 0;
 }
 
@@ -337,7 +337,7 @@ onUnmounted(() => {
   height: 84px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--paper);
+  color: var(--ink-section-text);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.12em;
@@ -356,17 +356,17 @@ onUnmounted(() => {
 }
 
 .card :deep(.ui-browser) {
-  border-color: color-mix(in srgb, var(--paper) 16%, transparent);
-  background: var(--ink);
+  border-color: color-mix(in srgb, var(--ink-section-text) 16%, transparent);
+  background: var(--ink-section);
   box-shadow: none;
 }
 
 .card :deep(.ui-browser-bar) {
-  background: color-mix(in srgb, var(--paper) 8%, var(--ink));
+  background: color-mix(in srgb, var(--ink-section-text) 8%, var(--ink-section));
 }
 
 .card :deep(.ui-browser-url) {
-  color: color-mix(in srgb, var(--paper) 72%, transparent);
+  color: color-mix(in srgb, var(--ink-section-text) 72%, transparent);
 }
 
 .cat {
@@ -375,7 +375,7 @@ onUnmounted(() => {
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--paper) 78%, transparent);
+  color: color-mix(in srgb, var(--ink-section-text) 78%, transparent);
 }
 
 .name {
@@ -404,8 +404,8 @@ onUnmounted(() => {
   height: 48px;
   border: 1px solid var(--line-strong);
   border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ink-section-text);
+  color: var(--ink-section);
   cursor: pointer;
 }
 

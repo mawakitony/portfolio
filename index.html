@@ -3,6 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f3ee" />
+    <script>
+      (function () {
+        try {
+          var key = "portfolio-theme";
+          var value = localStorage.getItem(key);
+          var dark = value === "sombre" || (value !== "clair" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#121110" : "#f6f3ee");
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://ettodoqosqyhfciilmlf.supabase.co" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="icon" type="image/png" href="/favicon-32.png?v=6" />
@@ -50,7 +64,7 @@
   </head>
   <body>
     <noscript>
-      <main style="max-width: 40rem; margin: 48px auto; padding: 0 20px; color: #15130f; font-family: Georgia, 'Times New Roman', serif">
+      <main style="max-width: 40rem; margin: 48px auto; padding: 0 20px; color: CanvasText; background: Canvas; font-family: Georgia, 'Times New Roman', serif">
         <h1 style="margin: 0 0 16px; font-size: 2.5rem; line-height: 1.1">Mawaki Assiki</h1>
         <p style="font-size: 1.2rem; line-height: 1.5">
           Des sites qui transforment vos visiteurs en utilisateurs. Landing pages et sites marketing pour startups et SaaS : rapides, clairs, pensés pour l'inscription.

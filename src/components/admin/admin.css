@@ -6,7 +6,7 @@
 }
 
 .admin-app :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -71,7 +71,7 @@
 
 .admin-side button[aria-current="page"] {
   background: var(--accent);
-  color: var(--paper);
+  color: var(--accent-contrast);
 }
 
 .admin-side button:hover,
@@ -123,7 +123,7 @@
   padding: 0 16px;
   border: 0;
   background: var(--accent);
-  color: var(--paper);
+  color: var(--accent-contrast);
   cursor: pointer;
   transition: background 180ms var(--ease);
 }
@@ -154,12 +154,12 @@
 }
 
 .admin-btn.danger {
-  background: #9f1239;
-  color: #fff;
+  background: var(--danger);
+  color: var(--danger-contrast);
 }
 
 .admin-btn.danger:hover {
-  background: #881337;
+  background: var(--danger-hover);
 }
 
 .admin-panel,
@@ -228,13 +228,13 @@
 
 .field-error,
 .auth-error {
-  color: #9f1239;
+  color: var(--danger);
   font-size: 14px;
 }
 
 .en-gap {
   margin: 0;
-  color: #9a3412;
+  color: var(--danger);
   font-size: 13px;
 }
 
@@ -304,7 +304,7 @@
 
 .status.is-on {
   background: var(--accent);
-  color: var(--paper);
+  color: var(--accent-contrast);
 }
 
 .status.is-off {
@@ -513,7 +513,7 @@
 }
 
 .confirm::backdrop {
-  background: rgba(21, 19, 15, 0.62);
+  background: var(--overlay);
 }
 
 .confirm h2 {
@@ -542,7 +542,7 @@
 
 .warn {
   margin: 0;
-  color: #9a3412;
+  color: var(--danger);
 }
 
 @media (max-width: 767px) {
@@ -560,7 +560,7 @@
     inset: 0;
     z-index: 20;
     border: 0;
-    background: rgba(21, 19, 15, 0.46);
+    background: var(--overlay);
   }
 
   .admin-side {

@@ -63,7 +63,7 @@ onMounted(() => {
   padding: 10px 14px;
   border-radius: 8px;
   background: var(--accent);
-  color: var(--paper);
+  color: var(--accent-contrast);
   font-weight: 600;
   transform: translateY(-200%);
 }

@@ -53,7 +53,7 @@ onUnmounted(() => stop());
 }
 
 .wm-i.is-hot {
-  color: #0d7251;
+  color: var(--accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {

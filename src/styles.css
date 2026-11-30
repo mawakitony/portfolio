@@ -9,8 +9,8 @@
 html,
 body,
 #app {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--text);
 }
 
 body {

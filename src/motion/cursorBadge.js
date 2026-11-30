@@ -30,8 +30,8 @@ export function ensureCursorBadge() {
       place-items: center;
       width: 88px;
       height: 88px;
-      background: #0d7251;
-      color: #f6f3ee;
+      background: var(--accent);
+      color: var(--accent-contrast);
       font-family: "Geist Mono", ui-monospace, monospace;
       font-size: 11px;
       letter-spacing: 0.1em;
@@ -40,7 +40,7 @@ export function ensureCursorBadge() {
     .cursor-dot {
       width: 10px;
       height: 10px;
-      background: #f6f3ee;
+      background: var(--bg);
       mix-blend-mode: difference;
     }
   `;

@@ -92,7 +92,7 @@ function onClick(event) {
 .ui-btn.primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--paper);
+  color: var(--accent-contrast);
 }
 
 .ui-btn.primary .ui-btn-fill {
@@ -110,13 +110,13 @@ function onClick(event) {
 }
 
 .ui-btn.paper {
-  border-color: #fff;
-  background: #fff;
-  color: #15130f;
+  border-color: var(--ink-section-text);
+  background: var(--ink-section-text);
+  color: var(--ink-section);
 }
 
 .ui-btn.paper .ui-btn-fill {
-  background: #15130f;
+  background: var(--ink-section);
 }
 
 .ui-btn-roll {
@@ -144,7 +144,7 @@ function onClick(event) {
 @media (hover: hover) {
   .ui-btn.primary:hover,
   .ui-btn.primary:focus-visible {
-    color: var(--paper);
+    color: var(--accent-contrast);
   }
 
   .ui-btn.primary:hover .ui-btn-fill,
@@ -159,7 +159,7 @@ function onClick(event) {
 
   .ui-btn.paper:hover,
   .ui-btn.paper:focus-visible {
-    color: var(--paper);
+    color: var(--ink-section-text);
   }
 
   .ui-btn.paper:hover .ui-btn-fill,

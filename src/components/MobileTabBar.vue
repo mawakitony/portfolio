@@ -84,10 +84,10 @@ onUnmounted(() => {
     height: calc(64px + env(safe-area-inset-bottom, 0px));
     padding: 6px 8px env(safe-area-inset-bottom, 0px);
     border-radius: 24px 24px 0 0;
-    background: color-mix(in srgb, #15130f 92%, transparent);
-    color: #f6f3ee;
+    background: color-mix(in srgb, var(--ink-section) 92%, transparent);
+    color: var(--ink-section-text);
     backdrop-filter: blur(16px);
-    box-shadow: 0 -8px 30px color-mix(in srgb, #15130f 18%, transparent);
+    box-shadow: 0 -8px 30px color-mix(in srgb, var(--ink-section) 18%, transparent);
     animation: tabbar-in 250ms var(--ease);
   }
 }
@@ -99,7 +99,7 @@ onUnmounted(() => {
   justify-content: center;
   gap: 2px;
   min-height: 48px;
-  color: color-mix(in srgb, #f6f3ee 72%, transparent);
+  color: color-mix(in srgb, var(--ink-section-text) 72%, transparent);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -112,11 +112,11 @@ onUnmounted(() => {
 }
 
 .tab[aria-current="page"] {
-  color: #fff;
+  color: var(--ink-section-text);
 }
 
 .tab-center {
-  color: #fff;
+  color: var(--ink-section-text);
 }
 
 .orb {
@@ -125,12 +125,12 @@ onUnmounted(() => {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #0d7251;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .tab:focus-visible {
-  outline: 2px solid #f6f3ee;
+  outline: 2px solid var(--ink-section-text);
   outline-offset: -4px;
   border-radius: 12px;
 }

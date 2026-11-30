@@ -78,13 +78,13 @@ watch(
   padding: 56px 16px 16px;
   border: 0;
   border-radius: 24px;
-  background: #15130f;
-  color: #f6f3ee;
+  background: var(--ink-section);
+  color: var(--ink-section-text);
   text-align: center;
 }
 
 .light::backdrop {
-  background: color-mix(in srgb, #15130f 78%, transparent);
+  background: var(--overlay);
 }
 
 .light img {
@@ -98,10 +98,10 @@ watch(
 .icon {
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid color-mix(in srgb, #f6f3ee 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink-section-text) 40%, transparent);
   border-radius: 999px;
   background: transparent;
-  color: #f6f3ee;
+  color: var(--ink-section-text);
   cursor: pointer;
 }
 
@@ -117,7 +117,7 @@ watch(
 }
 
 .icon:focus-visible {
-  outline: 2px solid #f6f3ee;
+  outline: 2px solid var(--ink-section-text);
   outline-offset: 3px;
 }
 

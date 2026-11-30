@@ -72,8 +72,9 @@ function toTop() {
   overflow: hidden;
   margin-top: 80px;
   padding: 48px 0 24px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--ink-section);
+  color: var(--ink-section-text);
+  border-top: 1px solid var(--ink-section-edge, transparent);
 }
 
 .site-footer-top,
@@ -103,7 +104,7 @@ function toTop() {
   padding: 32px;
   border-radius: 50%;
   background: var(--accent);
-  color: var(--paper);
+  color: var(--accent-contrast);
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 600;
@@ -129,7 +130,7 @@ function toTop() {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--paper);
+  color: var(--ink-section-text);
 }
 
 .site-footer nav a,
@@ -153,7 +154,7 @@ function toTop() {
 
 .site-footer p:not(.site-wordmark) {
   margin: 0 0 8px;
-  color: color-mix(in srgb, var(--paper) 72%, transparent);
+  color: color-mix(in srgb, var(--ink-section-text) 72%, transparent);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.12em;
@@ -187,10 +188,10 @@ function toTop() {
   display: none;
   align-items: center;
   justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--paper) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink-section-text) 20%, transparent);
   border-radius: 50%;
   background: transparent;
-  color: var(--paper);
+  color: var(--ink-section-text);
   cursor: pointer;
 }
 
@@ -200,7 +201,7 @@ function toTop() {
 }
 
 .site-top:focus-visible {
-  outline: 2px solid var(--paper);
+  outline: 2px solid var(--ink-section-text);
   outline-offset: 3px;
 }
 
@@ -218,8 +219,8 @@ function toTop() {
   gap: 16px;
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
-  color: color-mix(in srgb, var(--paper) 72%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--ink-section-text) 16%, transparent);
+  color: color-mix(in srgb, var(--ink-section-text) 72%, transparent);
   font-size: 0.95rem;
 }
 
@@ -237,9 +238,9 @@ function toTop() {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid color-mix(in srgb, var(--paper) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink-section-text) 20%, transparent);
   border-radius: 50%;
-  color: var(--paper);
+  color: var(--ink-section-text);
   transition: transform 0.4s var(--ease), border-color 0.4s var(--ease);
 }
 
@@ -322,7 +323,7 @@ function toTop() {
 
   :deep(.site-social:hover),
   :deep(.site-social:focus-visible) {
-    border-color: var(--paper);
+    border-color: var(--ink-section-text);
     transform: translateY(-2px);
   }
 }

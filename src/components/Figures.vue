@@ -221,8 +221,8 @@ onUnmounted(() => {
   padding: 48px 0 48px clamp(20px, 4vw, 72px);
   overflow: clip;
   border-radius: 0;
-  background: #15130f;
-  color: #f6f3ee;
+  background: var(--ink-section);
+  color: var(--ink-section-text);
   min-width: 0;
   max-width: none;
 }
@@ -249,7 +249,7 @@ onUnmounted(() => {
 .num {
   position: relative;
   margin: 0;
-  color: #f6f3ee;
+  color: var(--ink-section-text);
   font-family: var(--font-display);
   font-size: clamp(3.5rem, 8vw, 7rem);
   font-weight: 600;
@@ -259,7 +259,7 @@ onUnmounted(() => {
 }
 
 .num.accent {
-  color: #5dcaa0;
+  color: var(--accent);
 }
 
 .sizer {
@@ -277,13 +277,13 @@ onUnmounted(() => {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #f6f3ee;
+  color: var(--ink-section-text);
 }
 
 .follow {
   margin: 36px 0 0;
   max-width: 8ch;
-  color: #f6f3ee;
+  color: var(--ink-section-text);
   font-family: var(--font-display);
   font-size: clamp(3.5rem, 7vw, 6.5rem);
   font-weight: 600;
@@ -304,9 +304,9 @@ onUnmounted(() => {
   justify-content: center;
   width: 48px;
   height: 48px;
-  border: 1px solid color-mix(in srgb, #f6f3ee 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink-section-text) 28%, transparent);
   border-radius: 50%;
-  color: #f6f3ee;
+  color: var(--ink-section-text);
 }
 
 .socials :deep(.fig-social svg) {
@@ -315,7 +315,7 @@ onUnmounted(() => {
 }
 
 .socials :deep(.fig-social:focus-visible) {
-  outline: 2px solid #f6f3ee;
+  outline: 2px solid var(--ink-section-text);
   outline-offset: 3px;
 }
 
@@ -337,19 +337,19 @@ onUnmounted(() => {
 }
 
 .actions a:first-child {
-  background: #f6f3ee;
-  color: #15130f;
+  background: var(--ink-section-text);
+  color: var(--ink-section);
 }
 
 .actions a:last-child {
-  border: 1px solid color-mix(in srgb, #f6f3ee 72%, transparent);
-  color: #f6f3ee;
+  border: 1px solid color-mix(in srgb, var(--ink-section-text) 72%, transparent);
+  color: var(--ink-section-text);
 }
 
 .actions a:focus-visible,
 .pause:focus-visible,
 .open:focus-visible {
-  outline: 2px solid #f6f3ee;
+  outline: 2px solid var(--ink-section-text);
   outline-offset: 3px;
 }
 
@@ -357,10 +357,10 @@ onUnmounted(() => {
   min-height: 44px;
   margin-bottom: 12px;
   padding: 0 16px;
-  border: 1px solid color-mix(in srgb, #f6f3ee 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink-section-text) 50%, transparent);
   border-radius: 999px;
   background: transparent;
-  color: #f6f3ee;
+  color: var(--ink-section-text);
   cursor: pointer;
 }
 
@@ -393,7 +393,7 @@ onUnmounted(() => {
   aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 24px;
-  background: #211e19;
+  background: color-mix(in srgb, var(--ink-section-text) 8%, var(--ink-section));
 }
 
 .poster img {
@@ -414,8 +414,8 @@ onUnmounted(() => {
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: #f6f3ee;
-  color: #15130f;
+  background: var(--ink-section-text);
+  color: var(--ink-section);
   cursor: pointer;
 }
 

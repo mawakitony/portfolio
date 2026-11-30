@@ -14,6 +14,7 @@
       </button>
     </div>
     <div class="admin-side-foot">
+      <ThemeToggle />
       <a :href="home" target="_blank" rel="noopener noreferrer">Voir le site</a>
       <button type="button" @click="$emit('logout')">Déconnexion</button>
     </div>
@@ -21,6 +22,8 @@
 </template>
 
 <script setup>
+import ThemeToggle from "../ThemeToggle.vue";
+
 defineProps({
   current: { type: String, default: "dashboard" },
   open: { type: Boolean, default: false },

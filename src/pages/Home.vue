@@ -367,8 +367,8 @@ function frameUrl(project) {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: #25d366;
-  color: #fff;
+  background: var(--whatsapp);
+  color: var(--whatsapp-contrast);
 }
 
 .wa-float {
@@ -377,14 +377,14 @@ function frameUrl(project) {
   right: 22px;
   bottom: 22px;
   flex: none;
-  box-shadow: 0 10px 28px rgba(37, 211, 102, 0.45);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--whatsapp) 45%, transparent);
 }
 
 .wa-btn::after {
   content: "";
   position: absolute;
   inset: -7px;
-  border: 1.5px solid #25d366;
+  border: 1.5px solid var(--whatsapp);
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
@@ -417,7 +417,7 @@ function frameUrl(project) {
 }
 
 .wa-btn:focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -506,8 +506,9 @@ function frameUrl(project) {
   min-height: 640px;
   margin: 0;
   overflow-x: clip;
+  border-top: 1px solid var(--ink-section-edge, transparent);
   border-radius: 0;
-  background: #15130f;
+  background: var(--ink-section);
 }
 
 .figures-slot :deep(.figures) {
@@ -520,7 +521,7 @@ function frameUrl(project) {
   min-height: 460px;
   margin-inline: auto;
   border-radius: 28px;
-  background: var(--ink);
+  background: var(--ink-section);
 }
 
 .hero-fallback {
@@ -529,8 +530,8 @@ function frameUrl(project) {
   padding: 28px;
   background:
     radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--accent-deep) 75%, transparent), transparent 52%),
-    var(--ink);
-  color: var(--paper);
+    var(--ink-section);
+  color: var(--ink-section-text);
 }
 
 .hero-fallback p {
@@ -624,14 +625,14 @@ function frameUrl(project) {
   overflow-x: clip;
   min-height: 460px;
   border-radius: 0;
-  background: #12343f;
-  color: #f6f3ee;
+  background: var(--ink-section);
+  color: var(--ink-section-text);
 }
 
 .cases-band-photo {
   position: relative;
   min-height: 320px;
-  background: #071018;
+  background: var(--accent-deep);
 }
 
 .cases-band-photo img {
@@ -653,7 +654,7 @@ function frameUrl(project) {
 
 .cases-band-kicker {
   margin: 0;
-  color: #5dcaa0;
+  color: var(--accent);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.16em;
@@ -679,7 +680,7 @@ function frameUrl(project) {
 .cases-band-copy p {
   max-width: 42ch;
   margin: 0;
-  color: color-mix(in srgb, #f6f3ee 82%, transparent);
+  color: color-mix(in srgb, var(--ink-section-text) 82%, transparent);
   font-size: 1.05rem;
   line-height: 1.55;
 }
@@ -737,7 +738,7 @@ function frameUrl(project) {
   padding: 36px;
   border-radius: var(--radius-card);
   background: var(--accent);
-  color: var(--paper);
+  color: var(--accent-contrast);
 }
 
 .ask h2 {
@@ -769,7 +770,7 @@ function frameUrl(project) {
   padding: 0 22px;
   border-radius: 18px;
   background: var(--accent-deep);
-  color: var(--paper);
+  color: var(--accent-contrast);
   font-weight: 600;
   transition: background-color 0.4s var(--ease);
 }
@@ -837,7 +838,7 @@ function frameUrl(project) {
 
   .choices a:hover,
   .choices a:focus-visible {
-    background: #063d2d;
+    background: var(--accent-hover);
   }
 
   .choices a:hover::after,

@@ -7,6 +7,10 @@ export default {
     fr: "FR",
     en: "EN",
   },
+  theme: {
+    toDark: "Switch to dark mode",
+    toLight: "Switch to light mode",
+  },
   nav: {
     home: "Home",
     about: "About",

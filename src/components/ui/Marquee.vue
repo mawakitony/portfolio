@@ -55,7 +55,7 @@ defineProps({
   height: 56px;
   margin: 12px;
   border-radius: 14px;
-  background: var(--paper);
+  background: var(--logo-tile);
 }
 
 .tile img {

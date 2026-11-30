@@ -196,7 +196,7 @@
 }
 
 .public-note.error {
-  color: #8a2e24;
+  color: var(--danger);
 }
 
 @media (prefers-reduced-motion: reduce) {

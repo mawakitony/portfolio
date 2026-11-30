@@ -34,6 +34,7 @@
           <button type="button" :class="{ active: locale === 'fr' }" @click="setLocale('fr')">{{ t("lang.fr") }}</button>
           <button type="button" :class="{ active: locale === 'en' }" @click="setLocale('en')">{{ t("lang.en") }}</button>
         </div>
+        <ThemeToggle class="theme-desktop" />
         <Button to="/contact" arrow>{{ t("site.start") }}</Button>
         <button
           class="site-menu"
@@ -48,6 +49,9 @@
     </div>
     <Transition name="site-menu">
     <nav v-if="open" id="site-mobile-nav" class="site-mobile" :aria-label="t('site.navLabel')">
+      <div class="site-mobile-tools">
+        <ThemeToggle />
+      </div>
       <NavAnchor v-for="item in items" :key="item.label" :to="item.to" @navigate="closeMenu">{{ item.label }}</NavAnchor>
       <Button to="/contact" arrow @click="closeMenu">{{ t("site.start") }}</Button>
     </nav>
@@ -61,6 +65,7 @@ import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import Button from "./ui/Button.vue";
 import NavAnchor from "./NavAnchor.vue";
+import ThemeToggle from "./ThemeToggle.vue";
 import { mobileMenuOpen } from "../composables/mobileChrome";
 
 const { t, locale } = useI18n();
@@ -219,7 +224,7 @@ onUnmounted(() => {
   left: 6px;
   height: calc(100% - 12px);
   border-radius: var(--radius-pill);
-  background: #15130f;
+  background: var(--text);
   opacity: 0;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), width 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
 }
@@ -278,6 +283,12 @@ onUnmounted(() => {
   display: none;
 }
 
+.site-mobile-tools {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 0 8px;
+}
+
 .site-menu-enter-active,
 .site-menu-leave-active {
   transition: opacity 250ms var(--ease), transform 250ms var(--ease);
@@ -306,7 +317,8 @@ onUnmounted(() => {
   }
 
   .site-nav,
-  .site-tools :deep(.ui-btn) {
+  .site-tools :deep(.ui-btn),
+  .theme-desktop {
     display: none;
   }
 
@@ -327,7 +339,7 @@ onUnmounted(() => {
   .site-nav :deep(a:hover),
   .site-nav a:focus-visible,
   .site-nav :deep(a:focus-visible) {
-    color: var(--paper);
+    color: var(--bg);
   }
 
   .site-nav a:hover .nav-roll-inner,
