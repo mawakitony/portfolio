@@ -202,7 +202,7 @@ onUnmounted(() => observer?.disconnect());
   display: grid;
   gap: 28px;
   margin: 0;
-  padding: 36px 0 36px clamp(20px, 4vw, 72px);
+  padding: 48px 0 48px clamp(20px, 4vw, 72px);
   overflow: hidden;
   border-radius: 0;
   background: #15130f;
@@ -254,8 +254,7 @@ onUnmounted(() => observer?.disconnect());
   inset: 0 auto auto 0;
 }
 
-.label,
-.follow {
+.label {
   margin: 8px 0 0;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -265,7 +264,14 @@ onUnmounted(() => observer?.disconnect());
 }
 
 .follow {
-  margin-top: 28px;
+  margin: 36px 0 0;
+  max-width: 8ch;
+  color: #f6f3ee;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
 }
 
 .socials {
@@ -345,11 +351,13 @@ onUnmounted(() => observer?.disconnect());
   width: 100%;
   max-width: 100%;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
 
 .track {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   width: max-content;
   animation: reel 48s linear infinite;
 }
@@ -361,7 +369,7 @@ onUnmounted(() => observer?.disconnect());
 .poster {
   position: relative;
   flex: none;
-  width: 220px;
+  width: 268px;
   aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 24px;
@@ -397,14 +405,14 @@ onUnmounted(() => observer?.disconnect());
 }
 
 @keyframes reel {
-  to { transform: translateX(calc(-50% - 8px)); }
+  to { transform: translateX(calc(-50% - 9px)); }
 }
 
 @media (min-width: 900px) {
   .figures {
     grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
     align-items: center;
-    padding: 56px 0 56px clamp(28px, 5vw, 88px);
+    padding: 72px 0 72px clamp(28px, 5vw, 88px);
   }
 }
 
