@@ -336,14 +336,14 @@ onUnmounted(() => {
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: #f15a24;
-  color: #fff;
+  background: var(--accent);
+  color: var(--paper);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   pointer-events: none;
-  box-shadow: 0 10px 24px rgba(241, 90, 36, 0.35);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .card-hit {

@@ -42,13 +42,10 @@
     <section class="cases-band">
       <div class="cases-band-photo">
         <img
-          v-if="featuredCase?.image"
-          :src="featuredCase.image"
-          :srcset="srcset(featuredCase)"
-          sizes="(max-width: 767px) 100vw, 50vw"
-          :width="featuredCase.imageWidth || 1200"
-          :height="featuredCase.imageHeight || 800"
-          :alt="featuredCase.titre"
+          :src="casesPhoto"
+          width="735"
+          height="412"
+          alt=""
           loading="lazy"
           decoding="async"
         />
@@ -147,6 +144,8 @@ import { coarsePointer, enqueueMotion } from "../motion/queue";
 import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
 
 const { t, locale } = useI18n();
+const assetBase = import.meta.env.BASE_URL || "/";
+const casesPhoto = `${assetBase.endsWith("/") ? assetBase : `${assetBase}/`}cases-handshake.webp`;
 const pageRef = ref(null);
 const figuresView = shallowRef(null);
 let stopMagnet = () => {};
@@ -438,7 +437,7 @@ function frameUrl(project) {
 }
 
 .hero :deep(.ui-eyebrow) {
-  animation: hero-fade 0.4s var(--ease) both;
+  animation: hero-rise 0.4s var(--ease) both;
 }
 
 .hero :deep(.w-i) {
@@ -454,20 +453,19 @@ function frameUrl(project) {
 
 @keyframes hero-word {
   from {
-    transform: translateY(110%);
+    transform: translateY(8px);
   }
 }
 
 @keyframes hero-up {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
 }
 
-@keyframes hero-fade {
+@keyframes hero-rise {
   from {
-    opacity: 0;
+    transform: translateY(8px);
   }
 }
 

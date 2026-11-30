@@ -66,7 +66,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  animation: hero-fade 0.4s var(--ease) both;
+  animation: hero-rise 0.4s var(--ease) both;
 }
 
 .hero .ui-section-title {
@@ -106,20 +106,19 @@
 
 @keyframes hero-word {
   from {
-    transform: translateY(110%);
+    transform: translateY(8px);
   }
 }
 
 @keyframes hero-up {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
 }
 
-@keyframes hero-fade {
+@keyframes hero-rise {
   from {
-    opacity: 0;
+    transform: translateY(8px);
   }
 }
 

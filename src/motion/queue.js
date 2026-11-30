@@ -1,5 +1,6 @@
 const tasks = [];
 let pumping = false;
+let startGate;
 let lcpReady;
 let deckSettled = false;
 let deckResolve = () => {};
@@ -49,10 +50,30 @@ function waitForLcp() {
   return lcpReady;
 }
 
+function waitToStart() {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("scroll", finish, true);
+      resolve();
+    };
+    window.addEventListener("scroll", finish, { capture: true, passive: true });
+    if ("requestIdleCallback" in window) window.requestIdleCallback(finish, { timeout: 3000 });
+    else window.setTimeout(finish, 3000);
+  });
+}
+
+function gate() {
+  if (!startGate) startGate = waitForLcp().then(() => waitToStart());
+  return startGate;
+}
+
 async function pump() {
   if (pumping) return;
   pumping = true;
-  await waitForLcp();
+  await gate();
   await idle();
   while (tasks.length) {
     tasks.sort((a, b) => a.priority - b.priority);
