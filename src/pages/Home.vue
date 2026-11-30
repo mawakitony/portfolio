@@ -51,6 +51,8 @@
           :title="item.titre"
           :problem="item.probleme"
           :result="item.resultat"
+          :back="backImage(item)"
+          :pills="casePills(item)"
           :to="`/mes-projets#${item.slug}`"
           :link-label="t('site.readCase')"
         />
@@ -121,8 +123,8 @@ import Marquee from "../components/ui/Marquee.vue";
 import ProjectDeck from "../components/ProjectDeck.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
 import { fallbackBundle } from "../data/fallback";
-import { localized, presentProject } from "../lib/content";
-import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
+import { assetUrl, localized, presentProject } from "../lib/content";
+import { useProjectImagesStore, useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStore } from "../stores";
 
 const { t, locale } = useI18n();
 const pageRef = ref(null);
@@ -139,6 +141,7 @@ onMounted(() => {
   else window.setTimeout(start, 500);
 });
 const projectsStore = useProjectsStore();
+const imagesStore = useProjectImagesStore();
 const servicesStore = useServicesStore();
 const skillsStore = useSkillsStore();
 const testimonialsStore = useTestimonialsStore();
@@ -222,6 +225,25 @@ const choices = computed(() => [
   { type: "redesign", label: t("site.choiceRedesign") },
   { type: "saas", label: t("site.choiceApp") },
 ]);
+
+function backImage(project) {
+  const extra = imagesStore.items.find((item) => item.project_id === project.id && item.is_published !== false && item.image_path);
+  if (extra) return assetUrl(extra.image_path, imagesStore.origin);
+  if (project.imageSm && project.imageSm !== project.image) return project.imageSm;
+  return "";
+}
+
+function casePills(project) {
+  const pills = [];
+  if (project.contexte) pills.push(project.contexte);
+  for (const tech of project.technologies || []) {
+    if (pills.length >= 3) break;
+    if (tech && !pills.includes(tech)) pills.push(tech);
+  }
+  const result = String(project.resultat || "").trim();
+  if (result && result.length <= 72 && !pills.includes(result)) pills.push(result);
+  return pills;
+}
 
 function srcset(project) {
   if (!project.imageSm || !project.imageWidth) return undefined;

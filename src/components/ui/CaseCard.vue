@@ -1,18 +1,26 @@
 <template>
-  <article :id="slug || undefined" class="case-card">
-    <div class="case-media">
-      <img
-        v-if="image"
-        :src="image"
-        :srcset="srcset"
-        :sizes="sizes"
-        :width="width || undefined"
-        :height="height || undefined"
-        :alt="title"
-        loading="lazy"
-        decoding="async"
-      />
-      <span v-else class="case-loading" role="status"></span>
+  <article :id="slug || undefined" class="case-card" data-cursor="view">
+    <div class="case-stack" :class="{ stacked: Boolean(back) }">
+      <div v-if="back" class="case-back" aria-hidden="true">
+        <img :src="back" alt="" :width="width || undefined" :height="height || undefined" loading="lazy" decoding="async" />
+      </div>
+      <div class="case-front">
+        <img
+          v-if="image"
+          :src="image"
+          :srcset="srcset"
+          :sizes="sizes"
+          :width="width || undefined"
+          :height="height || undefined"
+          :alt="title"
+          loading="lazy"
+          decoding="async"
+        />
+        <span v-else class="case-loading" role="status"></span>
+      </div>
+      <div v-if="pills.length" class="case-pills">
+        <span v-for="pill in pills" :key="pill">{{ pill }}</span>
+      </div>
     </div>
     <div class="case-body">
       <Eyebrow v-if="eyebrow">{{ eyebrow }}</Eyebrow>
@@ -38,6 +46,8 @@ defineProps({
   title: { type: String, default: "" },
   problem: { type: String, default: "" },
   result: { type: String, default: "" },
+  back: { type: String, default: "" },
+  pills: { type: Array, default: () => [] },
   to: { type: [String, Object], default: undefined },
   linkLabel: { type: String, default: "" },
 });
@@ -45,27 +55,67 @@ defineProps({
 
 <style scoped>
 .case-card {
-  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
   color: var(--ink);
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.45s var(--ease);
 }
 
-.case-media {
+.case-stack {
+  position: relative;
   aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: var(--surface-2);
+  margin: 16px 16px 0;
 }
 
-.case-media img {
+.case-front,
+.case-back {
+  position: absolute;
+  inset: 7% 5%;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface-2);
+  transition: transform 450ms var(--ease);
+}
+
+.case-back {
+  transform: rotate(-6deg) translate(-6%, 8%);
+}
+
+.case-front {
+  transform: rotate(2deg);
+  box-shadow: 0 16px 30px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.case-front img,
+.case-back img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top;
-  transition: transform 0.4s var(--ease);
+}
+
+.case-pills {
+  position: absolute;
+  z-index: 2;
+  left: 8%;
+  bottom: 12%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 78%;
+}
+
+.case-pills span {
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .case-loading {
@@ -125,9 +175,14 @@ defineProps({
     transform: translateY(-4px);
   }
 
-  .case-card:hover img,
-  .case-card:focus-within img {
-    transform: scale(1.03);
+  .case-card:hover .case-back,
+  .case-card:focus-within .case-back {
+    transform: rotate(-8deg) translate(-10%, 4%);
+  }
+
+  .case-card:hover .case-front,
+  .case-card:focus-within .case-front {
+    transform: rotate(0deg) scale(1.03);
   }
 
   .case-body a:hover,
@@ -147,6 +202,9 @@ defineProps({
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .case-loading { animation: none; }
+  .case-loading,
+  .case-card,
+  .case-front,
+  .case-back { transition: none; animation: none; }
 }
 </style>

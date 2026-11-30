@@ -43,6 +43,8 @@
           :title="item.titre"
           :problem="item.probleme"
           :result="item.resultat"
+          :back="backImage(item)"
+          :pills="casePills(item)"
         />
         <p v-if="item.lien_demo || item.lien_github || (item.kind === 'poster' && item.image)" class="links">
           <a v-if="item.lien_demo" :href="item.lien_demo" target="_blank" rel="noopener noreferrer">{{ t("projectsPage.viewDemo") }}</a>
@@ -64,7 +66,7 @@ import { useI18n } from "vue-i18n";
 import CaseCard from "../components/ui/CaseCard.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
 import { assetUrl, presentProject } from "../lib/content";
-import { usePostersStore, useProjectsStore, useVideosStore } from "../stores";
+import { usePostersStore, useProjectImagesStore, useProjectsStore, useVideosStore } from "../stores";
 
 const route = useRoute();
 const pageRef = ref(null);
@@ -72,6 +74,7 @@ useReveal(pageRef);
 useCursorBadge();
 const { t, locale } = useI18n();
 const projectsStore = useProjectsStore();
+const imagesStore = useProjectImagesStore();
 const postersStore = usePostersStore();
 const videos = useVideosStore();
 const active = ref("all");
@@ -99,6 +102,25 @@ const visible = computed(() =>
       .includes(searchQuery.value);
   })
 );
+function backImage(project) {
+  const extra = imagesStore.items.find((item) => item.project_id === project.id && item.is_published !== false && item.image_path);
+  if (extra) return assetUrl(extra.image_path, imagesStore.origin);
+  if (project.imageSm && project.imageSm !== project.image) return project.imageSm;
+  return "";
+}
+
+function casePills(project) {
+  const pills = [];
+  if (project.contexte) pills.push(project.contexte);
+  for (const tech of project.technologies || []) {
+    if (pills.length >= 3) break;
+    if (tech && !pills.includes(tech)) pills.push(tech);
+  }
+  const result = String(project.resultat || "").trim();
+  if (result && result.length <= 72 && !pills.includes(result)) pills.push(result);
+  return pills;
+}
+
 const video = computed(() => {
   const row = videos.items.find((item) => item.placement === "hero" && item.page === "projects" && item.is_published !== false);
   if (!row) return { src: "" };

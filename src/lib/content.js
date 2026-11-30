@@ -86,6 +86,7 @@ export function presentProject(row, locale, origin) {
     probleme: localized(row, "problem", locale),
     solution: localized(row, "solution", locale),
     resultat: localized(row, "result", locale),
+    technologies: Array.isArray(row.technologies) ? row.technologies.filter(Boolean) : [],
     image: assetUrl(row.image_path, origin),
     imageSm: assetUrl(row.image_sm_path, origin),
     imageWidth: row.image_width,
