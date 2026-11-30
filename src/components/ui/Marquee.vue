@@ -21,6 +21,8 @@ defineProps({
 <style scoped>
 .ui-marquee {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
   border-block: 1px solid var(--line);
   background: var(--surface);

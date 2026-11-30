@@ -168,6 +168,8 @@ onMounted(() => {
   border-radius: 28px;
   background: #15130f;
   color: #f6f3ee;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .figures::before {
@@ -183,6 +185,8 @@ onMounted(() => {
 .reel-wrap {
   position: relative;
   z-index: 1;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .counters {
@@ -304,6 +308,8 @@ onMounted(() => {
 }
 
 .reel {
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
 }
 

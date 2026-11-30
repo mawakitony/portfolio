@@ -384,6 +384,8 @@ function frameUrl(project) {
 }
 
 .figures-slot {
+  min-width: 0;
+  max-width: 100%;
   min-height: 520px;
   margin: 8px 0 28px;
   border-radius: 28px;
