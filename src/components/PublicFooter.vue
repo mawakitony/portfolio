@@ -1,8 +1,11 @@
 <template>
-  <footer class="site-footer">
+  <footer class="site-footer ink-grain">
     <div class="site-footer-top">
       <RouterLink to="/contact" class="site-footer-cta" :aria-label="t('site.start')">
-        <span>{{ t("site.start") }}</span>
+        <span>{{ t("footer.startShort") }}</span>
+        <svg class="cta-arrow" viewBox="0 0 16 16" width="22" height="22" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </RouterLink>
       <nav :aria-label="t('footer.quickLinks')">
         <NavAnchor to="/mes-projets">{{ t("site.navProjects") }}</NavAnchor>
@@ -23,7 +26,9 @@
         </div>
       </div>
     </div>
-    <p class="site-wordmark">Mawaki Assiki</p>
+    <p class="site-wordmark" aria-label="Mawaki Assiki">
+      <Wordmark text="Mawaki Assiki" reveal wave />
+    </p>
     <div class="site-footer-bar">
       <span>{{ t("footer.copyright", { year }) }}</span>
       <div>
@@ -39,6 +44,7 @@ import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import NavAnchor from "./NavAnchor.vue";
 import SocialLinks from "./SocialLinks.vue";
+import Wordmark from "./ui/Wordmark.vue";
 import { getLenis } from "../composables/useSmoothScroll";
 
 defineProps({
@@ -69,15 +75,6 @@ function toTop() {
   color: var(--paper);
 }
 
-.site-footer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.16;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>");
-}
-
 .site-footer-top,
 .site-wordmark,
 .site-footer-bar {
@@ -95,19 +92,29 @@ function toTop() {
 }
 
 .site-footer-cta {
-  display: grid;
-  place-items: center;
-  width: 148px;
-  height: 148px;
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 200px;
+  height: 200px;
+  padding: 32px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--paper);
   font-family: var(--font-display);
+  font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.03em;
+  line-height: 1;
   text-align: center;
   transition: transform 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+
+.cta-arrow {
+  flex: 0 0 auto;
+  transition: transform 0.45s var(--ease);
 }
 
 .site-footer nav,
@@ -183,8 +190,16 @@ function toTop() {
   outline-offset: 3px;
 }
 
+.site-socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .site-footer-bar {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   margin-top: 20px;
@@ -192,6 +207,14 @@ function toTop() {
   border-top: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
   color: color-mix(in srgb, var(--paper) 72%, transparent);
   font-size: 0.95rem;
+}
+
+.site-footer-bar div {
+  align-items: baseline;
+}
+
+.site-footer-bar a {
+  align-items: baseline;
 }
 
 :deep(.site-social) {
@@ -238,14 +261,27 @@ function toTop() {
   }
 
   .site-footer-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
     font-family: var(--font-mono);
     font-size: 12px;
+    scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .site-footer-bar div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .site-wordmark {
+    scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-width: 800px) {
-  .site-footer-top,
-  .site-footer-bar {
+  .site-footer-top {
     grid-template-columns: 1fr;
     display: grid;
   }
@@ -256,6 +292,11 @@ function toTop() {
   .site-footer-cta:focus-visible {
     background: var(--accent-hover);
     transform: scale(1.04);
+  }
+
+  .site-footer-cta:hover .cta-arrow,
+  .site-footer-cta:focus-visible .cta-arrow {
+    transform: rotate(-45deg);
   }
 
   .site-footer nav a:hover::after,
@@ -272,9 +313,10 @@ function toTop() {
   }
 }
 
-@media (pointer: coarse) {
-  .site-footer::after {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  .site-footer-cta,
+  .cta-arrow {
+    transition: none;
   }
 }
 </style>

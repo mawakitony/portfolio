@@ -55,6 +55,7 @@ export default {
     emailPlaceholder: "Your email",
     newsletterOk: "OK",
     copyright: "© {year} Assiki Mawaki. All rights reserved.",
+    startShort: "Start",
     legal: "Legal notice",
     privacy: "Privacy policy",
   },

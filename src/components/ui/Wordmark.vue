@@ -1,0 +1,56 @@
+<template>
+  <span ref="root" class="wm" :class="{ 'is-reveal': reveal }" aria-hidden="true">
+    <span v-for="(ch, index) in chars" :key="index" class="wm-c">
+      <span class="wm-i">{{ ch === " " ? "\u00a0" : ch }}</span>
+    </span>
+  </span>
+</template>
+
+<script setup>
+import { computed, onMounted, onUnmounted, ref } from "vue";
+
+const props = defineProps({
+  text: { type: String, required: true },
+  reveal: { type: Boolean, default: false },
+  wave: { type: Boolean, default: false },
+});
+
+const root = ref(null);
+const chars = computed(() => [...props.text]);
+let stop = () => {};
+
+onMounted(() => {
+  const node = root.value;
+  if (!node) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) {
+    node.classList.remove("is-reveal");
+    return;
+  }
+  import("../../motion/wordmark.js").then((mod) => {
+    if (!root.value) return;
+    stop = mod.attachWordmark(root.value, { reveal: props.reveal, wave: props.wave });
+  });
+});
+
+onUnmounted(() => stop());
+</script>
+
+<style scoped>
+.wm-c {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+
+.wm-i {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wm.is-reveal .wm-i {
+    transform: translateY(120%);
+  }
+}
+</style>

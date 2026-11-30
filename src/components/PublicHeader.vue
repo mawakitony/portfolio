@@ -2,7 +2,9 @@
   <header class="site-header" :class="{ 'is-scrolled': scrolled }">
     <div class="site-header-bar">
       <RouterLink to="/" custom v-slot="{ href, navigate }">
-        <a :href="href" class="site-logo" @click="(event) => { navigate(event); closeMenu(); }">{{ t("site.logo") }}</a>
+        <a :href="href" class="site-logo" :aria-label="t('site.logo')" @click="(event) => { navigate(event); closeMenu(); }">
+          <Wordmark :text="t('site.logo')" wave />
+        </a>
       </RouterLink>
       <nav class="site-nav" :aria-label="t('site.navLabel')" @mouseleave="clearPill" @focusout="onNavFocusOut">
         <span class="site-pill" :style="pillStyle"></span>
@@ -50,6 +52,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import Wordmark from "./ui/Wordmark.vue";
 import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import Button from "./ui/Button.vue";
