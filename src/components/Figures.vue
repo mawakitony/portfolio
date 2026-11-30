@@ -202,13 +202,13 @@ onUnmounted(() => observer?.disconnect());
   display: grid;
   gap: 28px;
   margin: 0;
-  padding: 28px 20px 32px;
+  padding: 36px 0 36px clamp(20px, 4vw, 72px);
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: 0;
   background: #15130f;
   color: #f6f3ee;
   min-width: 0;
-  max-width: 100%;
+  max-width: none;
 }
 
 .copy,
@@ -217,6 +217,10 @@ onUnmounted(() => observer?.disconnect());
   z-index: 1;
   min-width: 0;
   max-width: 100%;
+}
+
+.copy {
+  padding-right: clamp(20px, 4vw, 72px);
 }
 
 .counters {
@@ -398,9 +402,9 @@ onUnmounted(() => observer?.disconnect());
 
 @media (min-width: 900px) {
   .figures {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1.28fr);
     align-items: center;
-    padding: 36px;
+    padding: 56px 0 56px clamp(28px, 5vw, 88px);
   }
 }
 

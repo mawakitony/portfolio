@@ -429,11 +429,11 @@ function frameUrl(project) {
 }
 
 .figures-slot {
-  min-width: 0;
-  max-width: 100%;
+  width: 100vw;
+  max-width: none;
   min-height: 520px;
-  margin: 8px 0 28px;
-  border-radius: 28px;
+  margin: 0 0 0 calc(50% - 50vw);
+  border-radius: 0;
   background: #15130f;
 }
 
