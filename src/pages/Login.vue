@@ -14,8 +14,8 @@
         </label>
         <p v-if="error" class="auth-error" role="alert">{{ error }}</p>
         <p v-if="notice" role="status">{{ notice }}</p>
-        <button type="submit" class="admin-btn" :disabled="sending">{{ sending ? "Connexion…" : "Se connecter" }}</button>
-        <button type="button" class="auth-link" :disabled="sending" @click="forgot">Mot de passe oublié</button>
+        <button type="submit" class="admin-btn" :disabled="sending">{{ mode === "login" && sending ? "Connexion…" : "Se connecter" }}</button>
+        <button type="button" class="auth-link" :disabled="sending" @click="forgot">{{ mode === "reset" && sending ? "Envoi…" : "Mot de passe oublié" }}</button>
       </form>
     </section>
   </div>
@@ -36,10 +36,12 @@ const password = ref("");
 const error = ref("");
 const notice = ref("");
 const sending = ref(false);
+const mode = ref("");
 
 async function submit() {
   error.value = "";
   notice.value = "";
+  mode.value = "login";
   sending.value = true;
   try {
     await auth.signIn(email.value.trim(), password.value);
@@ -48,6 +50,7 @@ async function submit() {
     error.value = caught?.message === "not-admin" ? "Ce compte n'est pas administrateur." : "E-mail ou mot de passe incorrect.";
   } finally {
     sending.value = false;
+    mode.value = "";
   }
 }
 
@@ -62,6 +65,7 @@ async function forgot() {
     error.value = "L'envoi de l'e-mail a échoué.";
     return;
   }
+  mode.value = "reset";
   sending.value = true;
   try {
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.value.trim(), {
@@ -73,6 +77,7 @@ async function forgot() {
     error.value = "L'envoi de l'e-mail a échoué.";
   } finally {
     sending.value = false;
+    mode.value = "";
   }
 }
 </script>
