@@ -40,12 +40,19 @@ onUnmounted(() => stop());
 .wm-c {
   display: inline-block;
   overflow: hidden;
-  vertical-align: top;
-  padding-bottom: 0.08em;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
 
 .wm-i {
   display: inline-block;
+  transform-origin: 50% 100%;
+  transition: color 0.3s;
+}
+
+.wm-i.is-hot {
+  color: #0d7251;
 }
 
 @media (prefers-reduced-motion: no-preference) {

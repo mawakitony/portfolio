@@ -26,7 +26,8 @@
         </div>
       </div>
     </div>
-    <p class="site-wordmark" aria-label="Mawaki Assiki">
+    <p class="site-wordmark">
+      <span class="sr-only">Mawaki Assiki</span>
       <Wordmark text="Mawaki Assiki" reveal wave />
     </p>
     <div class="site-footer-bar">
@@ -159,7 +160,20 @@ function toTop() {
   text-transform: uppercase;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .site-wordmark {
+  position: relative;
   margin-top: 28px;
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 8vw, 7rem);

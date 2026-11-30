@@ -3,7 +3,12 @@
     <div class="site-header-bar">
       <RouterLink to="/" custom v-slot="{ href, navigate }">
         <a :href="href" class="site-logo" :aria-label="t('site.logo')" @click="(event) => { navigate(event); closeMenu(); }">
-          <Wordmark :text="t('site.logo')" wave />
+          <span class="logo-roll">
+            <span class="logo-roll-inner">
+              <span>{{ t("site.logo") }}</span>
+              <span aria-hidden="true">{{ t("site.logo") }}</span>
+            </span>
+          </span>
         </a>
       </RouterLink>
       <nav class="site-nav" :aria-label="t('site.navLabel')" @mouseleave="clearPill" @focusout="onNavFocusOut">
@@ -52,7 +57,6 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import Wordmark from "./ui/Wordmark.vue";
 import { RouterLink, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import Button from "./ui/Button.vue";
@@ -158,6 +162,31 @@ onUnmounted(() => {
   font-weight: 600;
   letter-spacing: -0.03em;
   white-space: nowrap;
+}
+
+.logo-roll {
+  height: 1.2em;
+  line-height: 1.2em;
+  overflow: hidden;
+}
+
+.logo-roll-inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.logo-roll-inner > span {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+}
+
+@media (hover: hover) {
+  .site-logo:hover .logo-roll-inner,
+  .site-logo:focus-visible .logo-roll-inner {
+    transform: translateY(-1.2em);
+  }
 }
 
 .site-nav {
