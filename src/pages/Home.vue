@@ -84,6 +84,10 @@
       </ol>
     </section>
 
+    <div class="figures-slot">
+      <component :is="figuresView" v-if="figuresView" />
+    </div>
+
     <section class="ask" data-reveal>
       <h2>{{ t("site.projectAsk") }}</h2>
       <div class="choices" data-reveal-stagger>
@@ -106,7 +110,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, ref, shallowRef } from "vue";
 import { RouterLink } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useCursorBadge } from "../composables/useCursorBadge";
@@ -122,8 +126,18 @@ import { useProjectsStore, useServicesStore, useSkillsStore, useTestimonialsStor
 
 const { t, locale } = useI18n();
 const pageRef = ref(null);
+const figuresView = shallowRef(null);
 useReveal(pageRef);
 useCursorBadge();
+onMounted(() => {
+  const start = () => {
+    import("../components/Figures.vue").then((mod) => {
+      figuresView.value = mod.default;
+    });
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1600 });
+  else window.setTimeout(start, 500);
+});
 const projectsStore = useProjectsStore();
 const servicesStore = useServicesStore();
 const skillsStore = useSkillsStore();
@@ -345,6 +359,17 @@ function frameUrl(project) {
   from {
     opacity: 0;
   }
+}
+
+.figures-slot {
+  min-height: 520px;
+  margin: 8px 0 28px;
+  border-radius: 28px;
+  background: #15130f;
+}
+
+.figures-slot :deep(.figures) {
+  margin: 0;
 }
 
 .hero-deck-skeleton {
