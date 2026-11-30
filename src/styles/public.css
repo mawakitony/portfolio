@@ -100,9 +100,6 @@
   animation: hero-up 0.6s var(--ease) 0.45s both;
 }
 
-.hero .hero-visual {
-  animation: hero-visual 1s var(--ease) 0.1s both;
-}
 
 @keyframes hero-word {
   from {
@@ -123,12 +120,6 @@
   }
 }
 
-@keyframes hero-visual {
-  from {
-    transform: translateY(40px) scale(0.96);
-  }
-}
-
 .hero .ui-section-title em {
   font-family: var(--font-serif);
   font-style: italic;
@@ -145,16 +136,9 @@
   margin-top: 28px;
 }
 
-.hero-visual,
-.hero-skeleton {
-  width: min(260px, 100%);
-  margin-inline: auto;
-  aspect-ratio: 260 / 447;
-}
-
 @media (min-width: 960px) {
   .hero {
-    grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.7fr);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
   }
 }
 

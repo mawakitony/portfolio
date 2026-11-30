@@ -31,12 +31,14 @@ async function fromSupabase(env) {
   });
   if (!response.ok) return null;
   const rows = await response.json();
-  const first = Array.isArray(rows) ? rows.find((row) => row.image_path) : null;
+  const first = Array.isArray(rows)
+    ? rows.find((row) => row.image_path && row.image_width && row.image_height && row.image_width >= row.image_height)
+    : null;
   return first ? describe(first, origin) : null;
 }
 
 function fromFallback() {
-  const first = projets.find((item) => item.image);
+  const first = projets.find((item) => item.image && item.imageWidth && item.imageHeight && item.imageWidth >= item.imageHeight);
   return first ? describe(first, "") : null;
 }
 

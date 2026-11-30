@@ -12,19 +12,8 @@
           <Button to="/mes-projets" variant="ghost" arrow>{{ t("site.cases") }}</Button>
         </div>
       </div>
-      <div v-if="hero" class="hero-visual">
-        <MediaFrame
-          :src="hero.image"
-          :srcset="srcset(hero)"
-          sizes="(max-width: 960px) 92vw, 480px"
-          :width="hero.imageWidth"
-          :height="hero.imageHeight"
-          :alt="hero.titre"
-          :url="frameUrl(hero)"
-          eager
-        />
-      </div>
-      <div v-else-if="loading" class="hero-skeleton" role="status"></div>
+      <ProjectDeck v-if="deck.length" :cards="deck" />
+      <div v-else-if="loading" class="hero-deck-skeleton" role="status"></div>
     </section>
 
     <Marquee v-if="skillNames.length" data-reveal :items="skillNames" />
@@ -117,7 +106,7 @@ import { useReveal } from "../composables/useReveal";
 import Button from "../components/ui/Button.vue";
 import CaseCard from "../components/ui/CaseCard.vue";
 import Marquee from "../components/ui/Marquee.vue";
-import MediaFrame from "../components/ui/MediaFrame.vue";
+import ProjectDeck from "../components/ProjectDeck.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
 import { fallbackBundle } from "../data/fallback";
 import { localized, presentProject } from "../lib/content";
@@ -148,11 +137,35 @@ const placeholderCases = computed(() =>
 const placeholderOffers = computed(() =>
   fallbackBundle.services.filter((item) => item.is_published !== false).slice(0, 3)
 );
-const knownHero = computed(() => {
-  const row = fallbackBundle.projects.find((item) => item.is_published !== false && item.image_path);
-  return presentProject(row, locale.value, "remote");
+function landscape(item) {
+  const width = Number(item?.imageWidth) || 0;
+  const height = Number(item?.imageHeight) || 0;
+  return Boolean(item?.image) && width > 0 && height > 0 && width >= height;
+}
+
+function deckCard(item) {
+  return {
+    slug: item.slug,
+    titre: item.titre,
+    contexte: item.contexte,
+    image: item.image,
+    srcset: srcset(item),
+    imageWidth: item.imageWidth,
+    imageHeight: item.imageHeight,
+    alt: item.titre,
+    url: frameUrl(item),
+  };
+}
+
+const deck = computed(() => {
+  const ready = !["idle", "loading"].includes(projectsStore.status);
+  const source = ready
+    ? projects.value
+    : fallbackBundle.projects
+        .filter((item) => item.is_published !== false && item.image_path)
+        .map((item) => presentProject(item, locale.value, "remote"));
+  return source.filter(landscape).slice(0, 5).map(deckCard);
 });
-const hero = computed(() => projects.value.find((item) => item.image) || (loading.value ? knownHero.value : null));
 const proofs = computed(() => {
   const items = [];
   const ready = !["idle", "loading"].includes(projectsStore.status);
@@ -272,10 +285,6 @@ function frameUrl(project) {
   animation: hero-up 0.6s var(--ease) 0.45s both;
 }
 
-.hero .hero-visual {
-  animation: hero-visual 1s var(--ease) 0.1s both;
-}
-
 @keyframes hero-word {
   from {
     transform: translateY(110%);
@@ -295,14 +304,11 @@ function frameUrl(project) {
   }
 }
 
-@keyframes hero-visual {
-  from {
-    transform: translateY(40px) scale(0.96);
-  }
-}
-
-.hero-skeleton {
-  border-radius: 36px;
+.hero-deck-skeleton {
+  width: min(100%, 440px);
+  min-height: 460px;
+  margin-inline: auto;
+  border-radius: 28px;
   background: var(--ink);
 }
 
