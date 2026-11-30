@@ -58,6 +58,7 @@ const router = createRouter({
     { path: "/a-propos", name: "about", component: () => import("../pages/About.vue") },
     { path: "/competences", name: "skills", component: () => import("../pages/Skills.vue") },
     { path: "/mes-projets", name: "projects", component: () => import("../pages/Projects.vue") },
+    { path: "/projets/:slug", name: "project-case", component: () => import("../pages/ProjectCase.vue") },
     { path: "/contact", name: "contact", component: () => import("../pages/Contact.vue") },
     {
       path: "/mentions-legales",

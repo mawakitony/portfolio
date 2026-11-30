@@ -62,7 +62,7 @@
           :title="item.titre"
           :problem="item.probleme"
           :result="item.resultat"
-          :to="`/mes-projets#${item.slug}`"
+          :to="item.kind === 'poster' ? '/mes-projets?filtre=affiches' : `/projets/${item.slug}`"
           :link-label="t('site.readCase')"
         />
       </div>
@@ -115,8 +115,12 @@ const tools = computed(() => {
 });
 const recent = computed(() =>
   [
-    ...projectsStore.items.filter((item) => item.is_published !== false).map((item) => presentProject(item, locale.value, projectsStore.origin)),
-    ...postersStore.items.filter((item) => item.is_published !== false).map((item) => presentProject(item, locale.value, postersStore.origin)),
+    ...projectsStore.items
+      .filter((item) => item.is_published !== false)
+      .map((item) => ({ ...presentProject(item, locale.value, projectsStore.origin), kind: "web" })),
+    ...postersStore.items
+      .filter((item) => item.is_published !== false)
+      .map((item) => ({ ...presentProject(item, locale.value, postersStore.origin), kind: "poster" })),
   ].slice(0, 3)
 );
 const video = computed(() => {
