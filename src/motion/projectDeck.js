@@ -25,7 +25,7 @@ function storageSet(key, value) {
 
 export function attachProjectDeck(root, { onCommit, reduced }) {
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const hint = root.querySelector(".deck-hint");
+  const hint = root.querySelector(".deck-badge");
   let hovering = false;
   let dragging = false;
   let pointer = null;
@@ -39,7 +39,8 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
   let samples = [];
   let pointerType = "mouse";
   let liftTimer = 0;
-  let lifted = false;
+    let lifted = false;
+    let armed = false;
   let suppressTimer = 0;
   let nudgeTimer = 0;
   let nudgePlayed = 0;
@@ -64,18 +65,23 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
 
   function poseFor(place) {
     const fan = hovering && fine && !reduced;
-    if (place === 0) return { xPercent: 0, yPercent: 0, rotation: 0, scale: 1, autoAlpha: 1, shade: 0, z: 3 };
+    const narrow = window.innerWidth < 768;
+    if (place === 0) {
+      return narrow
+        ? { xPercent: -2, yPercent: 2, rotation: -8, scale: 1, autoAlpha: 1, shade: 0, z: 3 }
+        : { xPercent: -8, yPercent: 2, rotation: -11, scale: 1, autoAlpha: 1, shade: 0, z: 3 };
+    }
     if (place === 1) {
       return fan
-        ? { xPercent: -9, yPercent: 1, rotation: -6, scale: 0.95, autoAlpha: 1, shade: 0.22, z: 2 }
-        : { xPercent: 0, yPercent: -4, rotation: -2, scale: 0.95, autoAlpha: 1, shade: 0.22, z: 2 };
+        ? { xPercent: 8, yPercent: -4, rotation: 14, scale: 0.94, autoAlpha: 1, shade: 0.1, z: 2 }
+        : { xPercent: 2, yPercent: -6, rotation: 11, scale: 0.94, autoAlpha: 1, shade: 0.16, z: 2 };
     }
     if (place === 2) {
       return fan
-        ? { xPercent: 9, yPercent: 2, rotation: 6.5, scale: 0.9, autoAlpha: 1, shade: 0.4, z: 1 }
-        : { xPercent: 0, yPercent: -8, rotation: 2.5, scale: 0.9, autoAlpha: 1, shade: 0.4, z: 1 };
+        ? { xPercent: -4, yPercent: 0, rotation: -2, scale: 0.88, autoAlpha: 1, shade: 0.28, z: 1 }
+        : { xPercent: 0, yPercent: -10, rotation: 4, scale: 0.88, autoAlpha: 1, shade: 0.38, z: 1 };
     }
-    return { xPercent: 0, yPercent: -8, rotation: 0, scale: 0.85, autoAlpha: 0, shade: 0, z: 0 };
+    return { xPercent: 8, yPercent: -12, rotation: 0, scale: 0.85, autoAlpha: 0, shade: 0, z: 0 };
   }
 
   function applyPose(node, pose, duration, ease = "expo.out") {
@@ -95,10 +101,6 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
     if (duration > 0) {
       gsap.to(node, { ...vars, duration, ease, overwrite: "auto" });
       if (shade) gsap.to(shade, { opacity: pose.shade, duration, ease, overwrite: "auto" });
-    } else if (placeOf(node) === 0) {
-      gsap.set(node, { clearProps: "transform,opacity,visibility" });
-      gsap.set(node, { transformOrigin: "50% 50%" });
-      if (shade) gsap.set(shade, { opacity: 0 });
     } else {
       gsap.set(node, vars);
       if (shade) gsap.set(shade, { opacity: pose.shade });
@@ -168,22 +170,23 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
   function paint() {
     frame = 0;
     if (!card) return;
-    const rot = clampRot(x * 0.06);
+    const front = poseFor(0);
+    const rot = clampRot(front.rotation + x * 0.06);
     gsap.set(card, { x, y, rotation: rot, transformOrigin: "50% 50%" });
     const behind = root.querySelector(".card.is-1");
     if (!behind || behind === card) return;
     const width = card.offsetWidth || 1;
     const n = Math.min(1, Math.abs(x) / (0.6 * width));
-    const fanX = hovering && fine ? -9 : 0;
+    const from = poseFor(1);
     gsap.set(behind, {
-      scale: 0.95 + 0.05 * n,
-      rotation: -2 * (1 - n),
-      yPercent: -4 * (1 - n),
-      xPercent: fanX * (1 - n),
+      scale: from.scale + (front.scale - from.scale) * n,
+      rotation: from.rotation + (front.rotation - from.rotation) * n,
+      yPercent: from.yPercent + (front.yPercent - from.yPercent) * n,
+      xPercent: from.xPercent + (front.xPercent - from.xPercent) * n,
       transformOrigin: "50% 50%",
     });
     const shade = behind.querySelector(".deck-shade");
-    if (shade) gsap.set(shade, { opacity: 0.22 * (1 - n) });
+    if (shade) gsap.set(shade, { opacity: from.shade * (1 - n) });
   }
 
   function schedule() {
@@ -232,7 +235,7 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
   function showHint() {
     if (!hint || hintShown || swiped()) return;
     hintShown = true;
-    gsap.fromTo(hint, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "expo.out" });
+    gsap.set(hint, { autoAlpha: 1, y: 0 });
   }
 
   function playNudge() {
@@ -250,13 +253,13 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
     gsap.timeline({
       onComplete: () => {
         delete node.dataset.nudging;
-        gsap.set(node, { x: 0, rotation: 0 });
+        gsap.set(node, { x: 0, rotation: poseFor(0).rotation });
         armNudge(7000);
       },
     })
-      .to(node, { x: -28, rotation: -2.2, duration: 0.42, ease: "power2.out", force3D: true })
-      .to(node, { x: 20, rotation: 1.4, duration: 0.5, ease: "power2.inOut", force3D: true })
-      .to(node, { x: 0, rotation: 0, duration: 1, ease: "elastic.out(1, 0.5)", force3D: true });
+      .to(node, { x: -28, rotation: poseFor(0).rotation - 2.2, duration: 0.42, ease: "power2.out", force3D: true })
+      .to(node, { x: 20, rotation: poseFor(0).rotation + 1.4, duration: 0.5, ease: "power2.inOut", force3D: true })
+      .to(node, { x: 0, rotation: poseFor(0).rotation, duration: 1, ease: "elastic.out(1, 0.5)", force3D: true });
   }
 
   function armNudge(delay) {
@@ -287,12 +290,14 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
     travel = 0;
     samples = [];
     lifted = false;
+    armed = false;
     remember(event);
     gsap.killTweensOf(node);
     window.clearTimeout(liftTimer);
     liftTimer = window.setTimeout(() => {
       if (!card || travel > TAP) return;
       lifted = true;
+      armed = true;
       const lift = card.querySelector(".deck-lift");
       gsap.to(card, { scale: 1.03, duration: 0.35, ease: "expo.out", overwrite: "auto" });
       if (lift) gsap.to(lift, { opacity: 1, duration: 0.35, ease: "expo.out", overwrite: "auto" });
@@ -306,17 +311,17 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
     travel = Math.max(travel, Math.hypot(dx, dy));
     const gate = pointerType === "touch" ? TOUCH_LOCK : TAP;
     if (!locked) {
-      if (travel < gate) return;
-      locked = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (!armed && travel < gate) return;
+      locked = armed || Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       if (locked === "y") {
         if (travel > TAP) markMoved();
         dropLift(0.4);
+        armed = false;
         pointer = null;
         origin = null;
         card = null;
         return;
       }
-      dropLift(0.4);
       dragging = true;
       card.setPointerCapture?.(event.pointerId);
     }
@@ -357,18 +362,20 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
     dropLift(0.4);
     if (moved) markMoved();
     if (!node) return;
+    armed = false;
     if (!fly) {
       if (moved || x || y) {
+        const pose = poseFor(0);
         gsap.to(node, {
           x: 0,
           y: 0,
-          rotation: 0,
+          xPercent: pose.xPercent,
+          yPercent: pose.yPercent,
+          rotation: pose.rotation,
+          scale: pose.scale,
           duration: 1,
           ease: "elastic.out(1, 0.6)",
           overwrite: "auto",
-          onComplete: () => {
-            if (topCard() === node) gsap.set(node, { clearProps: "transform" });
-          },
         });
         layout(0.9);
       }
@@ -395,7 +402,7 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
       duration,
       ease: "power2.out",
       overwrite: "auto",
-      onUpdate: () => gsap.set(node, { rotation: clampRot(gsap.getProperty(node, "x") * 0.06) }),
+      onUpdate: () => gsap.set(node, { rotation: clampRot(poseFor(0).rotation + gsap.getProperty(node, "x") * 0.06) }),
       onComplete: () => finishMove(node, dir, true),
     });
   }
@@ -492,7 +499,7 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
   function onLeave() {
     hovering = false;
     if (!dragging) layout(0.8);
-    armNudge(1200);
+    armNudge(4000);
   }
 
   if (!reduced && fine) {
@@ -500,11 +507,22 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
     root.addEventListener("pointerleave", onLeave);
   }
 
+  function blockNativeDrag(event) {
+    if (armed || dragging || event.type === "dragstart") event.preventDefault();
+  }
+
+  const onResize = () => {
+    if (!dragging) layout(0.4);
+  };
+  window.addEventListener("resize", onResize);
+
   root.addEventListener("pointerdown", onDown);
   root.addEventListener("pointermove", onMove);
   root.addEventListener("pointerup", onUp);
   root.addEventListener("pointercancel", onUp);
   root.addEventListener("click", onClick, true);
+  root.addEventListener("dragstart", blockNativeDrag);
+  root.addEventListener("contextmenu", blockNativeDrag);
   root.addEventListener("focusin", onFocusIn);
   document.addEventListener("visibilitychange", onHide);
 
@@ -513,7 +531,7 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
       stopNudge();
       return;
     }
-    armNudge(nudgePlayed ? 7000 : 1200);
+    armNudge(nudgePlayed ? 7000 : 4000);
   }, { threshold: 0.2 });
   observer.observe(root);
 
@@ -544,7 +562,7 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
     layout(0);
   }
   for (const node of allCards()) node.dataset.was = String(placeOf(node));
-  if (!reduced && deckVisible() && !swiped() && nudgeCount() < 3) armNudge(1200);
+  if (!reduced && deckVisible() && !swiped() && nudgeCount() < 3) armNudge(4000);
 
   return {
     layout,
@@ -561,10 +579,13 @@ export function attachProjectDeck(root, { onCommit, reduced }) {
       root.removeEventListener("pointerup", onUp);
       root.removeEventListener("pointercancel", onUp);
       root.removeEventListener("click", onClick, true);
+      root.removeEventListener("dragstart", blockNativeDrag);
+      root.removeEventListener("contextmenu", blockNativeDrag);
       root.removeEventListener("focusin", onFocusIn);
       root.removeEventListener("pointerenter", onEnter);
       root.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("resize", onResize);
     },
   };
 }

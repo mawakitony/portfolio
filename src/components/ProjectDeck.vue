@@ -36,10 +36,12 @@
               :loading="index === 0 ? 'eager' : 'lazy'"
               :fetchpriority="index === 0 ? 'high' : 'auto'"
               decoding="async"
+              draggable="false"
             />
           </BrowserFrame>
           <p v-if="card.contexte" class="cat">{{ card.contexte }}</p>
           <p class="name">{{ card.titre }}</p>
+          <span v-if="cards.length > 1" class="deck-badge" aria-hidden="true">{{ t("home.deckHint") }}</span>
         </RouterLink>
         <div v-else class="card-hit">
           <BrowserFrame :url="card.url">
@@ -53,6 +55,7 @@
               :loading="index === 0 ? 'eager' : 'lazy'"
               :fetchpriority="index === 0 ? 'high' : 'auto'"
               decoding="async"
+              draggable="false"
             />
           </BrowserFrame>
           <p v-if="card.contexte" class="cat">{{ card.contexte }}</p>
@@ -60,7 +63,6 @@
         </div>
       </article>
     </div>
-    <p v-if="cards.length > 1" class="deck-hint" aria-hidden="true">{{ t("home.deckHint") }}</p>
     <div v-if="cards.length > 1" class="nav">
       <button type="button" :aria-label="t('home.deckPrev')" @click="go(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -235,7 +237,7 @@ onUnmounted(() => {
 .stack {
   position: relative;
   z-index: 1;
-  min-height: 460px;
+  min-height: 520px;
 }
 
 .card {
@@ -249,6 +251,9 @@ onUnmounted(() => {
   box-shadow: 0 18px 40px rgba(21, 19, 15, 0.16);
   touch-action: pan-y;
   transform-origin: 50% 50%;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
   will-change: transform;
 }
 
@@ -282,16 +287,17 @@ onUnmounted(() => {
 
 .card.is-0 {
   z-index: 3;
+  transform: translate(-8%, 2%) rotate(-11deg);
 }
 
 .card.is-1 {
   z-index: 2;
-  transform: translateY(-4%) rotate(-2deg) scale(0.95);
+  transform: translate(2%, -6%) rotate(11deg) scale(0.94);
 }
 
 .card.is-2 {
   z-index: 1;
-  transform: translateY(-8%) rotate(2.5deg) scale(0.9);
+  transform: translateY(-10%) rotate(4deg) scale(0.88);
 }
 
 .card.is-rest {
@@ -302,16 +308,24 @@ onUnmounted(() => {
   pointer-events: none;
 }
 
-.deck-hint {
-  margin: 12px 0 0;
-  text-align: center;
+.deck-badge {
+  position: absolute;
+  z-index: 4;
+  top: 46%;
+  left: 58%;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #f15a24;
+  color: #fff;
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #0d7251;
-  opacity: 0;
-  transform: translateY(8px);
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgba(241, 90, 36, 0.35);
 }
 
 .card-hit {
@@ -400,6 +414,14 @@ onUnmounted(() => {
 @media (max-width: 767px) {
   .stack {
     min-height: 420px;
+  }
+
+  .card.is-0 {
+    transform: translate(-2%, 2%) rotate(-8deg);
+  }
+
+  .card.is-1 {
+    transform: translate(2%, -4%) rotate(8deg) scale(0.94);
   }
 }
 
