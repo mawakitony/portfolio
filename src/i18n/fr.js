@@ -80,6 +80,7 @@ export default {
     deckPrev: "Projet précédent",
     deckNext: "Projet suivant",
     deckStatus: "Projet {current} sur {total} : {title}",
+    whatsapp: "Écrire sur WhatsApp",
     casesEyebrow: "Études de cas",
     casesTitle: "Des projets menés jusqu'au *résultat*.",
     offersEyebrow: "Offres",
