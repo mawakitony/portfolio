@@ -10,8 +10,8 @@
       />
       <select :value="status" aria-label="Filtrer par état" @change="$emit('update:status', $event.target.value)">
         <option value="all">Tous</option>
-        <option value="published">Publié</option>
-        <option value="draft">Brouillon</option>
+        <option value="published">{{ inbox ? "Traité" : "Publié" }}</option>
+        <option value="draft">{{ inbox ? "Nouveau" : "Brouillon" }}</option>
       </select>
     </div>
     <p v-if="!items.length">Aucun élément ne correspond.</p>
@@ -24,8 +24,8 @@
           <p>{{ item.when }}</p>
         </div>
         <div class="item-actions">
-          <StatusBadge :published="item.published" />
-          <button type="button" class="admin-btn ghost" @click="$emit('edit', item.id)">Modifier</button>
+          <StatusBadge :published="item.published" :inbox="inbox" />
+          <button type="button" class="admin-btn ghost" @click="$emit('edit', item.id)">{{ inbox ? "Ouvrir" : "Modifier" }}</button>
           <div class="item-more">
             <button
               type="button"
@@ -38,9 +38,11 @@
               …
             </button>
             <div v-if="menu === item.id" class="item-menu" role="menu">
-              <button type="button" role="menuitem" @click="run('move', item.id, -1)">Monter</button>
-              <button type="button" role="menuitem" @click="run('move', item.id, 1)">Descendre</button>
-              <button type="button" role="menuitem" @click="run('toggle', item.id)">{{ item.published ? "Dépublier" : "Publier" }}</button>
+              <button v-if="!inbox" type="button" role="menuitem" @click="run('move', item.id, -1)">Monter</button>
+              <button v-if="!inbox" type="button" role="menuitem" @click="run('move', item.id, 1)">Descendre</button>
+              <button type="button" role="menuitem" @click="run('toggle', item.id)">
+                {{ inbox ? (item.published ? "Marquer nouveau" : "Marquer traité") : item.published ? "Dépublier" : "Publier" }}
+              </button>
               <button type="button" role="menuitem" @click="run('remove', item.id)">Supprimer</button>
             </div>
           </div>
@@ -58,6 +60,7 @@ defineProps({
   items: { type: Array, default: () => [] },
   query: { type: String, default: "" },
   status: { type: String, default: "all" },
+  inbox: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["update:query", "update:status", "edit", "move", "toggle", "remove"]);

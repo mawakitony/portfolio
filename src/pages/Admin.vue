@@ -144,6 +144,7 @@
         :items="listItems"
         :query="query"
         :status="status"
+        :inbox="Boolean(current?.inbox)"
         @update:query="query = $event"
         @update:status="status = $event"
         @edit="startEditById"
@@ -186,6 +187,7 @@ const ADD = {
   services: "Ajouter un service",
   stats: "Ajouter un chiffre",
   testimonials: "Ajouter un témoignage",
+  contact_messages: "Ajouter un message",
   skill_categories: "Ajouter une catégorie",
   skills: "Ajouter une compétence",
   certificates: "Ajouter un certificat",
@@ -245,9 +247,13 @@ const listItems = computed(() => rows.value.filter((row) => {
   return true;
 }).map((row) => ({
   id: row.id,
-  title: labelOf(row),
+  title: current.value?.inbox && row.subject
+    ? `${labelOf(row)} — ${row.subject}`
+    : labelOf(row),
   published: row.is_published !== false,
-  when: relative(row.updated_at || row.created_at),
+  when: current.value?.inbox && row.email
+    ? `${row.email} · ${relative(row.created_at || row.updated_at)}`
+    : relative(row.updated_at || row.created_at),
   thumb: preview(row.image_sm_path || row.image_path || row.photo_path || row.poster_path || row.avatar_path),
 })));
 
@@ -268,7 +274,16 @@ function groupFields(fields) {
 }
 
 function labelOf(entry) {
-  const value = [entry?.title_fr, entry?.name_fr, entry?.label_fr, entry?.full_name, entry?.author_name, entry?.platform]
+  const value = [
+    entry?.title_fr,
+    entry?.name_fr,
+    entry?.label_fr,
+    entry?.full_name,
+    entry?.author_name,
+    entry?.name,
+    entry?.subject,
+    entry?.platform,
+  ]
     .map((item) => (typeof item === "string" ? item.trim() : ""))
     .find(Boolean);
   return value || "cet élément";

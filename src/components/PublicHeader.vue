@@ -3,6 +3,7 @@
     <div class="site-header-bar">
       <RouterLink to="/" custom v-slot="{ href, navigate }">
         <a :href="href" class="site-logo" :aria-label="t('site.logo')" @click="(event) => { navigate(event); closeMenu(); }">
+          <span class="site-logo-mark" aria-hidden="true" :style="{ '--logo-mark': `url(${logoMarkUrl})` }"></span>
           <span class="logo-roll">
             <span class="logo-roll-inner">
               <span>{{ t("site.logo") }}</span>
@@ -73,6 +74,8 @@ const route = useRoute();
 const open = ref(false);
 const scrolled = ref(false);
 const pillStyle = ref({ opacity: 0 });
+const base = import.meta.env.BASE_URL || "/";
+const logoMarkUrl = `${base.endsWith("/") ? base : `${base}/`}logo-mark-128.png`;
 
 const items = computed(() => [
   { label: t("site.navProjects"), to: "/mes-projets" },
@@ -159,6 +162,7 @@ onUnmounted(() => {
 .site-logo {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   justify-self: start;
   min-height: 44px;
   color: var(--ink);
@@ -167,6 +171,15 @@ onUnmounted(() => {
   font-weight: 600;
   letter-spacing: -0.03em;
   white-space: nowrap;
+}
+
+.site-logo-mark {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  background-color: currentColor;
+  -webkit-mask: var(--logo-mark) center / contain no-repeat;
+  mask: var(--logo-mark) center / contain no-repeat;
 }
 
 .logo-roll {

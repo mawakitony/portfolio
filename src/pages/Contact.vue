@@ -47,10 +47,17 @@
         <Button type="submit" :disabled="status === 'sending'">
           {{ status === "sending" ? t("contact.sending") : t("contact.send") }}
         </Button>
-        <p v-if="status === 'success'" class="public-note success" role="status">{{ t("contact.success") }}</p>
-        <p v-else-if="status === 'error'" class="public-note error" role="alert">{{ t("contact.error") }}</p>
+        <p v-if="status === 'error'" class="public-note error" role="alert">{{ t("contact.error") }}</p>
       </form>
     </section>
+
+    <dialog ref="thanksDialog" class="thanks-dialog" @cancel.prevent="closeThanks">
+      <div class="thanks-card">
+        <h2>{{ t("contact.successTitle") }}</h2>
+        <p>{{ t("contact.successBody") }}</p>
+        <Button type="button" @click="closeThanks">{{ t("contact.successClose") }}</Button>
+      </div>
+    </dialog>
 
     <iframe
       v-if="address"
@@ -64,7 +71,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from "vue";
+import { computed, nextTick, reactive, ref, watch } from "vue";
 import { useReveal } from "../composables/useReveal";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -72,8 +79,10 @@ import SocialLinks from "../components/SocialLinks.vue";
 import Button from "../components/ui/Button.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
 import { localized } from "../lib/content";
+import { supabase } from "../lib/supabase";
 import { useProfileStore, useSettingsStore, useSocialLinksStore } from "../stores";
 
+const CONTACT_MAIL = "assikimawaki@gmail.com";
 const route = useRoute();
 const pageRef = ref(null);
 useReveal(pageRef);
@@ -91,6 +100,7 @@ const socials = computed(() =>
 );
 const form = reactive({ nom: "", email: "", sujet: "", message: "", botcheck: "" });
 const status = ref("idle");
+const thanksDialog = ref(null);
 const typeLabels = computed(() => ({
   landing: t("site.choiceLanding"),
   marketing: t("site.choiceMarketing"),
@@ -107,37 +117,43 @@ watch(
   { immediate: true }
 );
 
+function closeThanks() {
+  thanksDialog.value?.close();
+}
+
+async function openThanks() {
+  await nextTick();
+  thanksDialog.value?.showModal();
+}
+
 const submitForm = async () => {
   if (form.botcheck) return;
-  const accessKey = import.meta.env.VITE_WEB3FORMS_KEY;
-  if (!accessKey) {
-    status.value = "error";
-    return;
-  }
   status.value = "sending";
   try {
-    const response = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        access_key: accessKey,
-        subject: form.sujet,
-        name: form.nom,
-        email: form.email,
-        message: form.message,
-        botcheck: form.botcheck,
-      }),
+    const name = form.nom.trim();
+    const email = form.email.trim();
+    const subject = form.sujet.trim();
+    const message = form.message.trim();
+
+    if (!supabase) throw new Error("config");
+    const { error } = await supabase.rpc("submit_contact_message", {
+      p_name: name,
+      p_email: email,
+      p_subject: subject,
+      p_message: message,
     });
-    const data = await response.json();
-    if (!response.ok || !data.success) {
-      status.value = "error";
-      return;
-    }
+    if (error) throw error;
+
+    const to = profile.row?.email || CONTACT_MAIL;
+    const body = [`Nom : ${name}`, `Email : ${email}`, "", message].join("\n");
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
     form.nom = "";
     form.email = "";
     form.sujet = "";
     form.message = "";
-    status.value = "success";
+    status.value = "idle";
+    await openThanks();
   } catch {
     status.value = "error";
   }
@@ -216,5 +232,38 @@ const submitForm = async () => {
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
+}
+
+.thanks-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.thanks-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.thanks-card {
+  display: grid;
+  gap: 14px;
+  padding: 28px 24px;
+  text-align: center;
+}
+
+.thanks-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+}
+
+.thanks-card p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
 }
 </style>

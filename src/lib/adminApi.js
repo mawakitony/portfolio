@@ -37,7 +37,11 @@ export function invalidateTable(table) {
 
 export async function listAll(table) {
   if (!supabase) throw new Error("config");
-  const { data, error } = await supabase.from(table).select("*").order("position", { ascending: true });
+  let query = supabase.from(table).select("*");
+  query = table === "contact_messages"
+    ? query.order("created_at", { ascending: false })
+    : query.order("position", { ascending: true });
+  const { data, error } = await query;
   if (error) throw error;
   return data || [];
 }

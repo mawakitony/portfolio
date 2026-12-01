@@ -8,6 +8,22 @@
           <ul v-if="infoPills.length" class="about-info-pills">
             <li v-for="pill in infoPills" :key="pill">{{ pill }}</li>
           </ul>
+          <div class="about-actions">
+            <a
+              class="wa-btn"
+              :href="whatsappHref"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="t('about.ctaWhatsapp')"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28">
+                <path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.865 9.865 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                  fill="currentColor"
+                />
+              </svg>
+            </a>
+          </div>
         </div>
 
         <aside ref="portraitCol" class="about-portrait-col">
@@ -37,18 +53,6 @@
             </ul>
           </div>
         </aside>
-
-        <section v-if="bioParagraphs.length" class="about-story">
-          <SectionHeader :eyebrow="t('about.storyEyebrow')" :title="t('about.storyTitle')" />
-          <p
-            v-for="(paragraph, index) in bioParagraphs"
-            :key="index"
-            class="public-copy"
-            :class="{ 'is-lede': index === 0 }"
-          >
-            {{ paragraph }}
-          </p>
-        </section>
       </div>
     </section>
 
@@ -101,70 +105,13 @@
       </div>
     </section>
 
-    <section v-if="stackGroups.length" class="about-stack" data-reveal>
-      <SectionHeader :eyebrow="t('about.stackEyebrow')" :title="t('about.stackTitle')" />
-      <div class="stack-groups" data-reveal-stagger>
-        <div v-for="group in stackGroups" :key="group.slug" class="stack-group">
-          <h3>{{ group.label }}</h3>
-          <ul>
-            <li v-for="skill in group.items" :key="skill.slug || skill.name">
-              <span class="stack-tile">
-                <img v-if="skill.icon" :src="skill.icon" alt="" width="28" height="28" loading="lazy" decoding="async" />
-              </span>
-              <span>{{ skill.name }}</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section v-if="quotes.length" class="about-quotes" data-reveal>
-      <SectionHeader :eyebrow="t('about.testimonialsEyebrow')" :title="t('about.testimonialsTitle')" />
-      <p class="public-copy">{{ t("about.testimonialsDesc") }}</p>
-      <div class="quote-grid" data-reveal-stagger>
-        <blockquote v-for="quote in quotes" :key="quote.slug || quote.id">
-          <p>{{ localized(quote, "quote", locale) }}</p>
-          <footer>
-            <img
-              v-if="quote.avatar_path"
-              :src="assetUrl(quote.avatar_path, testimonials.origin)"
-              :width="quote.avatar_width || 48"
-              :height="quote.avatar_height || 48"
-              :alt="t('about.witnessAlt')"
-              loading="lazy"
-              decoding="async"
-            />
-            <span>
-              {{ quote.author_name }}
-              <span v-if="localized(quote, 'role', locale)"> — {{ localized(quote, "role", locale) }}</span>
-              <span v-if="quote.company">, {{ quote.company }}</span>
-            </span>
-          </footer>
-        </blockquote>
-      </div>
-    </section>
-
-    <section class="about-cta" data-reveal>
-      <SectionHeader :eyebrow="t('about.ctaEyebrow')" :title="t('about.ctaTitle')" />
-      <div class="cta-actions">
-        <Button to="/contact" arrow>{{ t("about.cta") }}</Button>
-        <a
-          class="wa-btn"
-          :href="whatsappHref"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
-            <path
-              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.865 9.865 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
-              fill="currentColor"
-            />
-          </svg>
-          {{ t("about.ctaWhatsapp") }}
-        </a>
-      </div>
-      <SocialLinks v-if="socials.length" :links="socials" pill-class="about-social" />
-    </section>
+    <TestimonialsShowcase
+      :items="quotes"
+      :eyebrow="t('about.testimonialsEyebrow')"
+      :title="t('about.testimonialsTitle')"
+      :origin="testimonials.origin"
+      always-show
+    />
   </div>
 </template>
 
@@ -173,10 +120,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useReveal } from "../composables/useReveal";
 import { ensureScrollTrigger, onMotionReady } from "../composables/useSmoothScroll";
 import { useI18n } from "vue-i18n";
-import Button from "../components/ui/Button.vue";
 import Eyebrow from "../components/ui/Eyebrow.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
-import SocialLinks from "../components/SocialLinks.vue";
+import TestimonialsShowcase from "../components/TestimonialsShowcase.vue";
 import { assetUrl, localized } from "../lib/content";
 import { fallbackBundle } from "../data/fallback";
 import {
@@ -184,8 +130,6 @@ import {
   usePostersStore,
   useProfileStore,
   useProjectsStore,
-  useSkillCategoriesStore,
-  useSkillsStore,
   useSocialLinksStore,
   useTestimonialsStore,
 } from "../stores";
@@ -198,8 +142,6 @@ const profile = useProfileStore();
 const certificatesStore = useCertificatesStore();
 const testimonials = useTestimonialsStore();
 const socialStore = useSocialLinksStore();
-const skillsStore = useSkillsStore();
-const categoriesStore = useSkillCategoriesStore();
 const projectsStore = useProjectsStore();
 const postersStore = usePostersStore();
 
@@ -226,12 +168,6 @@ let pathContext;
 let pathObserver;
 
 const heroIntro = computed(() => localized(profileRow.value, "hero_intro", locale.value));
-const bioParagraphs = computed(() =>
-  localized(profileRow.value, "bio", locale.value)
-    .split(/\n\n+/)
-    .map((item) => item.trim())
-    .filter(Boolean)
-);
 const photo = computed(() => assetUrl(profileRow.value?.photo_path, profileOrigin.value));
 const photoWidth = computed(() => profileRow.value?.photo_width || 600);
 const photoHeight = computed(() => profileRow.value?.photo_height || 600);
@@ -293,41 +229,6 @@ const certificates = computed(() => {
     }));
 });
 
-const stackGroups = computed(() => {
-  const pendingCats = ["idle", "loading"].includes(categoriesStore.status);
-  const pendingSkills = ["idle", "loading"].includes(skillsStore.status);
-  const categories = categoriesStore.items.length
-    ? categoriesStore.items
-    : pendingCats
-      ? fallbackBundle.skillCategories
-      : [];
-  const skills = skillsStore.items.length
-    ? skillsStore.items
-    : pendingSkills
-      ? fallbackBundle.skills
-      : [];
-  return categories
-    .filter((item) => item.is_published !== false)
-    .map((category) => ({
-      slug: category.slug,
-      label: localized(category, "name", locale.value),
-      items: skills
-        .filter((item) => item.is_published !== false)
-        .filter((item) =>
-          item.category_id && category.id
-            ? item.category_id === category.id
-            : item.category_slug === category.slug
-        )
-        .filter((item) => item.icon_url)
-        .map((item) => ({
-          slug: item.slug,
-          name: localized(item, "name", locale.value),
-          icon: item.icon_url,
-        })),
-    }))
-    .filter((group) => group.items.length);
-});
-
 const quotes = computed(() => testimonials.items.filter((item) => item.is_published !== false));
 
 const whatsappHref = computed(() => {
@@ -336,12 +237,6 @@ const whatsappHref = computed(() => {
   );
   return link?.url || "https://wa.me/22870546096";
 });
-
-const socials = computed(() =>
-  socialStore.items
-    .filter((item) => item.is_published !== false && item.platform !== "whatsapp")
-    .map((item) => ({ ...item, label: localized(item, "label", locale.value) }))
-);
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -372,7 +267,7 @@ function setupPortraitMotion(gsap) {
     portraitReady.value = true;
     clip.style.clipPath = "inset(0)";
     if (img) img.style.transform = "scale(1)";
-    if (frame) frame.style.transform = "translate(16px, 16px)";
+    if (frame) frame.style.transform = "translate(12px, 12px)";
     pills.forEach((pill) => {
       pill.style.opacity = "1";
       pill.style.transform = "scale(1)";
@@ -380,13 +275,13 @@ function setupPortraitMotion(gsap) {
   } else {
     gsap.set(clip, { clipPath: "inset(100% 0 0 0)" });
     if (img) gsap.set(img, { scale: 1.15 });
-    if (frame) gsap.set(frame, { x: 16, y: 40 });
+    if (frame) gsap.set(frame, { x: 12, y: 36 });
     pills.forEach((pill) => gsap.set(pill, { opacity: 0, scale: 0.8 }));
     portraitReady.value = true;
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
     tl.to(clip, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2 }, 0);
     if (img) tl.to(img, { scale: 1, duration: 1.6, ease: "expo.out" }, 0);
-    if (frame) tl.to(frame, { x: 16, y: 16, duration: 0.9 }, 0.15);
+    if (frame) tl.to(frame, { x: 12, y: 12, duration: 0.9 }, 0.15);
     pills.forEach((pill, index) => {
       tl.to(pill, { opacity: 1, scale: 1, duration: 0.7 }, 0.35 + index * 0.1);
     });
@@ -555,6 +450,31 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.wa-btn {
+  display: inline-flex;
+  flex: 0 0 60px;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--whatsapp);
+  color: var(--whatsapp-contrast);
+}
+
+.wa-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 .about-info-pills li,
 .portrait-pill {
   padding: 8px 12px;
@@ -568,7 +488,7 @@ onBeforeUnmount(() => {
 
 .portrait-stage {
   position: relative;
-  width: min(100%, 480px);
+  width: min(100%, 440px);
   margin-inline: auto;
   padding-bottom: 16px;
 }
@@ -576,9 +496,9 @@ onBeforeUnmount(() => {
 .portrait-frame {
   position: absolute;
   inset: 0;
-  border-radius: 28px;
+  border-radius: 50%;
   background: var(--surface-2);
-  transform: translate(16px, 16px);
+  transform: translate(12px, 12px);
   z-index: 0;
 }
 
@@ -586,8 +506,8 @@ onBeforeUnmount(() => {
   position: relative;
   z-index: 1;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
-  border-radius: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
   background: var(--surface-2);
   clip-path: inset(0);
 }
@@ -663,22 +583,6 @@ onBeforeUnmount(() => {
   100% {
     box-shadow: 0 0 0 0 transparent;
   }
-}
-
-.about-story {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-}
-
-.about-story .public-copy.is-lede {
-  font-size: var(--text-lead);
-  color: var(--ink);
-}
-
-.about-story .public-copy {
-  max-width: 36rem;
-  text-wrap: pretty;
 }
 
 .bring-grid {
@@ -798,175 +702,23 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-.stack-groups {
-  display: grid;
-  gap: 28px;
-  margin-top: 28px;
-}
-
-.stack-group h3 {
-  margin: 0 0 14px;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  letter-spacing: -0.03em;
-}
-
-.stack-group ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stack-group li {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  width: 72px;
-  color: var(--ink-soft);
-  font-size: 0.75rem;
-  text-align: center;
-  line-height: 1.25;
-}
-
-.stack-tile {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: var(--logo-tile);
-  border: 1px solid var(--line);
-}
-
-.stack-tile img {
-  display: block;
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-}
-
-.quote-grid {
-  display: grid;
-  gap: 16px;
-  margin-top: 28px;
-}
-
-.quote-grid blockquote {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
-
-.quote-grid p {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: var(--text-body);
-  line-height: 1.5;
-}
-
-.quote-grid footer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 600;
-}
-
-.quote-grid footer img {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.about-cta {
-  display: grid;
-  gap: 24px;
-  padding: 36px 0 8px;
-}
-
-.cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.wa-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 999px;
-  background: var(--whatsapp);
-  color: var(--whatsapp-contrast);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.wa-btn svg {
-  flex: none;
-}
-
-.about-cta :deep(.about-social) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-right: 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--ink);
-  background: var(--surface);
-}
-
-.about-cta :deep(.about-social svg) {
-  width: 18px;
-  height: 18px;
-}
-
 @media (min-width: 720px) {
   .bring-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .quote-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1024px) {
   .about-lead-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 420px);
-    grid-template-areas:
-      "intro portrait"
-      "story portrait";
+    grid-template-columns: minmax(0, 1.1fr) minmax(300px, 460px);
     column-gap: 48px;
-    row-gap: 48px;
     align-items: start;
   }
 
-  .about-intro {
-    grid-area: intro;
-  }
-
   .about-portrait-col {
-    grid-area: portrait;
     position: sticky;
     top: 88px;
     align-self: start;
-  }
-
-  .about-story {
-    grid-area: story;
   }
 
   .portrait-stage {

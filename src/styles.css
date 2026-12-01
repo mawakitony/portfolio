@@ -18,6 +18,12 @@ body {
   overflow-x: hidden;
 }
 
+html.splash-lock,
+html.splash-lock body {
+  overflow: hidden;
+  height: 100%;
+}
+
 button,
 input,
 textarea,

@@ -10,8 +10,9 @@
         try {
           var key = "portfolio-theme";
           var value = localStorage.getItem(key);
-          var dark = value === "sombre" || (value !== "clair" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var dark = value === "sombre";
           if (dark) document.documentElement.setAttribute("data-theme", "dark");
+          else document.documentElement.removeAttribute("data-theme");
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute("content", dark ? "#121110" : "#f6f3ee");
         } catch (e) {}
@@ -72,7 +73,199 @@
         <p><a href="mailto:assikimawaki@gmail.com">assikimawaki@gmail.com</a></p>
       </main>
     </noscript>
+    <div id="splash" class="splash" hidden aria-hidden="true">
+      <div class="splash-glow" aria-hidden="true"></div>
+      <div class="splash-brand">
+        <span class="splash-mark" aria-hidden="true"></span>
+        <p class="splash-name">Mawaki Assiki</p>
+      </div>
+    </div>
     <div id="app"></div>
+    <style>
+      .splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: var(--bg, #f6f3ee);
+        color: var(--text, #15130f);
+        transition:
+          opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0.45s,
+          filter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      html[data-theme="dark"] .splash {
+        background: #121110;
+        color: #f6f3ee;
+      }
+      .splash.is-out {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        filter: blur(18px) saturate(1.15);
+      }
+      .splash-glow {
+        position: absolute;
+        width: min(72vw, 520px);
+        height: min(72vw, 520px);
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, #0d7251 28%, transparent) 0%,
+          transparent 68%
+        );
+        opacity: 0;
+        transform: scale(0.55);
+        filter: blur(28px);
+        animation: splash-glow 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      html[data-theme="dark"] .splash-glow {
+        background: radial-gradient(
+          circle,
+          color-mix(in srgb, #3aa87a 34%, transparent) 0%,
+          transparent 68%
+        );
+      }
+      .splash-brand {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        justify-items: center;
+        gap: 22px;
+        padding: 0 20px;
+        text-align: center;
+      }
+      .splash-mark {
+        width: clamp(96px, 18vw, 132px);
+        height: clamp(96px, 18vw, 132px);
+        background: currentColor;
+        -webkit-mask: url("./logo-mark-128.png") center / contain no-repeat;
+        mask: url("./logo-mark-128.png") center / contain no-repeat;
+        opacity: 0;
+        transform: scale(0.62) rotate(-8deg);
+        filter: blur(16px) brightness(1.4);
+        animation: splash-mark 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .splash-name {
+        margin: 0;
+        max-width: 14ch;
+        font-family: Geist, "Geist Fallback", "Segoe UI", sans-serif;
+        font-size: clamp(2.75rem, 9vw, 5.5rem);
+        font-weight: 600;
+        line-height: 0.95;
+        letter-spacing: 0.12em;
+        text-wrap: balance;
+        opacity: 0;
+        transform: translateY(28px) scale(0.94);
+        filter: blur(14px);
+        animation: splash-name 2s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+      }
+      @keyframes splash-glow {
+        0% {
+          opacity: 0;
+          transform: scale(0.55);
+        }
+        35% {
+          opacity: 0.9;
+          transform: scale(1.05);
+        }
+        100% {
+          opacity: 0.55;
+          transform: scale(1);
+        }
+      }
+      @keyframes splash-mark {
+        0% {
+          opacity: 0;
+          transform: scale(0.62) rotate(-8deg);
+          filter: blur(16px) brightness(1.4);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1.08) rotate(0deg);
+          filter: blur(0) brightness(1.08);
+        }
+        70% {
+          transform: scale(1);
+          filter: blur(0) brightness(1);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+          filter: blur(0) brightness(1);
+        }
+      }
+      @keyframes splash-name {
+        0% {
+          opacity: 0;
+          transform: translateY(28px) scale(0.94);
+          filter: blur(14px);
+          letter-spacing: 0.12em;
+        }
+        45% {
+          opacity: 1;
+          transform: translateY(0) scale(1.02);
+          filter: blur(0);
+          letter-spacing: -0.01em;
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+          filter: blur(0);
+          letter-spacing: -0.035em;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-glow,
+        .splash-mark,
+        .splash-name {
+          opacity: 1;
+          transform: none;
+          filter: none;
+          animation: none;
+          letter-spacing: -0.035em;
+        }
+        .splash {
+          transition-duration: 0.01ms;
+        }
+        .splash.is-out {
+          filter: none;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        var splash = document.getElementById("splash");
+        if (!splash) return;
+        var path = location.pathname || "/";
+        var privatePath =
+          /\/(admin|connexion|reinitialiser-mot-de-passe)(\/|$)/.test(path);
+        var seen = false;
+        try {
+          seen = sessionStorage.getItem("portfolio-splash") === "1";
+        } catch (e) {}
+        if (privatePath || seen) {
+          splash.remove();
+          return;
+        }
+        splash.hidden = false;
+        document.documentElement.classList.add("splash-lock");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var hold = reduce ? 350 : 2000;
+        window.setTimeout(function () {
+          splash.classList.add("is-out");
+          try {
+            sessionStorage.setItem("portfolio-splash", "1");
+          } catch (e) {}
+          window.setTimeout(function () {
+            splash.remove();
+            document.documentElement.classList.remove("splash-lock");
+          }, reduce ? 20 : 450);
+        }, hold);
+      })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

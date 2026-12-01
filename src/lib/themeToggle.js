@@ -1,21 +1,15 @@
 const STORAGE_KEY = "portfolio-theme";
 
-function systemDark() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
 function resolve(value) {
-  if (value === "sombre") return "sombre";
-  if (value === "clair") return "clair";
-  return systemDark() ? "sombre" : "clair";
+  return value === "sombre" ? "sombre" : "clair";
 }
 
 function readStored() {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    if (value === "clair" || value === "sombre" || value === "systeme") return value;
+    if (value === "clair" || value === "sombre") return value;
   } catch {}
-  return "systeme";
+  return "clair";
 }
 
 export function isDarkTheme() {
@@ -34,18 +28,7 @@ export function applyTheme(value = readStored()) {
   return next;
 }
 
-let listening = false;
-
-function ensureListener() {
-  if (listening) return;
-  listening = true;
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if (readStored() === "systeme") applyTheme("systeme");
-  });
-}
-
 export async function toggleTheme(event) {
-  ensureListener();
   const next = isDarkTheme() ? "clair" : "sombre";
   const run = () => {
     try {

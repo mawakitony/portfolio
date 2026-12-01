@@ -99,15 +99,13 @@
       </div>
     </section>
 
-    <section v-if="quotes.length" data-reveal>
-      <SectionHeader :eyebrow="t('home.quotesEyebrow')" :title="t('home.quotesTitle')" />
-      <div class="quote-grid" data-reveal-stagger>
-        <blockquote v-for="quote in quotes" :key="quote.slug || quote.id">
-          <p>{{ localized(quote, "quote", locale) }}</p>
-          <footer>{{ quote.author_name }}<span v-if="quote.author_role"> — {{ quote.author_role }}</span></footer>
-        </blockquote>
-      </div>
-    </section>
+    <TestimonialsShowcase
+      :items="quotes"
+      :eyebrow="t('home.quotesEyebrow')"
+      :title="t('home.quotesTitle')"
+      :origin="testimonialsStore.origin"
+      always-show
+    />
     <Teleport to="body">
     <a
       v-show="waPinned"
@@ -138,6 +136,7 @@ import Button from "../components/ui/Button.vue";
 import Marquee from "../components/ui/Marquee.vue";
 import ProjectDeck from "../components/ProjectDeck.vue";
 import SectionHeader from "../components/ui/SectionHeader.vue";
+import TestimonialsShowcase from "../components/TestimonialsShowcase.vue";
 import { fallbackBundle } from "../data/fallback";
 import { localized, presentProject } from "../lib/content";
 import { coarsePointer, enqueueMotion } from "../motion/queue";

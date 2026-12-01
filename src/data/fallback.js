@@ -197,17 +197,18 @@ export const fallbackBundle = {
     {
       slug: "horatio",
       position: 0,
-      is_published: false,
+      is_published: true,
       author_name: "Horatio",
       role_fr: fr.about.testimonialRole,
       role_en: en.about.testimonialRole,
       company: "Interior Design Firm",
+      website_url: "",
       quote_fr:
         "Un talent rare qui combine expertise technique et vision artistique. Notre site web a non seulement une apparence exceptionnelle, mais il offre également une expérience utilisateur fluide et intuitive.",
       quote_en:
         "A rare blend of technical skill and artistic vision. Our website not only has an exceptional look, but also a smooth, intuitive user experience.",
-      highlight_fr: fr.about.testimonialHighlight,
-      highlight_en: en.about.testimonialHighlight,
+      highlight_fr: "Il ne se contente jamais de ses acquis.",
+      highlight_en: "He never settles for what he already knows.",
       avatar_path: "https://i.postimg.cc/rmmxsmbQ/Capture-d-ecran-2026-02-28-120529.png",
       avatar_width: 88,
       avatar_height: 88,

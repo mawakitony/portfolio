@@ -136,11 +136,24 @@ export const resources = [
       { key: "author_name", label: "Nom", required: true },
       ...pair("role", "Rôle"),
       { key: "company", label: "Société" },
+      { key: "website_url", label: "Site web" },
       { key: "quote_fr", label: "Citation (FR)", type: "textarea" },
       { key: "quote_en", label: "Citation (EN)", type: "textarea" },
       ...pair("highlight", "Extrait en évidence"),
       { key: "stars", label: "Étoiles (0-5)", type: "number" },
       { type: "image", path: "avatar_path", width: "avatar_width", height: "avatar_height", label: "Portrait" },
+    ],
+  },
+  {
+    id: "contact_messages",
+    table: "contact_messages",
+    label: "Messages",
+    inbox: true,
+    fields: [
+      { key: "name", label: "Nom", required: true },
+      { key: "email", label: "E-mail", required: true },
+      { key: "subject", label: "Sujet" },
+      { key: "message", label: "Message", type: "textarea", required: true },
     ],
   },
   {
@@ -156,7 +169,7 @@ export const resources = [
 ];
 
 export function blankRow(resource) {
-  const row = { is_published: true, position: 0, slug: "" };
+  const row = { is_published: resource.inbox ? false : true, position: 0, slug: "" };
   for (const field of resource.fields) {
     if (field.type === "image") {
       row[field.path] = "";

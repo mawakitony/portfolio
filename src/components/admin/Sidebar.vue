@@ -49,6 +49,7 @@ const groups = [
       { id: "services", label: "Services" },
       { id: "stats", label: "Chiffres clés" },
       { id: "testimonials", label: "Témoignages" },
+      { id: "contact_messages", label: "Messages" },
     ],
   },
   {
