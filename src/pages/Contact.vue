@@ -42,7 +42,7 @@
         </label>
         <label>
           {{ t("contact.message") }}
-          <textarea v-model="form.message" name="message" rows="5" required :disabled="status === 'sending'"></textarea>
+          <textarea v-model="form.message" name="message" rows="5" required minlength="2" :disabled="status === 'sending'"></textarea>
         </label>
         <Button type="submit" :disabled="status === 'sending'">
           {{ status === "sending" ? t("contact.sending") : t("contact.send") }}
@@ -134,19 +134,27 @@ const submitForm = async () => {
     const email = form.email.trim();
     const subject = form.sujet.trim();
     const message = form.message.trim();
+    if (name.length < 2 || !email || message.length < 2) {
+      status.value = "error";
+      return;
+    }
 
-    if (!supabase) throw new Error("config");
-    const { error } = await supabase.rpc("submit_contact_message", {
-      p_name: name,
-      p_email: email,
-      p_subject: subject,
-      p_message: message,
-    });
-    if (error) throw error;
+    // Best-effort: save in admin inbox. Mailto must still work if RPC is missing.
+    if (supabase) {
+      const { error } = await supabase.rpc("submit_contact_message", {
+        p_name: name,
+        p_email: email,
+        p_subject: subject,
+        p_message: message,
+      });
+      if (error) console.warn("[contact]", error.message || error);
+    }
 
     const to = profile.row?.email || CONTACT_MAIL;
     const body = [`Nom : ${name}`, `Email : ${email}`, "", message].join("\n");
-    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const opener = window.open(mailto, "_blank");
+    if (!opener) window.location.href = mailto;
 
     form.nom = "";
     form.email = "";

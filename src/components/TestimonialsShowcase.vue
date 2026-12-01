@@ -255,17 +255,20 @@ async function submit() {
     ]
       .filter((line, index, lines) => line || lines[index - 1] !== "")
       .join("\n");
-    if (!supabase) throw new Error("config");
-    const { error } = await supabase.rpc("submit_testimonial", {
-      p_author_name: name,
-      p_quote: quote,
-      p_role: role,
-      p_company: company,
-      p_website_url: website,
-    });
-    if (error) throw error;
+    if (supabase) {
+      const { error } = await supabase.rpc("submit_testimonial", {
+        p_author_name: name,
+        p_quote: quote,
+        p_role: role,
+        p_company: company,
+        p_website_url: website,
+      });
+      if (error) console.warn("[testimonial]", error.message || error);
+    }
 
-    window.location.href = `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent("Témoignage")}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent("Témoignage")}&body=${encodeURIComponent(body)}`;
+    const opener = window.open(mailto, "_blank");
+    if (!opener) window.location.href = mailto;
 
     form.name = "";
     form.role = "";

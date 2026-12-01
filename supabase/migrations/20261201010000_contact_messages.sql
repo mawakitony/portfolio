@@ -74,7 +74,7 @@ begin
   if clean_email !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
     raise exception 'invalid_email';
   end if;
-  if char_length(clean_message) < 5 then
+  if char_length(clean_message) < 2 then
     raise exception 'invalid_message';
   end if;
 
