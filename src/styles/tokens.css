@@ -54,7 +54,7 @@
   --danger-hover: #881337;
   --danger-contrast: #f6f3ee;
   --whatsapp: #25d366;
-  --whatsapp-contrast: #121110;
+  --whatsapp-contrast: #ffffff;
   --logo-tile: #f6f3ee;
   --theme-color: #f6f3ee;
   --grain-opacity: 0.06;
@@ -100,7 +100,7 @@ html[data-theme="dark"] {
   --danger-hover: #fca5a5;
   --danger-contrast: #121110;
   --whatsapp: #25d366;
-  --whatsapp-contrast: #121110;
+  --whatsapp-contrast: #ffffff;
   --logo-tile: #f6f3ee;
   --theme-color: #121110;
   --grain-opacity: 0.04;
