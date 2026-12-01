@@ -3,7 +3,14 @@
     <div class="site-header-bar">
       <RouterLink to="/" custom v-slot="{ href, navigate }">
         <a :href="href" class="site-logo" :aria-label="t('site.logo')" @click="(event) => { navigate(event); closeMenu(); }">
-          <span class="site-logo-mark" aria-hidden="true" :style="{ '--logo-mark': `url(${logoMarkUrl})` }"></span>
+          <span
+            class="site-logo-mark"
+            aria-hidden="true"
+            :style="{
+              WebkitMask: `url(${logoMarkUrl}) center / contain no-repeat`,
+              mask: `url(${logoMarkUrl}) center / contain no-repeat`,
+            }"
+          ></span>
           <span class="logo-roll">
             <span class="logo-roll-inner">
               <span>{{ t("site.logo") }}</span>
@@ -74,8 +81,8 @@ const route = useRoute();
 const open = ref(false);
 const scrolled = ref(false);
 const pillStyle = ref({ opacity: 0 });
-const base = import.meta.env.BASE_URL || "/";
-const logoMarkUrl = `${base.endsWith("/") ? base : `${base}/`}logo-mark-128.png`;
+// Root-absolute URL so the mask does not resolve against /assets/*.css
+const logoMarkUrl = "/logo-mark-128.png";
 
 const items = computed(() => [
   { label: t("site.navProjects"), to: "/mes-projets" },
@@ -178,8 +185,6 @@ onUnmounted(() => {
   width: 4.5rem;
   height: 4.5rem;
   background-color: currentColor;
-  -webkit-mask: var(--logo-mark) center / contain no-repeat;
-  mask: var(--logo-mark) center / contain no-repeat;
 }
 
 .logo-roll {
