@@ -1,5 +1,13 @@
 <template>
-  <a v-if="hrefAttr" class="ui-btn" :class="variant" :href="hrefAttr" @click="onClick">
+  <a
+    v-if="hrefAttr"
+    class="ui-btn"
+    :class="variant"
+    :href="hrefAttr"
+    :target="external ? '_blank' : undefined"
+    :rel="external ? 'noopener noreferrer' : undefined"
+    @click="onClick"
+  >
     <span class="ui-btn-fill" aria-hidden="true"></span>
     <span class="ui-btn-roll">
       <span class="ui-btn-roll-inner">
@@ -35,6 +43,7 @@ const props = defineProps({
   type: { type: String, default: "button" },
   variant: { type: String, default: "primary" },
   arrow: { type: Boolean, default: false },
+  external: { type: Boolean, default: false },
 });
 
 const router = useRouter();
@@ -44,7 +53,7 @@ const hrefAttr = computed(() => {
 });
 
 function onClick(event) {
-  if (!props.to || event.defaultPrevented) return;
+  if (!props.to || props.external || event.defaultPrevented) return;
   if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
   event.preventDefault();
   router.push(props.to);
