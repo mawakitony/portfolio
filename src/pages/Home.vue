@@ -230,10 +230,15 @@ const placeholderCases = computed(() =>
 const placeholderOffers = computed(() =>
   fallbackBundle.services.filter((item) => item.is_published !== false).slice(0, 3)
 );
-function landscape(item) {
+function hasCover(item) {
+  return Boolean(item?.image);
+}
+
+function landscapeScore(item) {
   const width = Number(item?.imageWidth) || 0;
   const height = Number(item?.imageHeight) || 0;
-  return Boolean(item?.image) && width > 0 && height > 0 && width >= height;
+  if (!width || !height) return 1;
+  return width >= height ? 2 : 0;
 }
 
 function deckCard(item) {
@@ -251,19 +256,24 @@ function deckCard(item) {
 }
 
 const deck = computed(() => {
-  const ready = !["idle", "loading"].includes(projectsStore.status);
-  const source = ready
+  const pending = ["idle", "loading"].includes(projectsStore.status);
+  const source = projects.value.length
     ? projects.value
-    : fallbackBundle.projects
-        .filter((item) => item.is_published !== false && item.image_path)
-        .map((item) => presentProject(item, locale.value, "remote"));
-  return source.filter(landscape).slice(0, 5).map(deckCard);
+    : pending
+      ? fallbackBundle.projects
+          .filter((item) => item.is_published !== false && item.image_path)
+          .map((item) => presentProject(item, locale.value, "remote"))
+      : [];
+  return [...source]
+    .filter(hasCover)
+    .sort((a, b) => landscapeScore(b) - landscapeScore(a))
+    .slice(0, 8)
+    .map(deckCard);
 });
 const proofs = computed(() => {
   const items = [];
-  const ready = !["idle", "loading"].includes(projectsStore.status);
   const count = projects.value.length;
-  if (ready && count > 0) {
+  if (count > 0) {
     items.push(count === 1 ? t("home.proofProject") : t("home.proofProjects", { count }));
   }
   items.push(t("home.proofLome"));

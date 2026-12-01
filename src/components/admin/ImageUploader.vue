@@ -9,7 +9,7 @@
     <span>{{ label }}</span>
     <img v-if="src" :src="src" alt="" />
     <p v-if="warning">{{ warning }}</p>
-    <p v-if="portrait">Cette image est en portrait : elle n'apparaîtra pas dans la pile du hero.</p>
+    <p v-if="portrait">Image en portrait : privilégiez un format paysage pour un rendu optimal dans le hero.</p>
     <progress v-if="busy" :value="progress" max="100">{{ progress }} %</progress>
     <button type="button" class="admin-btn ghost" @click="input?.click()">Choisir un fichier</button>
     <input ref="input" type="file" :accept="accept" hidden @change="onChange" />

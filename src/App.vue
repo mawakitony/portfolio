@@ -15,7 +15,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, watch } from "vue";
 import { RouterView, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { usePageMeta } from "./composables/usePageMeta";
@@ -37,11 +37,18 @@ const socials = computed(() => {
     .filter((item) => item.is_published !== false)
     .map((item) => ({ ...item, label: localized(item, "label", locale.value) }));
 });
-loadPublicContent();
 
 const route = useRoute();
 const isPublic = computed(() => !["admin", "login", "reset"].includes(route.name));
 useSmoothScroll(isPublic);
+
+watch(
+  isPublic,
+  (pub) => {
+    if (pub) loadPublicContent();
+  },
+  { immediate: true }
+);
 
 onMounted(() => {
   if (typeof document !== "undefined") {
