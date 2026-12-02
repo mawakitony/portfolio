@@ -61,7 +61,7 @@ export const competences = [
     items: [
       { name: "Adobe Photoshop", level: 90, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/photoshop/photoshop-plain.svg", iconBg: true },
       { name: "Adobe Illustrator", level: 95, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/illustrator/illustrator-plain.svg", iconBg: true },
-      { name: "Adobe InDesign", level: 85, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/indesign/indesign-plain.svg", iconBg: true },
+      { name: "Adobe InDesign", level: 85, icon: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/adobeindesign.svg", iconBg: true },
       { name: "Figma", level: 95, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg" },
       { name: "Sketch", level: 80, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sketch/sketch-original.svg" },
     ],
@@ -74,6 +74,9 @@ export const competences = [
       { name: "React", level: 80, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
       { name: "WordPress", level: 85, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/wordpress/wordpress-plain.svg", iconBg: true },
       { name: "Git", level: 75, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" },
+      { name: "VS Code", level: 90, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" },
+      { name: "Cursor", level: 90, icon: "https://cdn.simpleicons.org/cursor", iconBg: true },
+      { name: "Claude", level: 85, icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/claude-ai.svg" },
     ],
   },
   {
@@ -81,7 +84,7 @@ export const competences = [
     items: [
       { name: "Adobe After Effects", level: 85, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/aftereffects/aftereffects-plain.svg", iconBg: true },
       { name: "Adobe Premiere Pro", level: 80, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/premierepro/premierepro-plain.svg", iconBg: true },
-      { name: "Cinema 4D", level: 70, icon: "https://www.svgrepo.com/show/373543/cinema-4d.svg" },
+      { name: "Cinema 4D", level: 70, icon: "https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/cinema4d.svg", iconBg: true },
       { name: "Blender", level: 65, icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/blender/blender-original.svg" },
       { name: "Lottie", level: 85, icon: "https://framerusercontent.com/images/27k5A6CzdmGNNnh9WlkdtSdQfd8.svg" },
     ],
