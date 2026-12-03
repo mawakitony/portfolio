@@ -18,7 +18,7 @@ import "./styles/tokens.css";
 import "./styles/public.css";
 
 /** Favicon : chemin aligné sur import.meta.env.BASE_URL (évite une icône cassée avec base "./" ou sous-dossier) */
-const faviconVersion = "6";
+const faviconVersion = "10";
 const base = import.meta.env.BASE_URL || "/";
 const baseNorm = base.endsWith("/") ? base : `${base}/`;
 const faviconHref = `${baseNorm}favicon-32.png?v=${faviconVersion}`.replace(/([^:]\/)\/+/g, "$1");
