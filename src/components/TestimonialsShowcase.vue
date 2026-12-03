@@ -103,6 +103,32 @@
           {{ t("testimonials.website") }}
           <input v-model="form.website" type="url" maxlength="240" placeholder="https://" :disabled="status === 'sending'" />
         </label>
+        <div class="photo-field">
+          <span class="photo-label">{{ t("testimonials.photo") }}</span>
+          <p class="photo-hint">{{ t("testimonials.photoHint") }}</p>
+          <div class="photo-row">
+            <div class="photo-preview" aria-hidden="true">
+              <img v-if="photoPreview" :src="photoPreview" alt="" />
+              <span v-else>{{ initials(form.name) || "?" }}</span>
+            </div>
+            <div class="photo-actions">
+              <label class="photo-pick">
+                <input
+                  ref="photoInput"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  :disabled="status === 'sending'"
+                  @change="onPhotoChange"
+                />
+                {{ photoFile ? t("testimonials.photoChange") : t("testimonials.photoChoose") }}
+              </label>
+              <button v-if="photoFile" type="button" class="photo-remove" :disabled="status === 'sending'" @click="clearPhoto">
+                {{ t("testimonials.photoRemove") }}
+              </button>
+            </div>
+          </div>
+          <p v-if="photoError" class="note error" role="alert">{{ t("testimonials.photoError") }}</p>
+        </div>
         <label>
           {{ t("testimonials.quote") }}
           <textarea v-model="form.quote" rows="5" required minlength="12" maxlength="1200" :disabled="status === 'sending'"></textarea>
@@ -147,6 +173,10 @@ const CONTACT_MAIL = "assikimawaki@gmail.com";
 const open = ref(false);
 const dialog = ref(null);
 const thanksDialog = ref(null);
+const photoInput = ref(null);
+const photoFile = ref(null);
+const photoPreview = ref("");
+const photoError = ref(false);
 const status = ref("idle");
 const form = reactive({
   name: "",
@@ -192,6 +222,7 @@ watch(open, async (value) => {
   if (!dialog.value) return;
   if (value && !dialog.value.open) {
     status.value = "idle";
+    photoError.value = false;
     dialog.value.showModal();
   } else if (!value && dialog.value.open) {
     dialog.value.close();
@@ -236,9 +267,75 @@ async function openThanks() {
   thanksDialog.value?.showModal();
 }
 
+function clearPhoto() {
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value);
+  photoPreview.value = "";
+  photoFile.value = null;
+  photoError.value = false;
+  if (photoInput.value) photoInput.value.value = "";
+}
+
+function onPhotoChange(event) {
+  photoError.value = false;
+  const file = event.target.files?.[0];
+  if (!file) {
+    clearPhoto();
+    return;
+  }
+  const okType = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+  if (!okType || file.size > 2 * 1024 * 1024) {
+    clearPhoto();
+    photoError.value = true;
+    return;
+  }
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value);
+  photoFile.value = file;
+  photoPreview.value = URL.createObjectURL(file);
+}
+
+async function prepareAvatar(file) {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const sx = Math.floor((bitmap.width - side) / 2);
+  const sy = Math.floor((bitmap.height - side) / 2);
+  const size = Math.min(400, side);
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size);
+  bitmap.close();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+  if (!blob) throw new Error("avatar");
+  return { blob, width: size, height: size };
+}
+
+async function uploadAvatar(file) {
+  if (!supabase || !file) return null;
+  const prepared = await prepareAvatar(file);
+  const path = `testimonials/avatars/${crypto.randomUUID()}.webp`;
+  const body = new Uint8Array(await prepared.blob.arrayBuffer());
+  const { error } = await supabase.storage.from("media").upload(path, body, {
+    contentType: "image/webp",
+    upsert: false,
+  });
+  if (error) throw error;
+  return { path, width: prepared.width, height: prepared.height };
+}
+
+function resetForm() {
+  form.name = "";
+  form.role = "";
+  form.company = "";
+  form.website = "";
+  form.quote = "";
+  clearPhoto();
+}
+
 async function submit() {
   if (form.botcheck) return;
   status.value = "sending";
+  photoError.value = false;
   try {
     const name = form.name.trim();
     const role = form.role.trim();
@@ -250,11 +347,25 @@ async function submit() {
       role ? `Rôle : ${role}` : "",
       company ? `Société : ${company}` : "",
       website ? `Site : ${website}` : "",
+      photoFile.value ? "Photo : jointe au témoignage" : "",
       "",
       quote,
     ]
       .filter((line, index, lines) => line || lines[index - 1] !== "")
       .join("\n");
+
+    let avatar = null;
+    if (supabase && photoFile.value) {
+      try {
+        avatar = await uploadAvatar(photoFile.value);
+      } catch (error) {
+        console.warn("[testimonial-avatar]", error?.message || error);
+        photoError.value = true;
+        status.value = "idle";
+        return;
+      }
+    }
+
     if (supabase) {
       const { error } = await supabase.rpc("submit_testimonial", {
         p_author_name: name,
@@ -262,6 +373,9 @@ async function submit() {
         p_role: role,
         p_company: company,
         p_website_url: website,
+        p_avatar_path: avatar?.path || null,
+        p_avatar_width: avatar?.width || null,
+        p_avatar_height: avatar?.height || null,
       });
       if (error) console.warn("[testimonial]", error.message || error);
     }
@@ -270,11 +384,7 @@ async function submit() {
     const opener = window.open(mailto, "_blank");
     if (!opener) window.location.href = mailto;
 
-    form.name = "";
-    form.role = "";
-    form.company = "";
-    form.website = "";
-    form.quote = "";
+    resetForm();
     status.value = "idle";
     open.value = false;
     await openThanks();
@@ -525,6 +635,89 @@ async function submit() {
   border-radius: 14px;
   background: var(--surface);
   color: var(--ink);
+}
+
+.photo-field {
+  display: grid;
+  gap: 8px;
+}
+
+.photo-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.photo-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.photo-preview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-2, var(--surface));
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.photo-pick {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.photo-pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photo-remove {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
 }
 
 .hp {
