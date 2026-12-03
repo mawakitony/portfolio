@@ -81,7 +81,7 @@ begin
   values (
     new_slug,
     9999,
-    false,
+    true,
     clean_name,
     clean_role,
     clean_role,

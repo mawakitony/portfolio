@@ -157,6 +157,7 @@ import Button from "./ui/Button.vue";
 import SectionHeader from "./ui/SectionHeader.vue";
 import { assetUrl, localized } from "../lib/content";
 import { supabase } from "../lib/supabase";
+import { useTestimonialsStore } from "../stores";
 
 const props = defineProps({
   items: { type: Array, default: () => [] },
@@ -167,6 +168,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const testimonialsStore = useTestimonialsStore();
 const active = ref(0);
 const expanded = ref(false);
 const CONTACT_MAIL = "assikimawaki@gmail.com";
@@ -377,7 +379,12 @@ async function submit() {
         p_avatar_width: avatar?.width || null,
         p_avatar_height: avatar?.height || null,
       });
-      if (error) console.warn("[testimonial]", error.message || error);
+      if (error) {
+        console.warn("[testimonial]", error.message || error);
+      } else {
+        testimonialsStore.invalidate();
+        await testimonialsStore.load();
+      }
     }
 
     const mailto = `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent("Témoignage")}&body=${encodeURIComponent(body)}`;

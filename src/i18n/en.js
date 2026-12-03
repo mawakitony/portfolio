@@ -132,7 +132,7 @@ export default {
     goTo: "Testimonial {n}",
     leave: "Leave a testimonial",
     formTitle: "Your testimonial",
-    formHint: "It will be reviewed before publication. Thank you for your feedback.",
+    formHint: "Your testimonial will be published right away. Thank you for your feedback.",
     name: "Your name",
     role: "Your role",
     company: "Company",

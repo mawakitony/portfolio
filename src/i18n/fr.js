@@ -132,7 +132,7 @@ export default {
     goTo: "Témoignage {n}",
     leave: "Laisser un témoignage",
     formTitle: "Votre témoignage",
-    formHint: "Il sera relu avant publication. Merci pour votre retour.",
+    formHint: "Votre témoignage sera publié tout de suite. Merci pour votre retour.",
     name: "Votre nom",
     role: "Votre rôle",
     company: "Société",
