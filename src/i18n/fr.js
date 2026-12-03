@@ -144,7 +144,7 @@ export default {
     photoRemove: "Retirer",
     quote: "Votre message",
     send: "Envoyer",
-    sending: "Ouverture…",
+    sending: "Envoi…",
     success: "Merci pour votre témoignage.",
     successTitle: "Merci !",
     successBody: "Merci pour votre témoignage.",

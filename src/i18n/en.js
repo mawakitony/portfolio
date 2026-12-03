@@ -144,7 +144,7 @@ export default {
     photoRemove: "Remove",
     quote: "Your message",
     send: "Send",
-    sending: "Opening…",
+    sending: "Sending…",
     success: "Thank you for your testimonial.",
     successTitle: "Thank you!",
     successBody: "Thank you for your testimonial.",

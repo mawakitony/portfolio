@@ -76,7 +76,7 @@
       <Button type="button" variant="ghost" @click="open = true">{{ t("testimonials.leave") }}</Button>
     </div>
 
-    <dialog ref="dialog" class="submit-dialog" @cancel.prevent="close">
+    <dialog ref="dialog" class="submit-dialog" data-lenis-prevent @cancel.prevent="close">
       <form class="submit-form" @submit.prevent="submit">
         <header>
           <h2>{{ t("testimonials.formTitle") }}</h2>
@@ -140,7 +140,7 @@
       </form>
     </dialog>
 
-    <dialog ref="thanksDialog" class="thanks-dialog" @cancel.prevent="closeThanks">
+    <dialog ref="thanksDialog" class="thanks-dialog" data-lenis-prevent @cancel.prevent="closeThanks">
       <div class="thanks-card">
         <h2>{{ t("testimonials.successTitle") }}</h2>
         <p>{{ t("testimonials.successBody") }}</p>
@@ -151,10 +151,11 @@
 </template>
 
 <script setup>
-import { computed, nextTick, reactive, ref, watch } from "vue";
+import { computed, nextTick, onUnmounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Button from "./ui/Button.vue";
 import SectionHeader from "./ui/SectionHeader.vue";
+import { getLenis } from "../composables/useSmoothScroll";
 import { assetUrl, localized } from "../lib/content";
 import { supabase } from "../lib/supabase";
 import { useTestimonialsStore } from "../stores";
@@ -171,10 +172,10 @@ const { t, locale } = useI18n();
 const testimonialsStore = useTestimonialsStore();
 const active = ref(0);
 const expanded = ref(false);
-const CONTACT_MAIL = "assikimawaki@gmail.com";
 const open = ref(false);
 const dialog = ref(null);
 const thanksDialog = ref(null);
+let unlockScroll = null;
 const photoInput = ref(null);
 const photoFile = ref(null);
 const photoPreview = ref("");
@@ -219,15 +220,97 @@ watch(active, () => {
   expanded.value = false;
 });
 
+function activeScrollRoot() {
+  if (dialog.value?.open) return dialog.value;
+  if (thanksDialog.value?.open) return thanksDialog.value;
+  return null;
+}
+
+function nearestScroller(from, root) {
+  let node = from instanceof Element ? from : root;
+  while (node && node !== root) {
+    if (node instanceof HTMLElement) {
+      const { overflowY } = getComputedStyle(node);
+      if ((overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") && node.scrollHeight > node.clientHeight) {
+        return node;
+      }
+    }
+    node = node.parentElement;
+  }
+  return root;
+}
+
+function lockBackgroundScroll() {
+  if (unlockScroll) return;
+  const lenis = getLenis();
+  const html = document.documentElement;
+  const body = document.body;
+  const previous = {
+    htmlOverflow: html.style.overflow,
+    bodyOverflow: body.style.overflow,
+    bodyPaddingRight: body.style.paddingRight,
+  };
+  const scrollbar = window.innerWidth - html.clientWidth;
+  html.style.overflow = "hidden";
+  body.style.overflow = "hidden";
+  if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
+  lenis?.stop?.();
+
+  const onWheel = (event) => {
+    const root = activeScrollRoot();
+    if (!root) {
+      event.preventDefault();
+      return;
+    }
+    const inside = root === event.target || root.contains(event.target);
+    if (inside) {
+      const scroller = nearestScroller(event.target, root);
+      const max = scroller.scrollHeight - scroller.clientHeight;
+      if (max > 0) scroller.scrollTop = Math.min(max, Math.max(0, scroller.scrollTop + event.deltaY));
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  const onTouchMove = (event) => {
+    const root = activeScrollRoot();
+    if (!root) {
+      event.preventDefault();
+      return;
+    }
+    if (root === event.target || root.contains(event.target)) return;
+    event.preventDefault();
+  };
+
+  window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+  window.addEventListener("touchmove", onTouchMove, { passive: false, capture: true });
+
+  unlockScroll = () => {
+    window.removeEventListener("wheel", onWheel, { capture: true });
+    window.removeEventListener("touchmove", onTouchMove, { capture: true });
+    html.style.overflow = previous.htmlOverflow;
+    body.style.overflow = previous.bodyOverflow;
+    body.style.paddingRight = previous.bodyPaddingRight;
+    lenis?.start?.();
+    unlockScroll = null;
+  };
+}
+
+function releaseBackgroundScroll() {
+  unlockScroll?.();
+}
+
 watch(open, async (value) => {
   await nextTick();
   if (!dialog.value) return;
   if (value && !dialog.value.open) {
     status.value = "idle";
     photoError.value = false;
+    lockBackgroundScroll();
     dialog.value.showModal();
   } else if (!value && dialog.value.open) {
     dialog.value.close();
+    if (!thanksDialog.value?.open) releaseBackgroundScroll();
   }
 });
 
@@ -262,10 +345,12 @@ function close() {
 
 function closeThanks() {
   thanksDialog.value?.close();
+  releaseBackgroundScroll();
 }
 
 async function openThanks() {
   await nextTick();
+  lockBackgroundScroll();
   thanksDialog.value?.showModal();
 }
 
@@ -339,25 +424,15 @@ async function submit() {
   status.value = "sending";
   photoError.value = false;
   try {
+    if (!supabase) throw new Error("config");
     const name = form.name.trim();
     const role = form.role.trim();
     const company = form.company.trim();
     const website = form.website.trim();
     const quote = form.quote.trim();
-    const body = [
-      `Nom : ${name}`,
-      role ? `Rôle : ${role}` : "",
-      company ? `Société : ${company}` : "",
-      website ? `Site : ${website}` : "",
-      photoFile.value ? "Photo : jointe au témoignage" : "",
-      "",
-      quote,
-    ]
-      .filter((line, index, lines) => line || lines[index - 1] !== "")
-      .join("\n");
 
     let avatar = null;
-    if (supabase && photoFile.value) {
+    if (photoFile.value) {
       try {
         avatar = await uploadAvatar(photoFile.value);
       } catch (error) {
@@ -368,37 +443,33 @@ async function submit() {
       }
     }
 
-    if (supabase) {
-      const { error } = await supabase.rpc("submit_testimonial", {
-        p_author_name: name,
-        p_quote: quote,
-        p_role: role,
-        p_company: company,
-        p_website_url: website,
-        p_avatar_path: avatar?.path || null,
-        p_avatar_width: avatar?.width || null,
-        p_avatar_height: avatar?.height || null,
-      });
-      if (error) {
-        console.warn("[testimonial]", error.message || error);
-      } else {
-        testimonialsStore.invalidate();
-        await testimonialsStore.load();
-      }
-    }
+    const { error } = await supabase.rpc("submit_testimonial", {
+      p_author_name: name,
+      p_quote: quote,
+      p_role: role,
+      p_company: company,
+      p_website_url: website,
+      p_avatar_path: avatar?.path || null,
+      p_avatar_width: avatar?.width || null,
+      p_avatar_height: avatar?.height || null,
+    });
+    if (error) throw error;
 
-    const mailto = `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent("Témoignage")}&body=${encodeURIComponent(body)}`;
-    const opener = window.open(mailto, "_blank");
-    if (!opener) window.location.href = mailto;
-
+    testimonialsStore.invalidate();
+    await testimonialsStore.load();
     resetForm();
     status.value = "idle";
-    open.value = false;
     await openThanks();
+    open.value = false;
   } catch {
     status.value = "error";
   }
 }
+
+onUnmounted(() => {
+  releaseBackgroundScroll();
+  clearPhoto();
+});
 </script>
 
 <style scoped>
@@ -577,11 +648,14 @@ async function submit() {
 
 .submit-dialog {
   width: min(520px, calc(100vw - 32px));
+  max-height: min(88vh, 720px);
   padding: 0;
   border: 0;
   border-radius: 24px;
   background: var(--paper);
   color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .submit-dialog::backdrop {
@@ -750,6 +824,7 @@ async function submit() {
   border-radius: 24px;
   background: var(--paper);
   color: var(--ink);
+  overscroll-behavior: contain;
 }
 
 .thanks-dialog::backdrop {
