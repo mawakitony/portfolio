@@ -63,6 +63,6 @@ const groups = [
   },
 ];
 
-const base = import.meta.env.BASE_URL || "/";
-const home = base.endsWith("/") ? base : `${base}/`;
+// Root-absolute: BASE_URL "./" would resolve to /admin/... from admin sections
+const home = "/";
 </script>
