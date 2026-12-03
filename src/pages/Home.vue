@@ -64,13 +64,39 @@
       <SectionHeader :eyebrow="t('home.offersEyebrow')" :title="t('home.offersTitle')" />
       <div v-if="loadingOffers" class="offer-grid">
         <article v-for="offer in placeholderOffers" :key="offer.slug" class="offer is-placeholder" role="status">
-          <h3>{{ localized(offer, "title", locale) }}</h3>
+          <h3>
+            <img
+              v-if="offerIcon(offer.slug)"
+              class="card-icon"
+              :class="{ 'is-light': offerIconBg(offer.slug) }"
+              :src="offerIcon(offer.slug)"
+              alt=""
+              width="28"
+              height="28"
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{{ localized(offer, "title", locale) }}</span>
+          </h3>
           <p>{{ localized(offer, "description", locale) }}</p>
         </article>
       </div>
       <div v-else class="offer-grid" data-reveal-stagger>
         <article v-for="offer in offers" :key="offer.slug" class="offer">
-          <h3>{{ localized(offer, "title", locale) }}</h3>
+          <h3>
+            <img
+              v-if="offerIcon(offer.slug)"
+              class="card-icon"
+              :class="{ 'is-light': offerIconBg(offer.slug) }"
+              :src="offerIcon(offer.slug)"
+              alt=""
+              width="28"
+              height="28"
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{{ localized(offer, "title", locale) }}</span>
+          </h3>
           <p>{{ localized(offer, "description", locale) }}</p>
         </article>
       </div>
@@ -80,7 +106,19 @@
       <SectionHeader :eyebrow="t('home.processEyebrow')" :title="t('home.processTitle')" />
       <ol class="steps" data-reveal-stagger>
         <li v-for="step in steps" :key="step.title">
-          <strong>{{ step.title }}</strong>
+          <strong>
+            <img
+              class="card-icon"
+              :class="{ 'is-light': step.light }"
+              :src="step.icon"
+              alt=""
+              width="28"
+              height="28"
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{{ step.title }}</span>
+          </strong>
           <span>{{ step.text }}</span>
         </li>
       </ol>
@@ -290,11 +328,40 @@ const skillLogos = computed(() => {
 });
 const offers = computed(() => servicesStore.items.filter((item) => item.is_published !== false));
 const quotes = computed(() => testimonialsStore.items.filter((item) => item.is_published !== false));
+
+const OFFER_ICONS = {
+  "designer-ui-ux": {
+    src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg",
+  },
+  graphisme: {
+    src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/illustrator/illustrator-plain.svg",
+    light: true,
+  },
+  "web-design": {
+    src: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
+  },
+};
+
+const STEP_ICONS = [
+  "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/notion/notion-original.svg",
+  "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg",
+  "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg",
+  "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/chrome/chrome-original.svg",
+];
+
+function offerIcon(slug) {
+  return OFFER_ICONS[slug]?.src || "";
+}
+
+function offerIconBg(slug) {
+  return Boolean(OFFER_ICONS[slug]?.light);
+}
+
 const steps = computed(() => [
-  { title: t("home.step1Title"), text: t("home.step1Text") },
-  { title: t("home.step2Title"), text: t("home.step2Text") },
-  { title: t("home.step3Title"), text: t("home.step3Text") },
-  { title: t("home.step4Title"), text: t("home.step4Text") },
+  { title: t("home.step1Title"), text: t("home.step1Text"), icon: STEP_ICONS[0], light: true },
+  { title: t("home.step2Title"), text: t("home.step2Text"), icon: STEP_ICONS[1] },
+  { title: t("home.step3Title"), text: t("home.step3Text"), icon: STEP_ICONS[2] },
+  { title: t("home.step4Title"), text: t("home.step4Text"), icon: STEP_ICONS[3] },
 ]);
 const choices = computed(() => [
   { type: "landing", label: t("site.choiceLanding") },
@@ -723,10 +790,29 @@ function frameUrl(project) {
 
 .steps strong,
 .offer h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
   font-family: var(--font-display);
   font-size: 1.5rem;
   letter-spacing: -0.03em;
 }
+
+.card-icon {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.card-icon.is-light {
+  padding: 4px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  box-sizing: border-box;
+}
+
 
 .offer {
   transition: border-color 0.4s var(--ease), background-color 0.4s var(--ease);
