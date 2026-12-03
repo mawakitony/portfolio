@@ -49,7 +49,7 @@
 
       <div class="avatars" role="group" :aria-label="t('testimonials.carousel')">
         <button
-          v-for="(item, index) in items"
+          v-for="(item, index) in visibleAvatars"
           :key="`av-${item.slug || item.id || index}`"
           type="button"
           class="avatar"
@@ -68,6 +68,51 @@
             decoding="async"
           />
           <span v-else>{{ initials(item.author_name) }}</span>
+        </button>
+        <template v-if="avatarsExpanded">
+          <button
+            v-for="entry in overflowAvatars"
+            :key="`av-${entry.item.slug || entry.item.id || entry.index}`"
+            type="button"
+            class="avatar"
+            :class="{ active: entry.index === active }"
+            :aria-pressed="entry.index === active"
+            :aria-label="entry.item.author_name"
+            @click="select(entry.index)"
+          >
+            <img
+              v-if="avatarSrc(entry.item)"
+              :src="avatarSrc(entry.item)"
+              :alt="entry.item.author_name"
+              :width="entry.item.avatar_width || 56"
+              :height="entry.item.avatar_height || 56"
+              loading="lazy"
+              decoding="async"
+            />
+            <span v-else>{{ initials(entry.item.author_name) }}</span>
+          </button>
+          <div v-if="items.length > 1" class="avatar-nav">
+            <button type="button" class="avatar-arrow" :aria-label="t('testimonials.prev')" @click="move(-1)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.5 6.5 9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button type="button" class="avatar-arrow" :aria-label="t('testimonials.next')" @click="move(1)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9.5 6.5 15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </template>
+        <button
+          v-else-if="overflowCount > 0"
+          type="button"
+          class="avatar avatar-more"
+          :class="{ active: active >= AVATAR_LIMIT }"
+          :aria-label="t('testimonials.more', { n: overflowCount })"
+          @click="expandAvatars"
+        >
+          <span>+{{ overflowCount }}</span>
         </button>
       </div>
     </div>
@@ -190,7 +235,14 @@ const form = reactive({
   botcheck: "",
 });
 
+const AVATAR_LIMIT = 2;
+const avatarsExpanded = ref(false);
 const current = computed(() => props.items[active.value] || props.items[0] || {});
+const visibleAvatars = computed(() => props.items.slice(0, AVATAR_LIMIT));
+const overflowAvatars = computed(() =>
+  props.items.slice(AVATAR_LIMIT).map((item, offset) => ({ item, index: AVATAR_LIMIT + offset }))
+);
+const overflowCount = computed(() => Math.max(0, props.items.length - AVATAR_LIMIT));
 const fullQuote = computed(() => localized(current.value, "quote", locale.value) || "");
 const shortQuote = computed(() => {
   const highlight = localized(current.value, "highlight", locale.value);
@@ -213,6 +265,7 @@ watch(
   () => props.items.length,
   (length) => {
     if (active.value >= length) active.value = 0;
+    if (length <= AVATAR_LIMIT) avatarsExpanded.value = false;
   }
 );
 
@@ -316,6 +369,17 @@ watch(open, async (value) => {
 
 function select(index) {
   active.value = index;
+}
+
+function expandAvatars() {
+  avatarsExpanded.value = true;
+  if (active.value < AVATAR_LIMIT) active.value = AVATAR_LIMIT;
+}
+
+function move(delta) {
+  const length = props.items.length;
+  if (length < 2) return;
+  active.value = (active.value + delta + length) % length;
 }
 
 function avatarSrc(item) {
@@ -630,6 +694,73 @@ onUnmounted(() => {
   border-color: color-mix(in srgb, var(--accent) 70%, #d97706);
   opacity: 1;
   filter: none;
+}
+
+.avatar-more {
+  filter: none;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+}
+
+.avatar-nav {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0;
+  margin-left: 8px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 88%, var(--paper));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 55%, transparent);
+}
+
+.avatar-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.avatar-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.avatar-arrow:hover,
+.avatar-arrow:focus-visible {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  outline: none;
+}
+
+.avatar-arrow:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .avatar-arrow:hover svg {
+    transform: translateX(0);
+  }
+
+  .avatar-arrow:first-child:hover svg {
+    transform: translateX(-2px);
+  }
+
+  .avatar-arrow:last-child:hover svg {
+    transform: translateX(2px);
+  }
+
+  .avatar-arrow svg {
+    transition: transform 0.35s var(--ease);
+  }
 }
 
 .avatar img,
